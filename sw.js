@@ -1,5 +1,5 @@
 // 📦 CODENAME: RESOURCE-HUB-CACHE-V2
-const CACHE_NAME = 'resource-hub-cache-v2';
+const CACHE_NAME = 'm-eduworld-cache-v2';
 
 // 📄 Saari core files jinhe offline chalane ke liye save karna hai
 const ASSETS_TO_CACHE = [
