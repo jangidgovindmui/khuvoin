@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "College Resource Hub",
-  "short_name": "Resource Hub",
+  "name": "maruty-eduworld",
+  "short_name": "m-eduworld",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
