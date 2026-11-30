@@ -429,6 +429,7 @@ const resourcesData = [
         title: "MATHS 2ND-SEM. PYQS",
         link: "https://drive.google.com/file/d/1EGjeQEVlROclwBXGI5KXBbR3hUYT8hEV/view?usp=drivesdk"
     },
+        // ==================== B.Sc 2nd Sem - Mathematics ====================
     {
         course: "B.Sc",
         semester: "2nd Sem",
@@ -452,5 +453,13 @@ const resourcesData = [
         type: "PYQ",
         title: "PHYSICS 2nd-sem. PYQS",
         link: "https://drive.google.com/file/d/1pn7oFAHmaex_nIsySzBJ92Tw5xNvS1KH/view?usp=drivesdk"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "physics",
+        type: "notes",
+        title: "PHYSICS 3RD-SEM. unit-3 complete notes",
+        link: "https://drive.google.com/file/d/1DAFfbbZi80oLXYur8BD2Oi3I84MCvHNb/view?usp=sharing"
     },
 ];
