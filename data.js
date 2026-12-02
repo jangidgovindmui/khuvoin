@@ -454,6 +454,8 @@ const resourcesData = [
         title: "PHYSICS 2nd-sem. PYQS",
         link: "https://drive.google.com/file/d/1pn7oFAHmaex_nIsySzBJ92Tw5xNvS1KH/view?usp=drivesdk"
     },
+
+    // ==================== B.Sc 3rd Sem - physics notes ====================
      {
         course: "B.Sc",
         semester: "3rd Sem",
@@ -461,5 +463,99 @@ const resourcesData = [
         type: "notes",
         title: "PHYSICS 3RD-SEM. unit-3 complete notes",
         link: "https://drive.google.com/file/d/1DAFfbbZi80oLXYur8BD2Oi3I84MCvHNb/view?usp=sharing"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "physics",
+        type: "notes",
+        title: "PHYSICS 3RD-SEM. unit-1 complete notes",
+        link: "https://drive.google.com/file/d/1Sluc4Ru3yIB7wgIz1gYMt7jbB5VQZL_w/view?usp=sharing"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "physics",
+        type: "notes",
+        title: "PHYSICS 3RD-SEM. unit-2 complete notes",
+        link: "https://drive.google.com/file/d/1IbNmfIb97C34nDULSiPqA7mXliDlpEjI/view?usp=sharing"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "physics",
+        type: "notes",
+        title: "PHYSICS 3RD-SEM. unit-4 complete notes",
+        link: "https://drive.google.com/file/d/18Ka7OQeC4UE0RPG1xUZTgPmVHzY1XILi/view?usp=sharing"
+    },
+
+    // ==================== B.Sc 3rd Sem - chemistry notes ====================
+
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "chemistry",
+        type: "notes",
+        title: "CHEMISTRY 3RD-SEM. unit-1 complete notes",
+        link: "https://drive.google.com/file/d/1AIaGcL0sRu6dwed6croInmwqFo2tUZtc/view?usp=sharing"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "chemistry",
+        type: "notes",
+        title: "CHEMISTRY 3RD-SEM. unit-2 complete notes",
+        link: ""
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "chemistry",
+        type: "notes",
+        title: "CHEMISTRY 3RD-SEM. unit-3 complete notes",
+        link: "https://drive.google.com/file/d/1oUwkthMdmFHplRhxse6V5oKd0GKPHKfL/view?usp=sharing"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "chemistry",
+        type: "notes",
+        title: "CHEMISTRY 3RD-SEM. unit- complete notes",
+        link: "https://drive.google.com/file/d/1o2S7NSZzMRWb9b0JQEuQJrBRPJWWIQOr/view?usp=sharing"
+    },
+
+                       // ==================== B.Sc 3rd Sem - mathematics notes ====================
+
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "mathematics",
+        type: "notes",
+        title: "MATHS 3RD-SEM. unit-1 complete notes",
+        link: "https://drive.google.com/file/d/1Joj3H6Pbc3XgXZZU0UBtxM21j0iR7VCg/view?usp=sharing"
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "mathematics",
+        type: "notes",
+        title: "MATHS 3RD-SEM. unit-2 complete notes",
+        link: ""
+    },
+    {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "mathematics",
+        type: "notes",
+        title: "MATHS 3RD-SEM. unit-3 complete notes",
+        link: ""
+    },
+     {
+        course: "B.Sc",
+        semester: "3rd Sem",
+        subject: "mathematics",
+        type: "notes",
+        title: "MATHS 3RD-SEM. unit-4 complete notes",
+        link: ""
     },
 ];
