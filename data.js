@@ -504,14 +504,6 @@ const resourcesData = [
         semester: "3rd Sem",
         subject: "chemistry",
         type: "notes",
-        title: "CHEMISTRY 3RD-SEM. unit-2 complete notes",
-        link: ""
-    },
-     {
-        course: "B.Sc",
-        semester: "3rd Sem",
-        subject: "chemistry",
-        type: "notes",
         title: "CHEMISTRY 3RD-SEM. unit-3 complete notes",
         link: "https://drive.google.com/file/d/1oUwkthMdmFHplRhxse6V5oKd0GKPHKfL/view?usp=sharing"
     },
@@ -520,7 +512,7 @@ const resourcesData = [
         semester: "3rd Sem",
         subject: "chemistry",
         type: "notes",
-        title: "CHEMISTRY 3RD-SEM. unit- complete notes",
+        title: "CHEMISTRY 3RD-SEM. unit-4 complete notes",
         link: "https://drive.google.com/file/d/1o2S7NSZzMRWb9b0JQEuQJrBRPJWWIQOr/view?usp=sharing"
     },
 
@@ -540,22 +532,6 @@ const resourcesData = [
         subject: "mathematics",
         type: "notes",
         title: "MATHS 3RD-SEM. unit-2 complete notes",
-        link: ""
-    },
-    {
-        course: "B.Sc",
-        semester: "3rd Sem",
-        subject: "mathematics",
-        type: "notes",
-        title: "MATHS 3RD-SEM. unit-3 complete notes",
-        link: ""
-    },
-     {
-        course: "B.Sc",
-        semester: "3rd Sem",
-        subject: "mathematics",
-        type: "notes",
-        title: "MATHS 3RD-SEM. unit-4 complete notes",
-        link: ""
+        link: "https://drive.google.com/file/d/11pykkDL_B4QLmWUn9yXRXS7h6EdwiMWB/view?usp=sharing"
     },
 ];
