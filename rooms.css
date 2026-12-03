@@ -1,0 +1,23 @@
+[hidden]{display:none!important}
+.room-hero,.panel,dialog {border:1px solid #dfcebb;border-radius:18px;padding:clamp(16px,3vw,30px);margin:16px 0;background:#fffaf4}
+.room-hero {display:flex;align-items:center;justify-content:space-between;gap:10px;background:#53392d;color:#fff7eb}
+.room-hero h1,.panel h2 {margin:0;font-family:Georgia,serif}.room-hero p,.panel p{margin:7px 0 12px}
+.room-grid,.game-feature{display:grid;grid-template-columns:1fr 1fr;gap:14px}.room-grid .panel{margin-bottom:0}
+.library-page button,.cta {background:#654431;color:white;border:1px solid #694932;padding:10px 14px;border-radius:10px;font:600 .93rem system-ui;cursor:pointer}
+.library-page .quiet,.room-hero button {background:#f8efe3;color:#493429}.library-page .cta{display:inline-block;text-decoration:none;color:white}
+.library-page form,.panel ul,.panel ol {display:grid;gap:9px}.library-page form label {font-size:.9rem;font-weight:650}.library-page input,.library-page select{font-size:16px}
+.library-page ul,.panel ol {padding:0;list-style:none}.panel li {display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e6d9cb;padding:7px 0;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.panel .quiet{margin-top:6px}
+dialog{margin:auto;max-width:min(90vw,400px);color:#39281f}dialog::backdrop{background:#261c16aa}
+.math-art{font:bold clamp(3rem,8vw,5rem)/1 Georgia;letter-spacing:.12em;background:#345949;color:#fff5dd;border-radius:12px;padding:20px;text-align:center}.game-feature{align-items:center;grid-template-columns:minmax(100px,1fr) 3fr}
+.duel{display:flex;align-items:center;justify-content:space-between;gap:8px}.duel strong{background:#e8ecdf;color:#334d38;border-radius:12px;padding:12px;overflow-wrap:anywhere}.duel strong:last-child{background:#efe2eb;color:#624158}
+#question{font-size:clamp(2.3rem,8vw,4rem);margin:8px 0}.library-page #answerForm{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:320px}#pad button{padding:6px}#feedback{display:block;min-height:1.4em}
+.reel{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent)}#avatars{display:flex;width:max-content;animation:profiles 8s linear infinite}.avatar{display:grid;place-items:center;margin:4px;width:56px;height:56px;border-radius:50%;background:#dce7dc;color:#365544;font:600 1.2rem Georgia}.avatar:nth-child(3n){background:#ebddeb;color:#714f64}.avatar:nth-child(3n+1){background:#e9dcc6;color:#614b31}
+@keyframes profiles {to{transform:translateX(-50%)}}
+@media(max-width:620px){.room-grid{grid-template-columns:1fr}.room-hero{align-items:flex-start}.library-page main{padding:12px}.library-page:has(#match:not([hidden])) main>h1{font-size:1.65rem;margin:5px 0}.game-feature{grid-template-columns:90px 1fr}.math-art{padding:10px}}
+@media(prefers-reduced-motion:reduce){#avatars{animation:none}}
+
+.duel strong {display:grid;justify-items:center;gap:5px;min-width:0;flex:1}
+.duel strong::before {content:attr(data-initials);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:white;background:#476454}
+.duel strong:last-child::before {background:#77536c}

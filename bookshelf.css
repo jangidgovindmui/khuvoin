@@ -75,3 +75,5 @@
 }
 @media(max-width:500px) {.type-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.type-card {padding:15px}.type-card strong {font-size:1.22rem}}
 @media(prefers-reduced-motion:reduce) {.type-card,.result {transition:none}}
+
+.result button {width:fit-content;background:#fff8ef;color:#533b2b;border:1px solid #bdab96;padding:7px 12px;border-radius:8px;cursor:pointer}

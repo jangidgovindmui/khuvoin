@@ -1,7 +1,10 @@
 (() => {
     const semesters = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
     const params = new URLSearchParams(location.search);
-    const requested = Number(params.get('sem'));
+    const inRoom = location.pathname.endsWith('/study-room.html');
+    const fromRoom = inRoom || params.get('from') === 'study';
+    const preferred = inRoom ? parseInt(JSON.parse(localStorage.getItem('studyRoomUser') || '{}').semester,10) : 3;
+    const requested = Number(params.get('sem') || preferred);
     let semester = requested >= 1 && requested <= semesters.length && Number.isInteger(requested) ? requested : 3;
     const baseSubjects = ['Physics', 'Mathematics', 'Chemistry', 'Geology', 'Botany', 'Zoology'];
     const standardTypes = ['Notes', 'Syllabus', 'Previous year questions', 'Practicals'];
@@ -23,7 +26,7 @@
         return key.replace(/[-_]/g,' ').replace(/^./, char => char.toUpperCase());
     }
     function route(page, fields) {
-        return page + '.html?' + new URLSearchParams({sem: String(semester), ...fields});
+        return page + '.html?' + new URLSearchParams({sem: String(semester), ...(fromRoom ? {from:"study"} : {}), ...fields});
     }
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -72,19 +75,19 @@
         select.value = String(semester);
         select.addEventListener('change', () => {
             semester = Number(select.value);
-            history.replaceState(null,'',route('index',{})+'#subjects');
+            history.replaceState(null,'',route(fromRoom ? 'study-room' : 'index',{})+'#subjects');
             drawBooks();
         });
         drawBooks();
         try {
             const saved = JSON.parse(localStorage.getItem('userRoomLibrary'));
-            if (Array.isArray(saved) && saved.length) get('desk-library').textContent = saved.length+' saved in your library';
+            if (get('desk-library') && Array.isArray(saved) && saved.length) get('desk-library').textContent = saved.length+' saved in your library';
         } catch { /* Storage may be disabled. */ }
         return;
     }
     const other = params.get('course') === 'other' && !!get('results');
     const type = params.get('type');
-    get('back-link').href = route('index',{})+'#subjects';
+    get('back-link').href = route(fromRoom ? 'study-room' : 'index',{})+'#subjects';
     get('context').textContent = other ? 'Course library' : 'B.Sc. · '+semesters[semester-1]+' semester';
     if (!other && !subject) {
         get('page-title').textContent = 'Choose a subject from the bookshelf';
@@ -127,6 +130,20 @@
                 link.href = item.link; link.target = '_blank'; link.rel = 'noopener noreferrer';
                 card.append(link);
             } else card.append(element('span','File not available yet'));
+            if (fromRoom) {
+                for (const [key,add,undo] of [['userRoomLibrary','Save to library','Remove from library'],['userRoomCompleted','Mark complete','Mark unread']]) {
+                    const action = element('button');
+                    const rows = () => JSON.parse(localStorage.getItem(key) || '[]');
+                    const same = saved => saved.title === item.title && saved.subject === item.subject && saved.semester === item.semester;
+                    function refresh() { action.textContent = rows().some(same) ? undo : add; }
+                    action.onclick = () => {
+                        const list = rows();
+                        localStorage.setItem(key,JSON.stringify(list.some(same) ? list.filter(row => !same(row)) : [...list,item]));
+                        refresh();
+                    };
+                    refresh();card.append(action);
+                }
+            }
             get('results').append(card);
         }
     }
