@@ -148,7 +148,7 @@
   <body>
 
     <div class="game-box">
-      <!-- Player Profile Header -->
+      <a href="gaming-room.html" style="display:block;text-align:left;color:#bae6fd;margin-bottom:12px">← Gaming Room</a>
       <div class="profile-strip">
         <div>
           <span style="font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 800;">Player Name</span><br>
@@ -235,6 +235,10 @@
       function startQuickMatch() {
         isSolo = false;
         const status = document.getElementById('matchStatus');
+        if (!navigator.onLine || typeof Peer === 'undefined') {
+          status.textContent = 'Online match unavailable. Try solo practice.';
+          return;
+        }
         status.innerText = "Searching for an online player...";
 
         const poolRoomId = "csh-quick-match-room-v1";
@@ -316,13 +320,16 @@
         userTyped = "";
         document.getElementById('answerDisplay').innerText = "_";
 
-        const n1 = Math.floor(Math.random() * 50) + 10;
-        const n2 = Math.floor(Math.random() * 40) + 5;
+        let n1 = Math.floor(Math.random() * 50) + 10;
+        let n2 = Math.floor(Math.random() * 40) + 5;
         const ops = ['+', '-', '×'];
         const op = ops[Math.floor(Math.random() * ops.length)];
 
         if (op === '+') currentAnswer = n1 + n2;
-        if (op === '-') currentAnswer = n1 - n2;
+        if (op === '-') {
+          if (n2 > n1) [n1, n2] = [n2, n1];
+          currentAnswer = n1 - n2;
+        }
         if (op === '×') {
           const s1 = Math.floor(Math.random() * 12) + 2;
           const s2 = Math.floor(Math.random() * 12) + 2;

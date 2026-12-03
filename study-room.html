@@ -29,7 +29,7 @@
   });
 </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Personal Study Room Area</title>
     <style>
         :root {
@@ -384,6 +384,7 @@
                 <div class="room-header" style="border-radius:18px; padding:15px; margin-bottom:15px;">
                     <div class="search-inner-box">
                         <span style="font-size:1.1rem;">🔍</span>
+                        <p id="offlineMessage" role="status" hidden>Offline: saved app pages are available. Reconnect to open Drive materials.</p>
                         <input type="text" id="roomSearchInput" class="search-input" style="background:transparent; border:none; width:100%; font-size:0.95rem; color:#fff; outline:none;" placeholder="Search within your class materials..." onkeyup="resetAndFilter()">
                     </div>
                 </div>
@@ -960,6 +961,14 @@
                 document.getElementById('registrationForm').reset();
             }
         }
+    </script>
+<script>
+        function updateConnectionMessage() {
+            document.getElementById('offlineMessage').hidden = navigator.onLine;
+        }
+        window.addEventListener('online', updateConnectionMessage);
+        window.addEventListener('offline', updateConnectionMessage);
+        updateConnectionMessage();
     </script>
 </body>
 </html>

@@ -27,21 +27,21 @@
       });
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MARUTY-EDUWORLD</title>
-    <meta name="description" content="Maruty Eduworld is your complete online college resource platform. Access study notes, syllabus, previous year question papers and academic materials in one place.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-EDUWORLD</title>
+    <meta name="description" content="M-EDUWORLD is your complete online college resource platform. Access study notes, syllabus, previous year question papers and academic materials in one place.">
 
-<meta name="application-name" content="Maruty Eduworld">
+<meta name="application-name" content="M-EDUWORLD">
 
-<meta name="author" content="Maruty Eduworld">
+<meta name="author" content="M-EDUWORLD">
 
 <link rel="canonical" href="https://maruty-eduworld.in/">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Maruty Eduworld | Official Website">
+<meta property="og:title" content="M-EDUWORLD | Official Website">
 <meta property="og:description" content="Your complete college resource platform for notes, syllabus, study materials and previous year questions.">
 <meta property="og:url" content="https://maruty-eduworld.in/">
-<meta property="og:site_name" content="Maruty Eduworld">
+<meta property="og:site_name" content="M-EDUWORLD">
     <link rel="manifest" href="manifest.json">
     <style>
         :root {
@@ -445,59 +445,72 @@
             .bottom-app-nav { display: flex; }
             .connect-buttons { grid-template-columns: 1fr; width: 100%; gap: 10px; }
         }
+    /* Dashboard */
+        body { background:#f7f4ee; color:#33251f; font-family:"Segoe UI",system-ui,sans-serif; }
+        .container { max-width:1160px; }
+        .top-navbar,.top-navbar.scrolled { background:#fffdf8; border-bottom:1px solid #d9cdbf; box-shadow:none; }
+        .navbar-brand,.top-navbar.scrolled .navbar-brand { background:none; -webkit-text-fill-color:#543421; color:#543421; }
+        .navbar-actions a,.hamburger-btn,.live-clock-widget { background:#f3eae0; color:#593a28; border:1px solid #d8c7b8; box-shadow:none; }
+        .desk { display:grid; grid-template-columns:1.2fr 1fr; text-align:left; align-items:center; gap:38px; padding:clamp(24px,5vw,60px); color:#fff7ec; background:linear-gradient(110deg,#422a21,#6b4431); box-shadow:none; border:0; border-radius:22px; }
+        .desk h1,.catalogue-heading h2 { font-family:Georgia,serif; font-weight:500; letter-spacing:-.04em; text-shadow:none; }
+        .desk h1 { font-size:clamp(2.45rem,5vw,4.4rem); line-height:1.05; }
+        .desk-intro>p { max-width:40ch; color:#f1dfd3; margin:14px 0 0; line-height:1.5; }
+        .desk .pwa-download-container { justify-content:flex-start; margin:10px 0 0; }
+        .desk-shortcuts { display:grid; gap:10px; }
+        .desk-shortcuts a { display:flex; align-items:center; justify-content:space-between; gap:12px; text-decoration:none; border:1px solid #a57d61; color:#fffaf2; padding:16px 20px; border-radius:12px; background:#583c2e; font-size:1.14rem; font-weight:700; }
+        .desk-shortcuts a:hover { background:#724f38; }
+        .desk-shortcuts small { display:block; margin-top:3px; color:#f0dcca; font-size:.83rem; font-weight:400; }
+        .catalogue-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; }
+        .catalogue-heading h2 { font-size:clamp(1.8rem,3vw,2.6rem); }
+        .catalogue-heading span,.load-more-count,.card-meta,.no-results { color:#695547; }
+        .search-group { max-width:none; }
+        .search-group label,.filter-section label {color:#624d3e;}
+        .search-input,.filter-section select { background:#fff; border:1px solid #bbaa98; color:#38291e; }
+        .filter-section { background:#efe7dc; border-color:#ddcfbe; justify-content:flex-start; margin-bottom:22px; padding:16px; }
+        .filter-section .filter-group { flex:1; min-width:135px; }
+        .filter-section select { min-width:0; width:100%; }
+        .resources-grid {gap:16px;}
+        .card { background:#fffcf7; color:#35261c; border:1px solid #dbcfc1; border-radius:14px; box-shadow:none; }
+        .card:hover { transform:translateY(-2px); box-shadow:0 5px 14px #43271712; }
+        .card-tag { color:#704727; background:#f1e4d1; }
+        .btn-view,.load-more-btn { color:#573720; background:#fff9ef; border:1px solid #a78d77; }
+        .btn-download,.pwa-btn.tech-style,.load-more-btn:hover { color:white; background:#67432f; box-shadow:none; }
+        .about-developer-card { background:#493227; color:white; }
+        .dev-bio {color:#f3e3d4;}
+        .btn-connect { background:#fff6e6; color:#482d1f; border-color:#e2ccad; }
+        .filter-mobile-modal,.app-side-drawer,.content-popup-card {color:white;}
+        .bottom-app-nav {background:#39291f;}
+        .bottom-app-nav .bottom-nav-item {color:#eadfce;}
+        .bottom-app-nav .bottom-nav-item.active {color:#fff;}
+        :focus-visible {outline:3px solid #bd742a; outline-offset:3px;}
+        @media(max-width:768px) {
+            .desk {grid-template-columns:1fr;gap:16px;margin-bottom:24px;}
+            .desk-shortcuts a {padding:11px 14px;}
+            .resources-grid {grid-template-columns:minmax(0,1fr);}
+        }
     </style>
 </head>
 <body>
 
-    <div class="universe-container">
-        <div class="celestial-body" id="skyBody"></div>
-        <div class="lantern-ambient-layer" id="lanternLayer"></div>
-
-        <svg class="vector-landscape" viewBox="0 0 1440 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 500 L300 200 L600 450 L900 150 L1440 550 L1440 800 L0 800 Z" fill="#1e293b" opacity="0.5"/>
-            <path d="M0 600 L450 300 L700 550 L1100 250 L1440 650 L1440 800 L0 800 Z" fill="#0f172a"/>
-            
-            <g transform="translate(435, 310)">
-                <rect width="25" height="500" fill="#38bdf8" opacity="0.8">
-                    <animate attributeName="opacity" values="0.6;0.9;0.6" dur="0.5s" repeatCount="indefinite"/>
-                </rect>
-                <line x1="5" y1="0" x2="5" y2="500" stroke="#fff" stroke-width="2" stroke-dasharray="20 10">
-                    <animate attributeName="stroke-dashoffset" values="0; -30" dur="0.8s" repeatCount="indefinite"/>
-                </line>
-                <line x1="18" y1="0" x2="18" y2="500" stroke="#e0f2fe" stroke-width="1.5" stroke-dasharray="15 15">
-                    <animate attributeName="stroke-dashoffset" values="0; -40" dur="0.6s" repeatCount="indefinite"/>
-                </line>
-            </g>
-
-            <path d="M 0 800 L 0 650 L 40 680 L 80 640 L 140 670 L 200 620 L 290 660 L 380 610 L 500 660 L 620 600 L 750 650 L 900 590 L 1100 640 L 1250 580 L 1350 620 L 1440 570 L 1440 800 Z" fill="#044a29" opacity="0.75"/>
-            <path d="M 0 800 L 0 700 L 60 720 L 150 680 L 250 710 L 400 660 L 580 700 L 700 650 L 850 690 L 1000 630 L 1200 680 L 1350 640 L 1440 690 L 1440 800 Z" fill="#022c19"/>
-        </svg>
-    </div>
-
     <nav class="top-navbar" id="mainNavbar">
         <div>
-            <button class="hamburger-btn" onclick="toggleAppDrawer(true)">☰</button>
+            <button aria-label="Open navigation" class="hamburger-btn" onclick="toggleAppDrawer(true)">☰</button>
             <div class="navbar-brand">M-EDUWORLD</div>
         </div>
         
-        <div class="survival-control-panel" id="nightPanel" style="display: none;" onclick="toggleAmbientMasterLight()">
-            <div class="survival-btn-light" id="bulbIcon">
-                <span>💡</span> Light
-            </div>
-        </div>
-
         <div class="live-clock-widget" id="liveClock">00:00:00 AM</div>
         
         <div class="navbar-actions">
-            <a href="gaming-room.html" class="navbar-gaming-btn">🎮 Gaming Arena</a>
-            <a href="#aboutDeveloper" class="navbar-btn">👨🏻‍💻Developer's Quarter</a>
+            <a href="study-room.html" class="navbar-btn">Study Room</a>
+            <a href="gaming-room.html" class="navbar-gaming-btn">Gaming Room</a>
+            <a href="#aboutDeveloper" class="navbar-btn">Developer</a>
         </div>
     </nav>
 
     <div class="container">
-        <header>
-            <h1 id="site-title">Maruty-Eduworld</h1>
-            <p>Experience an immersive real-time dynamic environment while managing your course files.</p>
+        <header class="desk"><div class="desk-intro">
+            <h1 id="site-title">Study dashboard</h1>
+            <p>Browse course materials, open your study plan or practise with Math Battle.</p>
             
             <div class="pwa-download-container">
                 <button id="installBtn" class="pwa-btn tech-style" style="display: none;">
@@ -509,11 +522,18 @@
                     ✨ To Install on iOS: Tap the Share button <span style="font-size:1.1rem; vertical-align:middle; margin:0 2px;">📤</span> then select <b>'Add to Home Screen'</b> ➕
                 </div>
             </div>
+            </div>
+            <nav class="desk-shortcuts" aria-label="Study shortcuts">
+                <a href="study-room.html"><span>Study Room<small id="desk-library">Library, timetable and alarms</small></span><b aria-hidden="true">↗</b></a>
+                <a href="gaming-room.html"><span>Gaming Room<small>Solo practice and online matches</small></span><b aria-hidden="true">↗</b></a>
+            </nav>
         </header>
+        <div class="catalogue-heading"><h2>Study materials</h2><span id="catalogue-total"></span></div>
 
         <div class="search-group">
-            <label for="materialSearch">Search Material</label>
-            <input type="text" id="materialSearch" class="search-input" placeholder="Type Subject or Topic..." onkeyup="window.filterResources()">
+            <p id="offlineMessage" role="status" hidden>Offline: saved app pages are available. Reconnect to open Drive materials.</p>
+                        <label for="materialSearch">Search Material</label>
+            <input type="text" id="materialSearch" class="search-input" placeholder="Type Subject or Topic..." oninput="window.filterResources()">
         </div>
 
         <div class="filter-section">
@@ -708,7 +728,7 @@
                 ↩ Back to Home
             </li>
             <li class="drawer-menu-item" onclick="toggleAppDrawer(false); window.location.href='gaming-room.html'">
-                🎮 Gaming Arena
+                Gaming Room
             </li>
             <li class="drawer-menu-item" onclick="toggleAppDrawer(false); document.getElementById('aboutDeveloper').scrollIntoView({behavior: 'smooth'});">
                 👤 Developer's Quarter
@@ -723,9 +743,9 @@
 
     <div class="content-popup-overlay" id="contentPopupOverlay">
         <div class="content-popup-card" id="popup-aboutApp" style="display:none;">
-            <div class="popup-title-header">About Maruty-Eduworld</div>
+            <div class="popup-title-header">About M-EDUWORLD</div>
             <div class="popup-body-text">
-                <p>Welcome to <b>Maruty-Eduworld</b>, an elite PWA designed to give students structural access to essential course materials without any stress.</p>
+                <p>Welcome to <b>M-EDUWORLD</b>, an elite PWA designed to give students structural access to essential course materials without any stress.</p>
                 <p><b>Key Features:</b></p>
                 <ul>
                     <li>Handwritten notes sorted chapter-wise.</li>
@@ -902,139 +922,13 @@
         });
     </script>
 
-    <!-- Resource Filtering & Rendering Engine -->
     <script>
-        let visibleCount = 6;
-
-        window.filterResources = function() {
-            const data = (typeof resourcesData !== 'undefined') ? resourcesData : [];
-            
-            const searchInput = document.getElementById('materialSearch');
-            const courseSelect = document.getElementById('courseFilter');
-            const semSelect = document.getElementById('semFilter');
-            const typeSelect = document.getElementById('typeFilter');
-            const subjectSelect = document.getElementById('subjectFilter'); // FIX: Added subject element
-
-            const searchText = searchInput ? searchInput.value.toLowerCase().trim() : '';
-            const selectedCourse = courseSelect ? courseSelect.value : 'all';
-            const selectedSem = semSelect ? semSelect.value : 'all';
-            const selectedType = typeSelect ? typeSelect.value : 'all';
-            const selectedSubject = subjectSelect ? subjectSelect.value : 'all'; // FIX: Get subject value
-
-            // Mobile sync
-            if (document.getElementById('courseFilterMobile')) document.getElementById('courseFilterMobile').value = selectedCourse;
-            if (document.getElementById('semFilterMobile')) document.getElementById('semFilterMobile').value = selectedSem;
-            if (document.getElementById('typeFilterMobile')) document.getElementById('typeFilterMobile').value = selectedType;
-            if (document.getElementById('subjectFilterMobile')) document.getElementById('subjectFilterMobile').value = selectedSubject; // FIX: Sync mobile select
-
-            const filtered = data.filter(item => {
-                const matchesSearch = !searchText || 
-                    (item.title && item.title.toLowerCase().includes(searchText)) ||
-                    (item.subject && item.subject.toLowerCase().includes(searchText));
-
-                const matchesCourse = selectedCourse === 'all' || (item.course && item.course === selectedCourse);
-
-                const matchesSem = selectedSem === 'all' || (item.semester && item.semester.toLowerCase() === selectedSem.toLowerCase());
-
-                const itemType = item.type || '';
-                const matchesType = selectedType === 'all' || (itemType.toLowerCase() === selectedType.toLowerCase());
-
-                // FIX: Added case-insensitive matching for subject
-                const itemSubject = item.subject || '';
-                const matchesSubject = selectedSubject === 'all' || (itemSubject.toLowerCase() === selectedSubject.toLowerCase());
-
-                return matchesSearch && matchesCourse && matchesSem && matchesType && matchesSubject;
-            });
-
-            renderGrid(filtered);
-        };
-
-        function renderGrid(items) {
-            const grid = document.getElementById('resourcesGrid');
-            const noResults = document.getElementById('noResults');
-            const loadMoreContainer = document.getElementById('loadMoreContainer');
-            const loadMoreCount = document.getElementById('loadMoreCount');
-
-            if (!grid) return;
-
-            const oldCards = grid.querySelectorAll('.card');
-            oldCards.forEach(card => card.remove());
-
-            if (items.length === 0) {
-                if (noResults) noResults.style.display = 'block';
-                if (loadMoreContainer) loadMoreContainer.style.display = 'none';
-                return;
-            }
-
-            if (noResults) noResults.style.display = 'none';
-            const itemsToShow = items.slice(0, visibleCount);
-
-            itemsToShow.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                
-                let tagClass = 'tag-notes';
-                const typeLower = (item.type || '').toLowerCase();
-                if (typeLower.includes('pyq') || typeLower.includes('paper')) tagClass = 'tag-pyq';
-                if (typeLower.includes('syllabus')) tagClass = 'tag-syllabus';
-                if (typeLower.includes('series') || typeLower.includes('ows')) tagClass = 'tag-ows';
-                if (typeLower.includes('practical') || typeLower.includes('file')) tagClass = 'tag-file';
-
-                const targetLink = item.link || '#';
-
-                card.innerHTML = `
-                    <div>
-                        <span class="card-tag ${tagClass}">${item.type || 'Material'}</span>
-                        <h3 class="card-title">
-                            <a href="${targetLink}" target="_blank" class="card-title-link">${item.title || 'Untitled Resource'}</a>
-                        </h3>
-                        <div class="card-meta">
-                            📍 ${item.course || 'N/A'} - ${item.semester || 'N/A'}<br>
-                            📚 Subject: ${item.subject || 'General'}
-                        </div>
-                    </div>
-                    <div class="card-actions">
-                        <a href="${targetLink}" target="_blank" class="action-btn btn-view">View</a>
-                        <a href="${targetLink}" target="_blank" class="action-btn btn-download">Download</a>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-
-            if (items.length > visibleCount) {
-                if (loadMoreContainer) loadMoreContainer.style.display = 'block';
-                if (loadMoreCount) loadMoreCount.innerText = `Showing ${itemsToShow.length} of ${items.length} items`;
-            } else {
-                if (loadMoreContainer) loadMoreContainer.style.display = 'none';
-            }
+        function updateConnectionMessage() {
+            document.getElementById('offlineMessage').hidden = navigator.onLine;
         }
-
-        window.loadMoreCards = function() {
-            visibleCount += 6;
-            window.filterResources();
-        };
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if (typeof window.filterResources === 'function') {
-                window.filterResources();
-            }
-
-            const searchEl = document.getElementById('materialSearch');
-            if (searchEl) searchEl.addEventListener('input', window.filterResources);
-
-            const courseEl = document.getElementById('courseFilter');
-            if (courseEl) courseEl.addEventListener('change', window.filterResources);
-
-            const semEl = document.getElementById('semFilter');
-            if (semEl) semEl.addEventListener('change', window.filterResources);
-
-            const typeEl = document.getElementById('typeFilter');
-            if (typeEl) typeEl.addEventListener('change', window.filterResources);
-
-            // FIX: Added event listener for subjectFilter
-            const subjectEl = document.getElementById('subjectFilter');
-            if (subjectEl) subjectEl.addEventListener('change', window.filterResources);
-        });
+        window.addEventListener('online', updateConnectionMessage);
+        window.addEventListener('offline', updateConnectionMessage);
+        updateConnectionMessage();
     </script>
 </body>
 </html>

@@ -1,70 +1,35 @@
-// 📦 CODENAME: RESOURCE-HUB-CACHE-V2
-const CACHE_NAME = 'm-eduworld-cache-v2';
-
-// 📄 Saari core files jinhe offline chalane ke liye save karna hai
-const ASSETS_TO_CACHE = [
-    '/',
-    './index.html',
-    './script.js',
-    './data.js',
-    './manifest.json',
-    './icon-192.png',
-    './icon-512.png',
-    './my-pic.jpeg',
-    './screenshot-desktop.png'
+const CACHE = 'm-eduworld-cache-v4';
+const SHELL = [
+    './', './index.html', './script.js', './data.js', './manifest.json',
+    './study-room.html', './gaming-room.html', './math-battle.html',
+    './icon-192.png', './icon-512.png', './My-pic.jpeg', './screenshot-desktop.jpg'
 ];
+const shellURLs = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 
-// 1. 📥 INSTALL EVENT: Saare assets ko phone memory (Cache) mein daalo
-self.addEventListener('install', (e) => {
-    console.log('Bhai, Service Worker: Installing and Caching Assets...');
-    e.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS_TO_CACHE);
-        }).then(() => {
-            return self.skipWaiting();
-        })
-    );
+self.addEventListener('install', event => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE);
+        await cache.addAll(SHELL.map(path => new Request(path, {cache: 'reload'})));
+        await self.skipWaiting();
+    })());
 });
 
-// 2. ⚡ ACTIVATE EVENT: Purana cache delete karo taaki naya domain code load ho sake
-self.addEventListener('activate', (e) => {
-    console.log('Bhai, Service Worker: Activating and Clearing Old Caches...');
-    e.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cache) => {
-                    if (cache !== CACHE_NAME) {
-                        console.log('Bhai, Service Worker: Clearing Old Cache:', cache);
-                        return caches.delete(cache);
-                    }
-                })
-            );
-        })
-    );
-    return self.clients.claim();
+self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(key => key.startsWith('m-eduworld-cache-') && key !== CACHE)
+            .map(key => caches.delete(key)));
+        await self.clients.claim();
+    })());
 });
 
-// 3. 🔄 FETCH EVENT: Data flow controller (Offline engine trigger)
-self.addEventListener('fetch', (e) => {
-    // Google Drive ke links ko cache nahi karna hai
-    if (e.request.url.includes('drive.google.com') || e.request.url.includes('uc?export=')) {
-        return; // Drive links ko seedhe internet se chalne do
-    }
-
-    e.respondWith(
-        caches.match(e.request).then((cachedResponse) => {
-            // Agar file cache mein mil gayi toh offline hi de do
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-            
-            // Agar cache mein nahi hai toh internet se fetch karo
-            return fetch(e.request).catch(() => {
-                // Offline fallback
-                if (e.request.mode === 'navigate') {
-                    return caches.match('/') || caches.match('./index.html');
-                }
-            });
-        })
-    );
+self.addEventListener('fetch', event => {
+    if (event.request.method !== 'GET') return;
+    const url = new URL(event.request.url);
+    if (event.request.mode === 'navigate') url.search = '';
+    if (!shellURLs.has(url.href)) return;
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE);
+        return await cache.match(url.href) || fetch(event.request);
+    })());
 });
