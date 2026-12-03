@@ -489,12 +489,13 @@
             .resources-grid {grid-template-columns:minmax(0,1fr);}
         }
     </style>
+    <link rel="stylesheet" href="bookshelf.css">
 </head>
 <body>
 
     <nav class="top-navbar" id="mainNavbar">
         <div>
-            <button aria-label="Open navigation" class="hamburger-btn" onclick="toggleAppDrawer(true)">☰</button>
+            <button aria-label="Open navigation" aria-haspopup="dialog" aria-controls="navigation" class="hamburger-btn" onclick="toggleAppDrawer(true)">⋯</button>
             <div class="navbar-brand">M-EDUWORLD</div>
         </div>
         
@@ -510,7 +511,7 @@
     <div class="container">
         <header class="desk"><div class="desk-intro">
             <h1 id="site-title">Study dashboard</h1>
-            <p>Browse course materials, open your study plan or practise with Math Battle.</p>
+            <p>Choose your semester and open a subject to find its study materials.</p>
             
             <div class="pwa-download-container">
                 <button id="installBtn" class="pwa-btn tech-style" style="display: none;">
@@ -528,83 +529,14 @@
                 <a href="gaming-room.html"><span>Gaming Room<small>Solo practice and online matches</small></span><b aria-hidden="true">↗</b></a>
             </nav>
         </header>
-        <div class="catalogue-heading"><h2>Study materials</h2><span id="catalogue-total"></span></div>
-
-        <div class="search-group">
-            <p id="offlineMessage" role="status" hidden>Offline: saved app pages are available. Reconnect to open Drive materials.</p>
-                        <label for="materialSearch">Search Material</label>
-            <input type="text" id="materialSearch" class="search-input" placeholder="Type Subject or Topic..." oninput="window.filterResources()">
-        </div>
-
-        <div class="filter-section">
-            <div class="filter-group">
-                <label for="courseFilter">Course</label>
-                <select id="courseFilter" onchange="window.filterResources()">
-                    <option value="all">All Courses</option>
-                    <option value="B.Sc">B.Sc</option>
-                    <option value="M.Sc">M.Sc</option>
-                    <option value="B.C.A">BCA</option>
-                    <option value="M.C.A">MCA</option>
-                    <option value="B.A">B.A</option>
-                    <option value="M.A">M.A</option>
-                    <option value="B.Com">B.Com</option>
-                    <option value="M.com">M.Com</option>
-                </select>
+        <section id="subjects" class="shelf-section" aria-labelledby="course-name">
+            <div class="course-box">
+                <div><h2 id="course-name">B.Sc.</h2><p>Bachelor of Science</p></div>
+                <label for="semester">Semester<select id="semester"></select></label>
             </div>
-            <div class="filter-group">
-                <label for="semFilter">Semester / Year</label>
-                <select id="semFilter" onchange="window.filterResources()">
-                    <option value="all">All Semesters</option>
-                    <option value="1st Sem">1st Sem</option>
-                    <option value="2nd Sem">2nd Sem</option>
-                    <option value="3rd Sem">3rd Sem</option>
-                    <option value="4th Sem">4th Sem</option>
-                    <option value="5th sem">5th sem</option>
-                    <option value="6th sem">6th sem</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label for="typeFilter">Resource Type</label>
-                <select id="typeFilter" onchange="window.filterResources()">
-                    <option value="all">All Types</option>
-                    <option value="Syllabus">Syllabus</option>
-                    <option value="Notes">Notes</option>
-                    <option value="Books">Book</option>
-                    <option value="Practical-Files">Practical File</option>
-                    <option value="Assignment">Assignments</option>
-                    <option value="Smart One Week Series">Smart One Week Series</option>
-                    <option value="PYQ">PYQs</option>
-                    <option value="Paper">Papers</option>
-                    <option value="Important-Topics">Important-Topics</option>
-                </select>
-            </div>
-            <!-- FIX: id ko subjectFilter kiya aur label for theek kiya -->
-            <div class="filter-group">
-                <label for="subjectFilter">Subject</label>
-                <select id="subjectFilter" onchange="window.filterResources()">
-                    <option value="all">All Subjects</option>
-                    <option value="Hindi">Hindi</option>
-                    <option value="English">English</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Physics">Physics</option>
-                    <option value="Chemistry">Chemistry</option>
-                    <option value="Zoology">Zoology</option>
-                    <option value="Botany">Botany</option>
-                    <option value="M.D.C">M.D.C</option>
-                    <option value="Computer">Computer</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="resources-grid" id="resourcesGrid">
-            <div class="no-results" id="noResults">Bhai, matches nahi mile database mein!</div>
-        </div>
-
-        <div class="load-more-container" id="loadMoreContainer" style="display: none;">
-            <button class="load-more-btn" onclick="window.loadMoreCards()">Load More Materials</button>
-            <div class="load-more-count" id="loadMoreCount">Showing 0 of 0 items</div>
-        </div>
-
+            <div class="shelf-heading"><h2>Subject bookshelf</h2><span id="semester-caption"></span></div>
+            <div id="books" class="book-grid"></div>
+        </section>
         <section class="about-developer-card" id="aboutDeveloper">
             <div class="dev-wrapper">
                 <div class="dev-avatar-container">
@@ -635,10 +567,7 @@
             <span class="bottom-nav-icon">🏠</span>
             <span>Home</span>
         </div>
-        <div class="bottom-nav-item" onclick="toggleMobileFilterModal(true)">
-            <span class="bottom-nav-icon">🔍</span>
-            <span>Filters</span>
-        </div>
+        <a href="#subjects" class="bottom-nav-item"><span class="bottom-nav-icon" aria-hidden="true">▤</span><span>B.Sc.</span></a>
         <a href="study-room.html" class="bottom-nav-item">
             <span class="bottom-nav-icon">✏️</span>
             <span>Study Room</span>
@@ -649,98 +578,19 @@
         </a>
     </div>
 
-    <div class="filter-modal-backdrop" id="filterModalBackdrop" onclick="toggleMobileFilterModal(false)"></div>
-    <div class="filter-mobile-modal" id="mobileFilterModal">
-        <div class="modal-drag-bar"></div>
-        <div class="modal-header-title">Filter Study Materials</div>
-        
-        <div style="display:flex; flex-direction:column; gap:16px;">
-            <div class="filter-group">
-                <label style="margin-bottom:6px;" for="courseFilterMobile">Select Course</label>
-                <select id="courseFilterMobile" style="width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid var(--card-border); color:white; border-radius:10px; font-weight:600;" onchange="syncAndFilterMobile('course')">
-                    <option value="all">All Courses</option>
-                    <option value="B.Sc">B.Sc</option>
-                    <option value="M.Sc">M.Sc</option>
-                    <option value="B.C.A">BCA</option>
-                    <option value="M.C.A">MCA</option>
-                    <option value="B.A">B.A</option>
-                    <option value="M.A">M.A</option>
-                    <option value="B.Com">B.Com</option>
-                    <option value="M.com">M.Com</option>
-                </select>
-            </div>
-            
-            <div class="filter-group">
-                <label style="margin-bottom:6px;" for="semFilterMobile">Select Semester</label>
-                <select id="semFilterMobile" style="width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid var(--card-border); color:white; border-radius:10px; font-weight:600;" onchange="syncAndFilterMobile('sem')">
-                    <option value="all">All Semesters</option>
-                    <option value="1st Sem">1st Sem</option>
-                    <option value="2nd Sem">2nd Sem</option>
-                    <option value="3rd Sem">3rd Sem</option>
-                    <option value="4th Sem">4th Sem</option>
-                    <option value="5th sem">5th sem</option>
-                    <option value="6th sem">6th sem</option>
-                </select>
-            </div>
-            
-            <div class="filter-group">
-                <label style="margin-bottom:6px;" for="typeFilterMobile">Resource Type</label>
-                <select id="typeFilterMobile" style="width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid var(--card-border); color:white; border-radius:10px; font-weight:600;" onchange="syncAndFilterMobile('type')">
-                    <option value="all">All Types</option>
-                    <option value="Syllabus">Syllabus</option>
-                    <option value="Notes">Notes</option>
-                    <option value="Books">Book</option>
-                    <option value="Practical-Files">Practical File</option>
-                    <option value="Assignment">Assignments</option>
-                    <option value="Smart One Week Series">Smart One Week Series</option>
-                    <option value="PYQ">PYQs</option>
-                    <option value="Paper">Papers</option>
-                    <option value="Important-Topics">Important-Topics</option>
-                </select>
-            </div>
-
-            <!-- FIX: Mobile modal me bhi Subject filter add kiya -->
-            <div class="filter-group">
-                <label style="margin-bottom:6px;" for="subjectFilterMobile">Select Subject</label>
-                <select id="subjectFilterMobile" style="width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid var(--card-border); color:white; border-radius:10px; font-weight:600;" onchange="syncAndFilterMobile('subject')">
-                    <option value="all">All Subjects</option>
-                    <option value="Hindi">Hindi</option>
-                    <option value="English">English</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Physics">Physics</option>
-                    <option value="Chemistry">Chemistry</option>
-                    <option value="Zoology">Zoology</option>
-                    <option value="Botany">Botany</option>
-                    <option value="M.D.C">M.D.C</option>
-                    <option value="Computer">Computer</option>
-                </select>
-            </div>
-        </div>
-        
-        <button class="modal-close-btn" onclick="toggleMobileFilterModal(false)">Apply Filters</button>
-    </div>
-
-    <div class="app-drawer-backdrop" id="appDrawerBackdrop" onclick="toggleAppDrawer(false)"></div>
-    <div class="app-side-drawer" id="appSideDrawer">
-        <div class="drawer-brand-header">App Dashboard</div>
-        <ul class="drawer-menu-list">
-            <li class="drawer-menu-item" onclick="toggleAppDrawer(false);" style="background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #f87171; font-weight: 700;">
-                ↩ Back to Home
-            </li>
-            <li class="drawer-menu-item" onclick="toggleAppDrawer(false); window.location.href='gaming-room.html'">
-                Gaming Room
-            </li>
-            <li class="drawer-menu-item" onclick="toggleAppDrawer(false); document.getElementById('aboutDeveloper').scrollIntoView({behavior: 'smooth'});">
-                👤 Developer's Quarter
-            </li>
-            <li class="drawer-menu-item" onclick="openContentPopup('aboutApp')">📱 About App</li>
-            <li class="drawer-menu-item" onclick="openContentPopup('marutyTechs')">⚡ About MarutyTechs</li>
-            <li class="drawer-menu-item" onclick="openContentPopup('terms')">📄 Terms & Conditions</li>
-            <li class="drawer-menu-item" onclick="openContentPopup('terms')">⚠️ Disclaimer</li>
-        </ul>
-        <div class="drawer-footer-text">Powered by MarutyTechs</div>
-    </div>
-
+    <dialog id="navigation" class="nav-sheet">
+        <div class="nav-head"><strong>M-EDUWORLD</strong><button aria-label="Close navigation" onclick="toggleAppDrawer(false)">×</button></div>
+        <nav aria-label="Main menu">
+            <a href="#subjects" onclick="toggleAppDrawer(false)">B.Sc. bookshelf</a>
+            <a href="study-room.html">Study Room</a><a href="gaming-room.html">Gaming Room</a>
+            <a href="materials.html?course=other">Other course materials</a>
+            <a href="#aboutDeveloper" onclick="toggleAppDrawer(false)">Developer</a>
+            <hr>
+            <button onclick="openContentPopup('aboutApp')">About the app</button>
+            <button onclick="openContentPopup('marutyTechs')">About MarutyTechs</button>
+            <button onclick="openContentPopup('terms')">Terms &amp; disclaimer</button>
+        </nav>
+    </dialog>
     <div class="content-popup-overlay" id="contentPopupOverlay">
         <div class="content-popup-card" id="popup-aboutApp" style="display:none;">
             <div class="popup-title-header">About M-EDUWORLD</div>
@@ -810,46 +660,14 @@
         }
         setInterval(updateLiveClock, 1000);
 
-        function toggleMobileFilterModal(open) {
-            const backdrop = document.getElementById('filterModalBackdrop');
-            const modal = document.getElementById('mobileFilterModal');
-            if (open) {
-                backdrop.style.display = 'block';
-                setTimeout(() => modal.classList.add('open'), 10);
-            } else {
-                modal.classList.remove('open');
-                setTimeout(() => backdrop.style.display = 'none', 350);
-            }
-        }
-
-        // FIX: Sync me 'subject' ko handle kiya
-        function syncAndFilterMobile(type) {
-            if (type === 'course') {
-                document.getElementById('courseFilter').value = document.getElementById('courseFilterMobile').value;
-            } else if (type === 'sem') {
-                document.getElementById('semFilter').value = document.getElementById('semFilterMobile').value;
-            } else if (type === 'type') {
-                document.getElementById('typeFilter').value = document.getElementById('typeFilterMobile').value;
-            } else if (type === 'subject') {
-                document.getElementById('subjectFilter').value = document.getElementById('subjectFilterMobile').value;
-            }
-            if (typeof window.filterResources === 'function') {
-                window.filterResources();
-            }
-        }
-
+        const menu = document.getElementById('navigation');
         function toggleAppDrawer(open) {
-            const backdrop = document.getElementById('appDrawerBackdrop');
-            const drawer = document.getElementById('appSideDrawer');
-            if (open) {
-                backdrop.style.display = 'block';
-                setTimeout(() => drawer.classList.add('open'), 10);
-            } else {
-                drawer.classList.remove('open');
-                setTimeout(() => backdrop.style.display = 'none', 350);
-            }
+            if (open) menu.showModal();
+            else menu.close();
         }
-
+        menu.addEventListener('click', event => {
+            if (event.target === menu && event.clientX >= menu.getBoundingClientRect().right) menu.close();
+        });
         function openContentPopup(popupId) {
             toggleAppDrawer(false);
             const mainOverlay = document.getElementById('contentPopupOverlay');
@@ -922,13 +740,5 @@
         });
     </script>
 
-    <script>
-        function updateConnectionMessage() {
-            document.getElementById('offlineMessage').hidden = navigator.onLine;
-        }
-        window.addEventListener('online', updateConnectionMessage);
-        window.addEventListener('offline', updateConnectionMessage);
-        updateConnectionMessage();
-    </script>
 </body>
 </html>

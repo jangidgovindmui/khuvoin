@@ -1,126 +1,117 @@
-let filteredData = []; 
-let visibleCount = 6;
-
-window.filterResources = function() {
-    visibleCount = 6;
-    const data = (typeof resourcesData !== 'undefined') ? resourcesData : [];
-
-    const searchInput = document.getElementById('materialSearch');
-    const courseSelect = document.getElementById('courseFilter');
-    const semSelect = document.getElementById('semFilter');
-    const typeSelect = document.getElementById('typeFilter');
-    const subjectSelect = document.getElementById('subjectFilter'); // FIX: Added subject element
-
-    const searchText = searchInput ? searchInput.value.toLowerCase().trim() : '';
-    const selectedCourse = courseSelect ? courseSelect.value : 'all';
-    const selectedSem = semSelect ? semSelect.value : 'all';
-    const selectedType = typeSelect ? typeSelect.value : 'all';
-    const selectedSubject = subjectSelect ? subjectSelect.value : 'all'; // FIX: Get subject value
-
-    // Mobile sync
-    if (document.getElementById('courseFilterMobile')) document.getElementById('courseFilterMobile').value = selectedCourse;
-    if (document.getElementById('semFilterMobile')) document.getElementById('semFilterMobile').value = selectedSem;
-    if (document.getElementById('typeFilterMobile')) document.getElementById('typeFilterMobile').value = selectedType;
-    if (document.getElementById('subjectFilterMobile')) document.getElementById('subjectFilterMobile').value = selectedSubject; // FIX: Sync mobile select
-
-    const filtered = data.filter(item => {
-        const matchesSearch = !searchText || 
-            (item.title && item.title.toLowerCase().includes(searchText)) ||
-            (item.subject && item.subject.toLowerCase().includes(searchText));
-
-        const matchesCourse = selectedCourse === 'all' || (item.course && item.course === selectedCourse);
-
-        const matchesSem = selectedSem === 'all' || (item.semester && item.semester.toLowerCase() === selectedSem.toLowerCase());
-
-        const itemType = item.type || '';
-        const matchesType = selectedType === 'all' || (itemType.toLowerCase() === selectedType.toLowerCase());
-
-        // FIX: Added case-insensitive matching for subject
-        const itemSubject = item.subject || '';
-        const matchesSubject = selectedSubject === 'all' || (itemSubject.toLowerCase() === selectedSubject.toLowerCase());
-
-        return matchesSearch && matchesCourse && matchesSem && matchesType && matchesSubject;
-    });
-
-    filteredData = filtered;
-    renderGrid(filtered);
-};
-
-function renderGrid(items) {
-    const grid = document.getElementById('resourcesGrid');
-    const noResults = document.getElementById('noResults');
-    const loadMoreContainer = document.getElementById('loadMoreContainer');
-    const loadMoreCount = document.getElementById('loadMoreCount');
-
-    if (!grid) return;
-
-    const oldCards = grid.querySelectorAll('.card');
-    oldCards.forEach(card => card.remove());
-
-    if (items.length === 0) {
-        if (noResults) noResults.style.display = 'block';
-        if (loadMoreContainer) loadMoreContainer.style.display = 'none';
+(() => {
+    const semesters = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+    const params = new URLSearchParams(location.search);
+    const requested = Number(params.get('sem'));
+    let semester = requested >= 1 && requested <= semesters.length && Number.isInteger(requested) ? requested : 3;
+    const baseSubjects = ['Physics', 'Mathematics', 'Chemistry', 'Geology', 'Botany', 'Zoology'];
+    const standardTypes = ['Notes', 'Syllabus', 'Previous year questions', 'Practicals'];
+    const normal = value => String(value || '').trim().toLowerCase();
+    const bsc = item => normal(item.course) === 'b.sc';
+    const inSemester = item => bsc(item) && normal(item.semester) === semesters[semester - 1] + ' sem';
+    function subjectNames() {
+        const names = [...baseSubjects];
+        if (semester === 3) names.push('MDC');
+        for (const item of resourcesData.filter(inSemester)) {
+            if (!names.some(name => normal(name) === normal(item.subject))) names.push(item.subject);
+        }
+        return names;
+    }
+    function materialType(item) {
+        const key = normal(item.type);
+        if (['paper','pyq','previous year questions'].includes(key)) return 'Previous year questions';
+        if (key.includes('practical')) return 'Practicals';
+        return key.replace(/[-_]/g,' ').replace(/^./, char => char.toUpperCase());
+    }
+    function route(page, fields) {
+        return page + '.html?' + new URLSearchParams({sem: String(semester), ...fields});
+    }
+    function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+    function quantity(count) { return count + (count === 1 ? ' material' : ' materials'); }
+    const get = id => document.getElementById(id);
+    const subject = subjectNames().find(name => normal(name) === normal(params.get('subject')));
+    const subjectRows = resourcesData.filter(item => inSemester(item) && normal(item.subject) === normal(subject));
+    function drawBooks() {
+        const shelf = get('books');
+        shelf.replaceChildren();
+        get('semester-caption').textContent = semesters[semester-1] + ' semester';
+        for (const name of subjectNames()) {
+            const count = resourcesData.filter(item => inSemester(item) && normal(item.subject) === normal(name)).length;
+            const book = element('a', undefined, 'book');
+            book.href = route('subject', {subject:name});
+            const symbols = {Physics:'Φ', Mathematics:'∑', Chemistry:'χ', Geology:'◇', Botany:'❧', Zoology:'ζ', MDC:'⊕'};
+            const symbol = element('span', symbols[name] || 'Aa', 'monogram');
+            symbol.setAttribute('aria-hidden','true');
+            book.append(symbol,element('strong',name),element('small',quantity(count)));
+            shelf.append(book);
+        }
+    }
+    if (get('books')) {
+        const select = get('semester');
+        semesters.forEach((ordinal,i) => select.add(new Option(ordinal+' semester',String(i+1))));
+        select.value = String(semester);
+        select.addEventListener('change', () => {
+            semester = Number(select.value);
+            history.replaceState(null,'',route('index',{})+'#subjects');
+            drawBooks();
+        });
+        drawBooks();
+        try {
+            const saved = JSON.parse(localStorage.getItem('userRoomLibrary'));
+            if (Array.isArray(saved) && saved.length) get('desk-library').textContent = saved.length+' saved in your library';
+        } catch { /* Storage may be disabled. */ }
         return;
     }
-
-    if (noResults) noResults.style.display = 'none';
-    const itemsToShow = items.slice(0, visibleCount);
-
-    itemsToShow.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'card';
-
-        let tagClass = 'tag-notes';
-        const typeLower = (item.type || '').toLowerCase();
-        if (typeLower.includes('pyq') || typeLower.includes('paper')) tagClass = 'tag-pyq';
-        if (typeLower.includes('syllabus')) tagClass = 'tag-syllabus';
-        if (typeLower.includes('series') || typeLower.includes('ows')) tagClass = 'tag-ows';
-        if (typeLower.includes('practical') || typeLower.includes('file')) tagClass = 'tag-file';
-
-        const targetLink = item.link || '#';
-
-        card.innerHTML = `
-            <div>
-                <span class="card-tag ${tagClass}">${item.type || 'Material'}</span>
-                <h3 class="card-title">
-                    <a href="${targetLink}" target="_blank" rel="noopener noreferrer" class="card-title-link">${item.title || 'Untitled Resource'}</a>
-                </h3>
-                <div class="card-meta">
-                    📍 ${item.course || 'N/A'} - ${item.semester || 'N/A'}<br>
-                    📚 Subject: ${item.subject || 'General'}
-                </div>
-            </div>
-            <div class="card-actions">
-                <a href="${targetLink}" target="_blank" rel="noopener noreferrer" class="action-btn btn-view">View</a>
-                <a href="${targetLink}" target="_blank" rel="noopener noreferrer" class="action-btn btn-download">Download</a>
-            </div>
-        `;
-        if (!targetLink.trim() || targetLink === '#') {
-            card.querySelector('.card-title').textContent = item.title;
-            card.querySelector('.card-actions').textContent = 'Abhi uplabdh nahi';
-        }
-        grid.appendChild(card);
-    });
-
-    if (items.length > visibleCount) {
-        if (loadMoreContainer) loadMoreContainer.style.display = 'block';
-        if (loadMoreCount) loadMoreCount.innerText = `Showing ${itemsToShow.length} of ${items.length} items`;
-    } else {
-        if (loadMoreContainer) loadMoreContainer.style.display = 'none';
+    const other = params.get('course') === 'other' && !!get('results');
+    const type = params.get('type');
+    get('back-link').href = route('index',{})+'#subjects';
+    get('context').textContent = other ? 'Course library' : 'B.Sc. · '+semesters[semester-1]+' semester';
+    if (!other && !subject) {
+        get('page-title').textContent = 'Choose a subject from the bookshelf';
+        if (get('query')) { get('query').hidden = true; document.querySelector('.search-label').hidden = true; }
+        return;
     }
-}
-
-window.loadMoreCards = function() {
-    visibleCount += 6;
-    renderGrid(filteredData);
-};
-window.addEventListener('DOMContentLoaded', () => {
-    window.filterResources();
-    document.getElementById('catalogue-total').textContent = resourcesData.length + ' resources';
-    try {
-        const library = JSON.parse(localStorage.getItem('userRoomLibrary'));
-        if (Array.isArray(library) && library.length) {
-            document.getElementById('desk-library').textContent = library.length + ' saved in your library';
+    get('page-title').textContent = other ? 'Other course materials' : subject;
+    document.title = get('page-title').textContent+' · M-EDUWORLD';
+    if (get('types')) {
+        const types = new Set([...standardTypes,...subjectRows.map(materialType)]);
+        for (const name of types) {
+            const card = element('a', undefined, 'type-card');
+            card.href = route('materials',{subject,type:name});
+            card.append(element('strong',name),element('small',quantity(subjectRows.filter(item => materialType(item)===name).length)));
+            get('types').append(card);
         }
-    } catch { /* Keep the default shortcut label if storage is unavailable. */ }
-});
+        return;
+    }
+    if (!other) {
+        get('back-link').href = route('subject',{subject});
+        get('back-link').textContent = '← '+subject;
+        get('context').textContent += ' · '+subject;
+        get('page-title').textContent = type || 'All materials';
+        document.title = get('page-title').textContent+' · '+subject+' · M-EDUWORLD';
+    }
+    const rows = other ? resourcesData.filter(item=>!bsc(item)) : subjectRows.filter(item=>!type || materialType(item)===type);
+    function showResults() {
+        const term = normal(get('query').value);
+        const matches = rows.filter(item => normal([item.title,item.subject,item.type].join(' ')).includes(term));
+        get('match-count').textContent = matches.length ? quantity(matches.length) :
+            rows.length ? 'No matches. Try another search.' : 'No materials have been added here yet.';
+        get('results').replaceChildren();
+        for (const item of matches) {
+            const card = element('article',undefined,'result');
+            card.append(element('small',item.subject+' · '+materialType(item)),element('h2',item.title));
+            if (/^https?:\/\//i.test(item.link || '')) {
+                const link = element('a','Open material ↗');
+                link.href = item.link; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                card.append(link);
+            } else card.append(element('span','File not available yet'));
+            get('results').append(card);
+        }
+    }
+    get('query').addEventListener('input',showResults);
+    showResults();
+})();

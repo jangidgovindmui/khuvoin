@@ -1,0 +1,42 @@
+#installBtn.tech-style {background:#16713c;color:white;border-color:#8bc99f;box-shadow:none}
+#installBtn.tech-style:hover {background:#105a2e}
+.hamburger-btn {font-size:1.45rem;line-height:1;border-radius:12px}
+.nav-sheet {position:fixed;inset:0 auto 0 0;margin:0;width:min(325px,88vw);max-height:none;height:100dvh;padding:24px;border:0;background:#fcf7ef;color:#3d2b20;box-shadow:8px 0 40px #29180633;overflow:auto}
+.nav-sheet::backdrop {background:#241a14a6}
+.nav-head,.shelf-heading,.course-box,.library-bar {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-head {border-bottom:1px solid #d9c5af;padding-bottom:18px}
+.nav-sheet button {font:inherit;cursor:pointer;color:inherit}
+.nav-head button {width:40px;height:40px;border-radius:50%;border:1px solid #d9c5af;background:white;font-size:1.5rem}
+.nav-sheet nav {display:grid;gap:5px;margin-top:20px}
+.nav-sheet nav a,.nav-sheet nav button {text-align:left;background:none;border:none;padding:12px 14px;border-radius:8px;text-decoration:none;color:inherit;font-weight:600}
+.nav-sheet nav :is(a,button):hover {background:#eee2d2}
+.nav-sheet hr {border:0;border-top:1px solid #d9c5af;margin:10px 0}
+.shelf-section {scroll-margin-top:90px;margin-bottom:40px}
+.course-box {border:1px solid #d7c7b5;border-left:6px solid #775338;background:#fffaf2;border-radius:14px;padding:18px 24px}
+.course-box h2,.shelf-heading h2 {font:500 clamp(1.5rem,4vw,2.1rem) Georgia,serif}
+.course-box p,.shelf-heading span {color:#6b5546;font-size:.88rem}
+.course-box label {display:grid;gap:4px;color:#614b39;font-size:.8rem;font-weight:650}
+.course-box select {border:1px solid #af9984;background:white;color:#3a291e;padding:9px 12px;border-radius:8px;font:inherit;font-size:1rem}
+.shelf-heading {margin:25px 0 14px}
+.book-grid,.type-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px}
+.book {--cover:#394f49;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:176px;padding:21px 14px 21px 23px;color:#fffaf2;text-decoration:none;background:linear-gradient(90deg,#0004,transparent 8px,#fff2 9px,transparent 13px),var(--cover);border-radius:4px 12px 10px 4px;box-shadow:1px 3px #e5d9c6,2px 5px #a28b73,0 8px 13px #35201120;transition:transform .18s,box-shadow .18s;transform-origin:left center}
+.book:hover,.book:focus-visible {transform:perspective(650px) rotateY(-6deg) translateY(-3px);box-shadow:2px 5px #daccb8,3px 7px #977c61,0 12px 17px #35201130}
+.book:nth-child(5n+2){--cover:#664758}.book:nth-child(5n+3){--cover:#775033}.book:nth-child(5n+4){--cover:#3f5468}.book:nth-child(5n){--cover:#655939}
+.book strong {font:500 clamp(1.2rem,2.8vw,1.6rem) Georgia,serif;overflow-wrap:anywhere}
+.book small {border-top:1px solid #ffffff55;padding-top:9px;font-size:.77rem}
+.book .monogram {font:italic 1.25rem Georgia,serif;opacity:.8}
+.library-page {margin:0;background:#f8f5ef;color:#3b2b22;font:1rem/1.55 system-ui,sans-serif}
+.library-page * {box-sizing:border-box}
+.library-page main,.library-bar {max-width:1000px;margin:auto;padding:18px clamp(16px,4vw,44px)}
+.library-bar {border-bottom:1px solid #d9c7b5}.library-page a {color:#63412b}
+.library-bar a {text-decoration:none;font-weight:700}
+.library-page main {padding-top:30px}
+.library-page h1 {font:500 clamp(2.25rem,6vw,3.7rem) Georgia,serif;margin:4px 0 24px}
+#context {margin:24px 0 0;color:#725d4d}
+.type-card,.result {padding:18px;background:#fffdf8;border:1px solid #d9cabb;border-radius:14px}
+.type-card {display:grid;gap:16px;text-decoration:none}.type-card strong {font:500 1.4rem Georgia,serif}.type-card:hover {border-color:#795738}
+.search-label {display:block;font-weight:650}.library-page input {width:100%;margin-top:6px;border:1px solid #b39b87;border-radius:9px;padding:12px;font:inherit}
+#match-count,.result small,.type-card small {color:#6f5a48}
+.result-list {display:grid;gap:12px}.result {display:grid;gap:6px}.result h2 {font:550 1.2rem/1.4 Georgia,serif;margin:0}.result a {width:fit-content;font-weight:650}
+@media(max-width:500px){.course-box {padding:14px;gap:10px}.book-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.book {min-height:144px}.type-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.book,.book:hover,.book:focus-visible {transition:none;transform:none}}
