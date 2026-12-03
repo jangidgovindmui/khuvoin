@@ -31,6 +31,22 @@
         if (className) node.className = className;
         return node;
     }
+    const materialIcons = {
+        Notes: ['notes', '✎'],
+        Syllabus: ['syllabus', '☷'],
+        'Previous year questions': ['papers', '?'],
+        Practicals: ['lab', '⚗'],
+        Assignment: ['assignment', '✓'],
+        'Important topics': ['topics', '★']
+    };
+    function addMaterialIcon(card, type) {
+        const [theme, symbol] = materialIcons[type] || ['general', '▤'];
+        card.dataset.theme = theme;
+        const tile = element('span', undefined, 'material-icon');
+        tile.setAttribute('aria-hidden', 'true');
+        tile.append(element('span', symbol));
+        card.append(tile);
+    }
     function quantity(count) { return count + (count === 1 ? ' material' : ' materials'); }
     const get = id => document.getElementById(id);
     const subject = subjectNames().find(name => normal(name) === normal(params.get('subject')));
@@ -81,6 +97,7 @@
         const types = new Set([...standardTypes,...subjectRows.map(materialType)]);
         for (const name of types) {
             const card = element('a', undefined, 'type-card');
+            addMaterialIcon(card, name);
             card.href = route('materials',{subject,type:name});
             card.append(element('strong',name),element('small',quantity(subjectRows.filter(item => materialType(item)===name).length)));
             get('types').append(card);
@@ -103,6 +120,7 @@
         get('results').replaceChildren();
         for (const item of matches) {
             const card = element('article',undefined,'result');
+            addMaterialIcon(card, materialType(item));
             card.append(element('small',item.subject+' · '+materialType(item)),element('h2',item.title));
             if (/^https?:\/\//i.test(item.link || '')) {
                 const link = element('a','Open material ↗');
