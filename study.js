@@ -49,20 +49,38 @@
             });
         }
     }
+    const scheduleStart = slot => slot.startTime || slot.time || '';
+    const isTime = value => /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
     function schedule() {
         const list=el('schedule'),rows=read('roomTimetableData',[]);list.replaceChildren();
         if(!rows.length) list.textContent='Your schedule is empty.';
         rows.forEach((slot,i) => {
-            const complete=slot.doneOn===dayKey(new Date());
-            line(list,slot.time+' · '+slot.subject,[button(complete?'Undo':'Done today',()=>{
-                const slots=read('roomTimetableData',[]);slots[i].doneOn=complete?'':dayKey(new Date());write('roomTimetableData',slots);schedule();
+            const complete=slot.doneOn===dayKey(new Date()), start=scheduleStart(slot);
+            const details=document.createElement('div');details.className='schedule-entry';
+            const name=document.createElement('strong');name.textContent=slot.task||slot.subject||'Study task';
+            const info=document.createElement('small');
+            const range=[start,slot.endTime].filter(Boolean).join(' – ');
+            info.textContent=[slot.task?slot.subject:'',range].filter(Boolean).join(' · ');
+            details.append(name,info);
+            line(list,details,[button(complete?'Undo':'Done today',()=>{
+                const slots=read('roomTimetableData',[]);if(!slots[i])return;
+                slots[i].doneOn=complete?'':dayKey(new Date());write('roomTimetableData',slots);schedule();
             }),button('Remove',()=>remove('roomTimetableData',i,schedule))]);
         });
     }
     el('scheduleForm').onsubmit=e=>{
-        e.preventDefault(); const rows=read('roomTimetableData',[]), subject=el('task').value.trim(),time=el('taskTime').value;
-        if(!subject || rows.some(s=>s.time===time)){el('scheduleStatus').textContent='Enter a task and choose a free time.';return;}
-        rows.push({subject,time}); rows.sort((a,b)=>a.time.localeCompare(b.time));write('roomTimetableData',rows);
+        e.preventDefault();
+        const rows=read('roomTimetableData',[]),task=el('task').value.trim(),subject=el('taskSubject').value.trim();
+        const startTime=el('taskTime').value,endTime=el('taskEndTime').value;
+        if(!task||!subject||!isTime(startTime)||!isTime(endTime)){
+            el('scheduleStatus').textContent='Enter the task, subject, start time and end time.';return;
+        }
+        if(endTime<=startTime){el('scheduleStatus').textContent='End time must be after start time.';el('taskEndTime').focus();return;}
+        if(rows.some(slot=>scheduleStart(slot)===startTime)){
+            el('scheduleStatus').textContent='A task already starts at that time.';el('taskTime').focus();return;
+        }
+        rows.push({task,subject,startTime,endTime,time:startTime});
+        rows.sort((a,b)=>scheduleStart(a).localeCompare(scheduleStart(b)));write('roomTimetableData',rows);
         e.target.reset();el('scheduleStatus').textContent='Added to your daily schedule.';schedule();
     };
     let audio,repeat,lastCheck=Date.now()-1000,lastDay='';
@@ -86,7 +104,7 @@
         rows.push(time);write('roomSavedAlarmsStack',rows.sort());el('alarmStatus').textContent='Daily alarm saved.';e.target.reset();alarms();
     };
     function tick(){
-        const now=new Date(),day=dayKey(now);el('clock').textContent=now.toLocaleTimeString();
+        const now=new Date(),day=dayKey(now);
         if(lastDay!==day){schedule();lastDay=day;}
         const fired=read('roomAlarmLastDay',{}),due=[];
         for(const time of read('roomSavedAlarmsStack',[])){

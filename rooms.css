@@ -23,3 +23,16 @@ dialog{margin:auto;max-width:min(90vw,400px);color:#39281f}dialog::backdrop{back
 .duel strong:last-child::before {background:#77536c}
 
 .library-bar nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.library-bar .home-return{display:inline-flex;align-items:center;min-height:42px;padding:4px 10px;border-radius:10px;border:1px solid currentColor;font-weight:750;white-space:nowrap}
+
+.study-room-bar{justify-content:flex-start;gap:clamp(12px,4vw,22px);flex-wrap:wrap}
+.study-room-bar .study-brand{font-size:1rem;letter-spacing:.04em}
+.study-room-bar .home-return{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5beab;border-radius:9px;padding:7px 11px;background:#fffaf4}
+.study-room-bar .home-return:hover,.study-room-bar .home-return:focus-visible{background:#f3e4d3}
+.study-room-page #books .book,.study-room-page #books .book strong,.study-room-page #books .book small,.study-room-page #books .book .monogram{color:#fff}
+.study-room-page #books .book small{font-weight:650}
+.study-room-page .room-hero #editProfile{flex:none}
+.schedule-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.schedule-times input{box-sizing:border-box;min-width:0;width:100%}
+.schedule-entry{min-width:0}.schedule-entry strong,.schedule-entry small{display:block}.schedule-entry small{color:#685446;margin-top:3px}
+#schedule li>div:not(.schedule-entry){display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:360px){.study-room-page #schedule li{flex-wrap:wrap;gap:5px}.study-room-page #schedule li>div:not(.schedule-entry){justify-content:flex-start}}

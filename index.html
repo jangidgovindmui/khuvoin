@@ -208,8 +208,6 @@
         }
         .top-navbar.scrolled .navbar-brand { font-size: 1.25rem; }
 
-        .live-clock-widget { font-family: monospace; background: rgba(255,255,255,0.05); padding: 6px 14px; border-radius: 20px; font-size: 1rem; font-weight: 700; border: 1px solid var(--card-border); transition: all 0.3s; }
-        .top-navbar.scrolled .live-clock-widget { background: rgba(255, 255, 255, 0.1); padding: 4px 12px; font-size: 0.9rem; }
 
         .navbar-actions {
             display: flex;
@@ -332,27 +330,52 @@
         .drawer-menu-item:hover { background: rgba(99, 102, 241, 0.15); border-color: var(--primary); color: #818cf8; transform: translateX(5px); }
         .drawer-footer-text { margin-top: auto; text-align: center; font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
 
-        .content-popup-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); z-index: 4000;
-            align-items: center; justify-content: center; padding: 20px;
-        }
         .content-popup-card {
-            background: #0f172a; border: 1px solid var(--card-border); max-width: 550px; width: 100%;
-            max-height: 80vh; overflow-y: auto; border-radius: 24px; padding: 30px 25px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5); animation: lightBreathe 5s infinite ease-in-out;
+            position:fixed; inset:0; margin:auto; width:min(640px,calc(100% - 32px));
+            max-width:none; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
+            padding:0; overflow:auto; overscroll-behavior:contain; border:1px solid #cdbba8;
+            border-radius:20px; color:#35261c; background:#fffcf7; box-shadow:0 22px 65px #2b180d47;
         }
-        .popup-title-header { font-size: 1.4rem; font-weight: 900; margin-bottom: 15px; color: #818cf8; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
-        .popup-body-text { font-size: 0.95rem; line-height: 1.6; color: #cbd5e1; margin-bottom: 20px; }
-        .popup-body-text p { margin-bottom: 12px; }
-        .popup-body-text ul { padding-left: 20px; margin-bottom: 12px; }
-        .popup-body-text li { margin-bottom: 6px; }
+        .content-popup-card::backdrop { background:#2b1b13a8; }
+        .content-popup-card .info-panel-header {
+            position:static; display:block; text-align:left; margin:0; border:0; border-radius:0;
+            padding:clamp(20px,5vw,32px); background:linear-gradient(110deg,#422a21,#6b4431);
+            color:#fff7ec; box-shadow:none;
+        }
+        .info-panel-header h2 {
+            font-family:Georgia,serif; font-size:clamp(1.75rem,5vw,2.55rem); line-height:1.12;
+            font-weight:500; margin:6px 0 8px;
+        }
+        .content-popup-card .info-panel-header p {
+            line-height:1.55; color:#f6e5d7; margin:0; max-width:54ch; font-size:1rem;
+        }
+        .content-popup-card .info-panel-header .info-panel-eyebrow {
+            font-size:.74rem; font-weight:750; letter-spacing:.13em; text-transform:uppercase;
+        }
+        .info-panel-body {
+            padding:clamp(18px,4vw,28px); font-size:1rem; line-height:1.55; overflow-wrap:anywhere;
+        }
+        .info-panel-body p { margin:0; }
+        .info-panel-list { display:grid; gap:10px; margin:0; }
+        .info-panel-list div,.info-panel-note {
+            padding:12px 14px; background:#f4ece2; border:1px solid #e1d3c3; border-radius:11px;
+        }
+        .info-panel-list dt,.info-panel-note strong { font-weight:750; color:#4d3122; }
+        .info-panel-list dd { margin:3px 0 0; color:#574235; }
+        .info-panel-body .info-panel-note { margin-top:12px; background:#fff6e7; }
+        .info-panel-link { display:inline-flex; gap:7px; color:#633c26; font-weight:700; margin-top:14px; }
+        .info-panel-footer {
+            display:flex; justify-content:flex-end; padding:12px clamp(18px,4vw,28px) 16px;
+            background:#fffcf7; border-top:1px solid #e4d8cb;
+        }
         .popup-close-btn {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white;
-            border: none; width: 100%; padding: 12px; font-weight: 700; border-radius: 12px; cursor: pointer;
-            transition: all 0.3s;
+            min-height:44px; min-width:100px; border:0; border-radius:9px; padding:8px 20px;
+            font:inherit; font-weight:700; cursor:pointer; color:#fffaf3; background:#67432f;
         }
-        .popup-close-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .popup-close-btn:hover { background:#50321f; }
+        @media(max-width:500px) {
+            .content-popup-card { width:calc(100% - 20px); max-height:calc(100dvh - 20px); border-radius:15px; }
+        }
 
         .resources-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; margin-bottom: 40px; }
         .card { 
@@ -420,7 +443,6 @@
             .top-navbar { padding: 0 16px; height: 60px; justify-content: flex-start; }
             .top-navbar.scrolled { height: 55px; } 
             .navbar-brand { font-size: 1.15rem; }
-            .live-clock-widget { font-size: 0.8rem; padding: 4px 10px; margin-left: auto; margin-right: 10px; }
             .survival-control-panel { padding: 5px 10px; border-radius: 15px; margin-left: 5px; }
             .survival-btn-light { font-size: 0.75rem; }
             .navbar-actions { display: none; }
@@ -451,7 +473,7 @@
         .container { max-width:1160px; }
         .top-navbar,.top-navbar.scrolled { background:#fffdf8; border-bottom:1px solid #d9cdbf; box-shadow:none; }
         .navbar-brand,.top-navbar.scrolled .navbar-brand { background:none; -webkit-text-fill-color:#543421; color:#543421; }
-        .navbar-actions a,.hamburger-btn,.live-clock-widget { background:#f3eae0; color:#593a28; border:1px solid #d8c7b8; box-shadow:none; }
+        .navbar-actions a,.hamburger-btn { background:#f3eae0; color:#593a28; border:1px solid #d8c7b8; box-shadow:none; }
         .desk { display:grid; grid-template-columns:1.2fr 1fr; text-align:left; align-items:center; gap:38px; padding:clamp(24px,5vw,60px); color:#fff7ec; background:linear-gradient(110deg,#422a21,#6b4431); box-shadow:none; border:0; border-radius:22px; }
         .desk h1,.catalogue-heading h2 { font-family:Georgia,serif; font-weight:500; letter-spacing:-.04em; text-shadow:none; }
         .desk h1 { font-size:clamp(2.45rem,5vw,4.4rem); line-height:1.05; }
@@ -479,7 +501,7 @@
         .about-developer-card { background:#493227; color:white; }
         .dev-bio {color:#f3e3d4;}
         .btn-connect { background:#fff6e6; color:#482d1f; border-color:#e2ccad; }
-        .filter-mobile-modal,.app-side-drawer,.content-popup-card {color:white;}
+        .filter-mobile-modal,.app-side-drawer {color:white;}
         .bottom-app-nav {background:#39291f;}
         .bottom-app-nav .bottom-nav-item {color:#eadfce;}
         .bottom-app-nav .bottom-nav-item.active {color:#fff;}
@@ -509,12 +531,8 @@
             .top-navbar .navbar-brand, .top-navbar.scrolled .navbar-brand {
                 font-size:clamp(.82rem,3.6vw,1.15rem);
             }
-            .top-navbar .live-clock-widget, .top-navbar.scrolled .live-clock-widget {
-                flex:none; margin-left:auto; margin-right:0; padding:4px 7px;
-                font-size:clamp(.62rem,2.7vw,.8rem); white-space:nowrap;
-            }
             .mobile-profile-link {
-                display:inline-grid; place-items:center; flex:none; width:44px; height:44px;
+                display:inline-grid; place-items:center; flex:none; width:44px; height:44px; margin-left:auto;
                 border:1px solid #d8c7b8; border-radius:50%; background:#f3eae0; color:#593a28;
             }
         }
@@ -529,7 +547,6 @@
             <div class="navbar-brand">M-EDUWORLD</div>
         </div>
         
-        <div class="live-clock-widget" id="liveClock">00:00:00 AM</div>
         <a href="account.html?view=profile" class="mobile-profile-link" aria-label="My profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></a>
         
         <div class="navbar-actions">
@@ -630,48 +647,51 @@
             <p class="drawer-sign-out-status" id="dashboardSignOutStatus" role="status"></p>
         </footer>
     </dialog>
-    <div class="content-popup-overlay" id="contentPopupOverlay">
-        <div class="content-popup-card" id="popup-aboutApp" style="display:none;">
-            <div class="popup-title-header">About M-EDUWORLD</div>
-            <div class="popup-body-text">
-                <p>Welcome to <b>M-EDUWORLD</b>, an elite PWA designed to give students structural access to essential course materials without any stress.</p>
-                <p><b>Key Features:</b></p>
-                <ul>
-                    <li>Handwritten notes sorted chapter-wise.</li>
-                    <li>Latest college syllabus documents (2025-26).</li>
-                    <li>Syllabus matching past year question papers (PYQs).</li>
-                    <li>Full offline capability with instant caching pipelines.</li>
-                </ul>
-                <p>This platform is crafted to deliver structural accessibility to students completely for free.</p>
-            </div>
-            <button class="popup-close-btn" onclick="closeAllContentPopups()">Close Panel</button>
+    <dialog class="content-popup-card" id="popup-aboutApp" aria-labelledby="popup-aboutApp-title">
+        <header class="info-panel-header">
+            <p class="info-panel-eyebrow">M-EDUWORLD · Student guide</p>
+            <h2 id="popup-aboutApp-title">About the app</h2>
+            <p>A study space to find course materials and plan your work.</p>
+        </header>
+        <div class="info-panel-body">
+            <dl class="info-panel-list">
+                <div><dt>Subject bookshelf</dt><dd>Choose a B.Sc. semester and subject to find available notes, syllabus documents and previous years’ question papers.</dd></div>
+                <div><dt>Study Room</dt><dd>Open your library, plan your timetable and set study reminders.</dd></div>
+                <div><dt>Student account</dt><dd>Sign in with Google, or create an email account using a one-time verification code. Sign-in is required to open the dashboard.</dd></div>
+            </dl>
+            <p class="info-panel-note"><strong>Install from your browser.</strong> Use the Install App option where supported. M-EDUWORLD is not currently on Google Play.</p>
         </div>
+        <form method="dialog" class="info-panel-footer"><button class="popup-close-btn" autofocus>Close</button></form>
+    </dialog>
 
-        <div class="content-popup-card" id="popup-marutyTechs" style="display:none;">
-            <div class="popup-title-header">About MarutyTechs</div>
-            <div class="popup-body-text">
-                <p><b>MarutyTechs</b> is a forward-thinking tech startup concept engineered under the visionary banner of MarutyGroups.</p>
-                <p>We specialized in premium web engineering, front-end optimization, brand architecture, and direct digital marketing services.</p>
-                <p>Our goal is to build high-performance, robust web architecture layouts and scalable cross-platform solutions that clear traditional tech hurdles.</p>
-                <p>For custom digital products, web solutions, or collaboration pipelines, drop us an email via the contact controls.</p>
-            </div>
-            <button class="popup-close-btn" onclick="closeAllContentPopups()">Close Panel</button>
+    <dialog class="content-popup-card" id="popup-marutyTechs" aria-labelledby="popup-marutyTechs-title">
+        <header class="info-panel-header">
+            <p class="info-panel-eyebrow">M-EDUWORLD · Behind the app</p>
+            <h2 id="popup-marutyTechs-title">About MarutyTechs</h2>
+            <p>MarutyTechs is the developer project behind M-EDUWORLD.</p>
+        </header>
+        <div class="info-panel-body">
+            <p>M-EDUWORLD brings study resources and planning tools together in one browser app. The Developer section has the project’s contact links for feedback or collaboration.</p>
+            <a class="info-panel-link" href="#aboutDeveloper" data-info-close>View developer details <span aria-hidden="true">↗</span></a>
         </div>
+        <form method="dialog" class="info-panel-footer"><button class="popup-close-btn" autofocus>Close</button></form>
+    </dialog>
 
-        <div class="content-popup-card" id="popup-terms" style="display:none;">
-            <div class="popup-title-header">Terms & Conditions</div>
-            <div class="popup-body-text">
-                <p>By entering this application platform, you agree to respect the structural architecture designed for your education layout:</p>
-                <ul>
-                    <li>All handwritten notes, syllabus files, and sorted PYQs are completely free for student access.</li>
-                    <li>Materials are hosted secure via Google Drive mirrors for direct educational use.</li>
-                    <li>Commercial distribution or scraping of files uploaded within this ecosystem is strict prohibited.</li>
-                </ul>
-                <p>We continuously optimize database clusters to deliver clean experience fields to students completely uninterrupted.</p>
-            </div>
-            <button class="popup-close-btn" onclick="closeAllContentPopups()">Close Panel</button>
+    <dialog class="content-popup-card" id="popup-terms" aria-labelledby="popup-terms-title">
+        <header class="info-panel-header">
+            <p class="info-panel-eyebrow">M-EDUWORLD · Student guide</p>
+            <h2 id="popup-terms-title">Terms &amp; disclaimer</h2>
+            <p>How to use the study materials responsibly.</p>
+        </header>
+        <div class="info-panel-body">
+            <dl class="info-panel-list">
+                <div><dt>For study use</dt><dd>Available notes, syllabus documents and question papers are provided for educational use. Do not scrape or distribute the materials commercially without permission.</dd></div>
+                <div><dt>Check official sources</dt><dd>Confirm exam information and syllabus dates with your institution.</dd></div>
+                <div><dt>External files</dt><dd>Some materials are hosted outside M-EDUWORLD and may require an internet connection.</dd></div>
+            </dl>
         </div>
-    </div>
+        <form method="dialog" class="info-panel-footer"><button class="popup-close-btn" autofocus>Close</button></form>
+    </dialog>
 
     <!-- External Files Load -->
     <script src="data.js"></script>
@@ -691,15 +711,6 @@
             }
         });
 
-        function updateLiveClock() {
-            const clockEl = document.getElementById('liveClock');
-            if (clockEl) {
-                const now = new Date();
-                clockEl.innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            }
-        }
-        setInterval(updateLiveClock, 1000);
-
         const menu = document.getElementById('navigation');
         function toggleAppDrawer(open) {
             if (open) menu.showModal();
@@ -709,18 +720,28 @@
             if (event.target === menu && event.clientX >= menu.getBoundingClientRect().right) menu.close();
         });
         function openContentPopup(popupId) {
+            const panel = document.getElementById('popup-' + popupId);
+            if (!(panel instanceof HTMLDialogElement) || panel.open) return;
             toggleAppDrawer(false);
-            const mainOverlay = document.getElementById('contentPopupOverlay');
-            document.getElementById('popup-aboutApp').style.display = 'none';
-            document.getElementById('popup-marutyTechs').style.display = 'none';
-            document.getElementById('popup-terms').style.display = 'none';
-            mainOverlay.style.display = 'flex';
-            document.getElementById(`popup-${popupId}`).style.display = 'block';
+            panel.showModal();
         }
-
-        function closeAllContentPopups() {
-            document.getElementById('contentPopupOverlay').style.display = 'none';
-        }
+        document.querySelectorAll('.content-popup-card').forEach(panel => {
+            panel.addEventListener('click', event => {
+                if (event.target instanceof Element && event.target.closest('[data-info-close]')) {
+                    panel.close();
+                    return;
+                }
+                if (event.target !== panel) return;
+                const bounds = panel.getBoundingClientRect();
+                if (event.clientX < bounds.left || event.clientX > bounds.right ||
+                    event.clientY < bounds.top || event.clientY > bounds.bottom) panel.close();
+            });
+            panel.addEventListener('close', () => {
+                if (location.hash !== '#aboutDeveloper') {
+                    document.querySelector('.hamburger-btn')?.focus({ preventScroll: true });
+                }
+            });
+        });
     </script>
 
     <!-- PWA Installation -->

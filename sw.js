@@ -1,4 +1,4 @@
-const CACHE = 'm-eduworld-cache-v16';
+const CACHE = 'm-eduworld-cache-v17';
 const SHELL = [
     './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './edu-materials.js',
     './account.html', './edu-auth.css', './edu-auth.js', './edu-auth-config.js', './edu-entry.js', './edu-install.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
@@ -26,11 +26,11 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
     if (event.request.method !== 'GET') return;
     const url = new URL(event.request.url);
-    if (event.request.mode === 'navigate' || /\/edu-(auth|entry|install|dashboard-session)\.js$/.test(url.pathname)) url.search = '';
+    if (event.request.mode === 'navigate' || /\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|rooms\.css)$/.test(url.pathname)) url.search = '';
     if (!shellURLs.has(url.href)) return;
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);
-        if(event.request.mode==='navigate' || /\/edu-(auth|entry|install|dashboard-session)\.js$/.test(url.pathname)){
+        if(event.request.mode==='navigate' || /\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|rooms\.css)$/.test(url.pathname)){
             try{const fresh=await fetch(event.request,{cache:'no-cache'});if(fresh.ok)return fresh;}catch{}
         }
         return await cache.match(url.href) || fetch(event.request);
