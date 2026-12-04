@@ -1,28 +1,101 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin sign-in check · M EDUWORLD</title>
-<style>[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:#fbf6ef;color:#2b231f}header{background:#3b2c24;color:white;padding:1rem;text-align:center;font-weight:750}main{max-width:36rem;margin:8vh auto;padding:1rem}section{border:1px solid #ded0bd;background:#fffdf9;border-radius:1em;padding:clamp(1rem,5vw,2rem)}h1{margin:.3rem 0}button,a{font:inherit}button{min-height:44px;padding:.45em .8em;border:1px solid #316447;border-radius:.6rem;background:#316447;color:white;cursor:pointer}button:disabled{opacity:.56}button:focus-visible,a:focus-visible{outline:3px solid #b16a31;outline-offset:3px}#status{min-height:3em;background:#f3ebdc;border-radius:.55rem;padding:.6rem;overflow-wrap:anywhere}small{display:block;margin-top:1rem}</style>
-</head><body><header>M EDUWORLD · Admin login test</header><main><section><h1>Check admin access</h1><p>Use the Google account approved for M EDUWORLD. This page does not show student records, publish files, or collect payments.</p>
-<p id="status" role="status" aria-live="polite">Preparing Google sign-in…</p><button id="check" type="button" disabled>Check signed-in account</button> <button id="google" type="button" disabled>Continue with Google</button><small><a href="./index.html">Back to M EDUWORLD</a></small></section></main>
-<script type="module">
-import config from './edu-auth-config.js';
-import {getApp,getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-const auth=getAuth(getApps().length?getApp():initializeApp(config));
-const status=document.getElementById('status'),check=document.getElementById('check'),google=document.getElementById('google');
-function ready(){check.disabled=!auth.currentUser;google.disabled=false;}
-let busy=false;
-async function run(fn){if(busy)return;busy=true;check.disabled=google.disabled=true;try{await fn()}catch(e){status.textContent=e.message||'Could not check access.';}finally{busy=false;ready();}}
-async function checkAccess(user){
- if(!user){status.textContent='Sign in with Google to check admin access.';return;}
- status.textContent='Checking admin access…';
- let res;
- try {res=await fetch('https://meduworld-admin.marutytechs.workers.dev/admin/session',{headers:{Authorization:'Bearer '+await user.getIdToken(true)},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});}
- catch {throw Error('Could not reach the admin service. Try again.');}
- const data=await res.json().catch(()=>({}));
- if(!res.ok||data.admin!==true)throw Error(data.error||'Admin access could not be verified.');
- status.textContent='Admin access verified. This is a login test only.';
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin · M EDUWORLD</title><style>[hidden]{display:none!important}*{box-sizing:border-box}
+:root{font:16px/1.48 system-ui,sans-serif;color:#25201f;background:#fbf7f0}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#39271f;color:#fff7e8;padding:.85rem max(1rem,calc((100% - 850px)/2))}
+header a{color:inherit;font-weight:750;text-decoration:none;white-space:nowrap}
+main{max-width:880px;margin:auto;padding:1.2rem}
+h1{font-size:clamp(1.75rem,5vw,2.5rem);margin:.3rem 0}
+nav{display:flex;gap:.6rem;margin:1.3rem 0}
+form,article{border:1px solid #dfd2c0;border-radius:.9rem;padding:1rem;margin:.8rem 0;background:#fffdf8}
+form h2,article h3{margin:0 0 .55rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+label{display:grid;gap:.25rem;margin:.6rem 0;font-weight:650}
+input,select,textarea,button{font:inherit;min-height:43px;border:1px solid #b6a590;border-radius:.55rem;padding:.45rem .65rem;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.65;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #be7d38;outline-offset:2px}
+form button{display:block;margin-top:.9rem}button.primary,[aria-pressed=true]{background:#245c44;border-color:#245c44;color:white}
+#notice{padding:.55rem .75rem;background:#f3ebdc;border-radius:.55rem;white-space:pre-wrap}
+.row{display:flex;justify-content:space-between;gap:1rem;align-items:center;overflow-wrap:anywhere}
+@media(max-width:530px){.grid{grid-template-columns:1fr}main{padding:1rem}header{padding:.7rem 1rem}}
+</style></head>
+<body><header><a href="./index.html">M EDUWORLD</a><b>Admin</b><button id="logout" hidden>Sign out</button></header>
+<main><h1>Manage study materials</h1><p id="notice" role="status">Sign in with an approved admin Google account.</p><button id="login">Continue with Google</button>
+<div id="admin" hidden><nav aria-label="Admin sections"><button id="show-catalog" aria-pressed="true">Materials</button><button id="show-users" aria-pressed="false">Students</button></nav>
+<section id="catalog">
+<form id="upload"><h2>Upload a new draft</h2><div class="grid">
+<label>Title<input name="title" required maxlength="120"></label><label>Type<select name="kind"><option value="notes">Notes · PDF</option><option value="syllabus">Syllabus · PDF</option><option value="video">Video · MP4</option></select></label>
+<label>Semester<input name="semester" type="number" required min="1" max="8" value="1"></label><label>Price in ₹ (0 for free)<input name="price" type="number" required min="0" max="10000" step=".01" value="0"></label></div>
+<label>Description<textarea name="description" maxlength="1600" rows="3"></textarea></label><label>Private file<input name="file" id="file" type="file" accept="application/pdf,.pdf" required></label><small>PDF up to 20 MB; MP4 up to 50 MB. Uploading here never publishes the file or turns on payment.</small><button class="primary">Save draft</button></form>
+<div id="edit" hidden></div><h2>Materials and prices</h2><div id="items"></div></section>
+<section id="students" hidden><h2>Registered students</h2><p>Read-only. Private contact and sign-in credentials are not shown.</p><div id="users"></div><button id="users-next" hidden>Next page</button></section>
+</div></main><script type="module">import config from './edu-auth-config.js';
+const ADMIN_ENDPOINT='https://meduworld-admin.marutytechs.workers.dev';
+import {getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+const auth=getAuth(getApps()[0]||initializeApp(config));
+const by=id=>document.getElementById(id),status=m=>{by('notice').textContent=m;},el=(name,txt)=>Object.assign(document.createElement(name),{textContent:txt});
+let next,ready=false;
+async function api(path,options={}){
+ if(!ADMIN_ENDPOINT||new URL(ADMIN_ENDPOINT).protocol!=='https:')throw Error('Admin server is not connected.');
+ if(!auth.currentUser)throw Error('Sign in first.');
+ const r=await fetch(new URL('/admin/'+path,ADMIN_ENDPOINT),{...options,headers:{...options.headers,Authorization:'Bearer '+await auth.currentUser.getIdToken()},credentials:'omit'});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Admin request failed.');
+ return d;
 }
-auth.authStateReady().then(()=>{ready();if(auth.currentUser)void run(()=>checkAccess(auth.currentUser));else status.textContent='Choose Continue with Google.';}).catch(()=>{status.textContent='Google sign-in could not start. Reload to try again.';});
-check.onclick=()=>void run(()=>checkAccess(auth.currentUser));
-google.onclick=()=>void run(async()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await signInWithPopup(auth,provider);await checkAccess(result.user);});
+async function task(fn,btn){
+ if(btn)btn.disabled=true;
+ try{await fn()}catch(e){status(e.message||'Unable to complete this request.');}finally{if(btn)btn.disabled=false;}
+}
+function field(label,name,value,type='text'){
+ const wrap=el('label',label),input=document.createElement('input');
+ input.name=name;input.type=type;input.value=value;if(name==='title')input.required=true;
+ if(name==='semester'){input.min='1';input.max='8';input.required=true}
+ if(name==='price'){input.min='0';input.max='10000';input.step='.01';input.required=true}
+ wrap.append(input);return wrap;
+}
+function rowData(f){return {title:f.get('title'),description:f.get('description'),semester:Number(f.get('semester')),pricePaise:Math.round(Number(f.get('price'))*100)}}
+function edit(item){
+ const f=el('form','');f.append(el('h2','Edit material'),field('Title','title',item.title),field('Description','description',item.description),field('Semester','semester',item.semester,'number'),field('Price ₹','price',item.price_paise/100,'number'));
+ const l=el('label','Status'),s=document.createElement('select');s.name='status';for(const v of ['draft','ready','archived']){const o=el('option',v);o.value=v;s.append(o);}s.value=item.status;l.append(s);f.append(l);
+ const save=el('button','Save changes');f.append(save);
+ f.onsubmit=e=>{e.preventDefault();void task(async()=>{const data=new FormData(f);await api('catalog/'+item.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...rowData(data),status:data.get('status')})});by('edit').hidden=true;await materials();status('Changes saved. Ready items are not automatically published.');},save);};
+ by('edit').replaceChildren(f);by('edit').hidden=false;f.querySelector('input').focus();
+}
+async function materials(){
+ const d=await api('catalog');const items=d.items.map(x=>{
+  const row=el('article','');row.className='row';const a=el('div','');a.append(el('h3',x.title),el('small',x.kind+' · Semester '+x.semester+' · ₹'+(x.price_paise/100).toLocaleString('en-IN')+' · '+x.status));
+  const b=el('button','Edit');b.onclick=()=>edit(x);row.append(a,b);return row;
+ });
+ by('items').replaceChildren(...(items.length?items:[el('p','No drafts yet.')]));
+}
+async function users(reset){
+ if(reset)next=null;
+ const d=await api('users'+(next?'?cursor='+encodeURIComponent(next):''));next=d.next;
+ const list=d.users.map(u=>{const a=el('article',u.name);a.append(el('small',' · '+(u.disabled?'Disabled':u.emailVerified?'Verified':'Not verified')+(u.createdAt?' · '+new Date(u.createdAt).toLocaleDateString('en-IN'):'')));return a;});
+ if(reset)by('users').replaceChildren();by('users').append(...(list.length?list:[el('p','No students on this page.')]));
+ by('users-next').hidden=!next;
+}
+by('upload').onsubmit=e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');
+ void task(async()=>{
+ const f=new FormData(form),file=f.get('file'),kind=f.get('kind');
+ if(!file?.size||file.size>(kind==='video'?50:20)*1024*1024)throw Error('Check file size (PDF 20 MB, MP4 50 MB).');
+ if(file.type!==(kind==='video'?'video/mp4':'application/pdf'))throw Error('Choose the required PDF or MP4 format.');
+ status('Saving private draft…');await api('catalog',{method:'POST',headers:{'Content-Type':file.type,'X-Note-Metadata':encodeURIComponent(JSON.stringify({...rowData(f),kind}))},body:file});
+ form.reset();by('file').accept='application/pdf,.pdf';await materials();status('Draft saved. No file was published.');
+ },button);
+};
+by('upload').elements.kind.onchange=e=>{by('file').accept=e.target.value==='video'?'video/mp4,.mp4':'application/pdf,.pdf';by('file').value='';};
+by('show-catalog').onclick=()=>{by('catalog').hidden=false;by('students').hidden=true;by('show-catalog').setAttribute('aria-pressed','true');by('show-users').setAttribute('aria-pressed','false');void task(materials);};
+by('show-users').onclick=()=>{by('catalog').hidden=true;by('students').hidden=false;by('show-catalog').setAttribute('aria-pressed','false');by('show-users').setAttribute('aria-pressed','true');by('users').replaceChildren();void task(()=>users(true));};
+by('users-next').onclick=()=>void task(()=>users(false),by('users-next'));
+by('login').onclick=()=>void task(()=>signInWithPopup(auth,new GoogleAuthProvider().setCustomParameters({prompt:'select_account'})),by('login'));
+by('logout').onclick=()=>void task(()=>signOut(auth),by('logout'));
+onAuthStateChanged(auth,user=>{
+ by('admin').hidden=true;by('edit').hidden=true;by('items').replaceChildren();by('users').replaceChildren();by('logout').hidden=!user;by('login').hidden=!!user;next=null;ready=false;
+ if(!user){status('Sign in with an approved admin Google account.');return;}
+ void task(async()=>{const config=await api('session');if(auth.currentUser?.uid!==user.uid)return;
+ ready=config.admin;by('admin').hidden=!ready;by('upload').hidden=!config.uploads;by('show-users').disabled=!config.users;by('show-catalog').disabled=!config.uploads;
+ status('Admin access verified. '+(config.uploads?'Uploads are private drafts.':'Uploads are waiting for private storage.')+(config.users?'':' The student list is waiting for read-only access.'));
+ if(config.uploads)await materials();});
+});
 </script></body></html>
