@@ -2,7 +2,7 @@ import config from './edu-auth-config.js';
 const el=id=>document.getElementById(id),status=text=>{el('status').textContent=text;};
 let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
-let showProfile=entry.get('view')==='profile';
+let showProfile=entry.get('view')==='profile', awaitingCode=false;
 const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
  if(!identity)return;
@@ -34,11 +34,22 @@ const errors=e=>({
 })[e?.code]||'Could not finish that action. Try again.';
 async function render(user){
  const mark=++revision;identity=user;savedProfile=null;
- el('open-home').hidden=true;el('entry').hidden=!!user;el('verify-account').hidden=true;el('account').hidden=true;
- if(user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password')){
-   el('verify-account').hidden=false;status('Verify your email before saving a student profile.');setBusy(false);return;
+ const wasAwaitingCode=awaitingCode;
+ awaitingCode=!!user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password');
+ el('open-home').hidden=true;el('entry').hidden=!!user&&!awaitingCode;
+ el('verify-account').hidden=!awaitingCode;el('account').hidden=true;
+ el('auth-modes').hidden=awaitingCode;el('auth-email').readOnly=awaitingCode;
+ el('email-submit').hidden=awaitingCode;
+ if(awaitingCode){
+   el('auth-title').textContent='Verify your email';
+   el('auth-intro').textContent='One last step to create your student account.';
+   el('auth-email').value=user.email||'';el('auth-password').value='';
+   el('password-row').hidden=true;el('auth-password').required=false;
+   el('alt-entry').hidden=true;el('reset-mode').hidden=true;
+   if(!wasAwaitingCode)el('otp-code').value='';
+   status('Check your inbox, or use Send a new code.');setBusy(false);return;
  }
- if(!user){status('');setBusy(false);return}
+ if(!user){if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status('');setBusy(false);return}
  if(!showProfile){finish(null,true);return}
  el('account').hidden=false;el('open-home').hidden=false;
  el('identity').textContent=user.email||'Google account connected';
@@ -52,6 +63,7 @@ async function render(user){
  finally{if(mark===revision)setBusy(false)}
 }
 function setMode(next){
+ if(awaitingCode)return;
  mode=next;const signup=mode==='signup',reset=mode==='reset';
  el('mode-login').setAttribute('aria-pressed',String(!signup));
  el('mode-signup').setAttribute('aria-pressed',String(signup));
@@ -60,7 +72,7 @@ function setMode(next){
  el('password-row').hidden=reset;el('auth-password').required=!reset;el('auth-password').minLength=signup?8:0;
  el('auth-password').autocomplete=signup?'new-password':'current-password';el('auth-password').value='';
  el('email-submit').textContent=reset?'Send reset link':signup?'Create account':'Log in';
- el('alt-entry').hidden=reset;el('reset-mode').textContent=reset?'Back to log in':'Forgot password?';status('');
+ el('alt-entry').hidden=reset;el('reset-mode').hidden=signup;el('reset-mode').textContent=reset?'Back to log in':'Forgot password?';status('');
 }
 el('mode-login').onclick=()=>setMode('login');
 el('mode-signup').onclick=()=>setMode('signup');
@@ -78,7 +90,7 @@ async function sendVerification(user){
  const data=await otpRequest(user,'send');if(data.sent)verificationSentAt=Date.now();return data;
 }
 el('email-form').onsubmit=async e=>{
- e.preventDefault();if(!auth)return;
+ e.preventDefault();if(!auth||awaitingCode)return;
  const email=el('auth-email').value.trim(),password=el('auth-password').value,op=mode;
  setBusy(true);
  try{
@@ -87,7 +99,7 @@ el('email-form').onsubmit=async e=>{
    status('If an account exists with that email, a reset link has been sent. Check your inbox and spam folder.');
   }else if(op==='signup'){
    showProfile=false;const {user}=await methods.createUserWithEmailAndPassword(auth,email,password);
-   el('auth-password').value='';if((await sendVerification(user)).sent)status('Code sent. Check your inbox and spam folder.');
+   el('auth-password').value='';if((await sendVerification(user)).sent){status('Code sent. Check your inbox and spam folder.');el('otp-code').focus();}
   }else{
    showProfile=false;await methods.signInWithEmailAndPassword(auth,email,password);el('auth-password').value='';
   }
