@@ -22,9 +22,9 @@ form button{display:block;margin-top:.9rem}button.primary,[aria-pressed=true]{ba
 <div id="admin" hidden><nav aria-label="Admin sections"><button id="show-catalog" aria-pressed="true">Materials</button><button id="show-users" aria-pressed="false">Students</button></nav>
 <section id="catalog">
 <form id="upload"><h2>Upload a new draft</h2><div class="grid">
-<label>Title<input name="title" required maxlength="120"></label><label>Type<select name="kind"><option value="notes">Notes · PDF</option><option value="syllabus">Syllabus · PDF</option><option value="video">Video · MP4</option></select></label>
+<label>Title<input name="title" required maxlength="120"></label><label>Type<select name="kind"><option value="notes">Notes · PDF</option><option value="syllabus">Syllabus · PDF</option></select></label>
 <label>Semester<input name="semester" type="number" required min="1" max="8" value="1"></label><label>Price in ₹ (0 for free)<input name="price" type="number" required min="0" max="10000" step=".01" value="0"></label></div>
-<label>Description<textarea name="description" maxlength="1600" rows="3"></textarea></label><label>Private file<input name="file" id="file" type="file" accept="application/pdf,.pdf" required></label><small>PDF up to 20 MB; MP4 up to 50 MB. Uploading here never publishes the file or turns on payment.</small><button class="primary">Save draft</button></form>
+<label>Description<textarea name="description" maxlength="1600" rows="3"></textarea></label><label>Private file<input name="file" id="file" type="file" accept="application/pdf,.pdf" required></label><small>PDFs only, up to 1.5 MB per file and 20 MB total. Uploading here never publishes the file or turns on payment.</small><button class="primary">Save draft</button></form>
 <div id="edit" hidden></div><h2>Materials and prices</h2><div id="items"></div></section>
 <section id="students" hidden><h2>Registered students</h2><p>Read-only. Private contact and sign-in credentials are not shown.</p><div id="users"></div><button id="users-next" hidden>Next page</button></section>
 </div></main><script type="module">import config from './edu-auth-config.js';
@@ -38,6 +38,7 @@ async function api(path,options={}){
  if(!ADMIN_ENDPOINT||new URL(ADMIN_ENDPOINT).protocol!=='https:')throw Error('Admin server is not connected.');
  if(!auth.currentUser)throw Error('Sign in first.');
  const r=await fetch(new URL('/admin/'+path,ADMIN_ENDPOINT),{...options,headers:{...options.headers,Authorization:'Bearer '+await auth.currentUser.getIdToken()},credentials:'omit'});
+ if(r.ok&&options.fileResponse)return r.blob();
  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Admin request failed.');
  return d;
 }
@@ -63,7 +64,12 @@ function edit(item){
 async function materials(){
  const d=await api('catalog');const items=d.items.map(x=>{
   const row=el('article','');row.className='row';const a=el('div','');a.append(el('h3',x.title),el('small',x.kind+' · Semester '+x.semester+' · ₹'+(x.price_paise/100).toLocaleString('en-IN')+' · '+x.status));
-  const b=el('button','Edit');b.onclick=()=>edit(x);row.append(a,b);return row;
+  const b=el('button','Edit');b.onclick=()=>edit(x);const actions=el('div','');actions.append(b);
+  if(x.kind!=='video'){const download=el('button','Download PDF');download.onclick=()=>void task(async()=>{
+    const blob=await api('catalog/'+x.id+'/pdf',{fileResponse:true});if(blob.type!=='application/pdf')throw Error('The saved file is not a PDF.');
+    const href=URL.createObjectURL(blob),link=el('a','');link.href=href;link.download='meduworld-'+x.id+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(href),15000);
+   },download);actions.append(download);}
+  row.append(a,actions);return row;
  });
  by('items').replaceChildren(...(items.length?items:[el('p','No drafts yet.')]));
 }
@@ -78,8 +84,8 @@ by('upload').onsubmit=e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');
  void task(async()=>{
  const f=new FormData(form),file=f.get('file'),kind=f.get('kind');
- if(!file?.size||file.size>(kind==='video'?50:20)*1024*1024)throw Error('Check file size (PDF 20 MB, MP4 50 MB).');
- if(file.type!==(kind==='video'?'video/mp4':'application/pdf'))throw Error('Choose the required PDF or MP4 format.');
+ if(!file?.size||file.size>1500000)throw Error('Choose a PDF under 1.5 MB.');
+ if(file.type!=='application/pdf')throw Error('Choose the required PDF or MP4 format.');
  status('Saving private draft…');await api('catalog',{method:'POST',headers:{'Content-Type':file.type,'X-Note-Metadata':encodeURIComponent(JSON.stringify({...rowData(f),kind}))},body:file});
  form.reset();by('file').accept='application/pdf,.pdf';await materials();status('Draft saved. No file was published.');
  },button);
