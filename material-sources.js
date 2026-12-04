@@ -31,6 +31,7 @@ const retryableHttp=new Set([408,500,502,503,504]);
 function sourceNote(){return 'Try again on a stable connection.';}
 
 class TemporaryPdfError extends Error {}
+class PdfResponseError extends Error {}
 
 async function requestPdf(url,signal,limit){
  const note=sourceNote(url);
@@ -70,24 +71,27 @@ async function requestPdf(url,signal,limit){
    chunks.push(value);
    if(size>=1024&&size-value.byteLength<1024){
     const peek=await new Blob(chunks).slice(0,1024).text();
-    if(!peek.includes('%PDF-'))throw new Error('The source returned a web page instead of a PDF. Check that the file has a valid PDF link.');
+    if(!peek.includes('%PDF-'))throw new PdfResponseError('The source returned a web page instead of a PDF. Check that the file has a valid PDF link.');
    }
   }
  }catch(e){await reader.cancel().catch(()=>{});throw e}
  const file=new Blob(chunks,{type:'application/pdf'});
- if(!(await file.slice(0,1024).text()).includes('%PDF-'))throw new Error('The source did not return a PDF. Check that the file has a valid PDF link.');
+ if(!(await file.slice(0,1024).text()).includes('%PDF-'))throw new PdfResponseError('The source did not return a PDF. Check that the file has a valid PDF link.');
  return file;
 }
 
 export async function fetchPdf(url,signal,limit=maxPdfBytes){
+ const alternative=new URL(url);
+ const googleDownload=alternative.origin==='https://drive.usercontent.google.com'&&alternative.pathname==='/download'&&!alternative.searchParams.has('confirm');
+ if(googleDownload)alternative.searchParams.set('confirm','t');
  for(let attempt=0;;attempt++){
-  try{return await requestPdf(url,signal,limit);}
+  try{return await requestPdf(attempt&&googleDownload?alternative.href:url,signal,limit);}
   catch(error){
    if(signal?.aborted||error?.name==='AbortError'||error?.name==='TimeoutError'){
     if(signal?.reason?.name!=='TimeoutError'&&error?.name!=='TimeoutError')throw error;
     throw new Error('The PDF source took too long to respond. '+sourceNote(url));
    }
-   if(!(error instanceof TemporaryPdfError)||attempt>=1)throw error;
+   if(attempt>=1||!(error instanceof TemporaryPdfError||(googleDownload&&error instanceof PdfResponseError)))throw error;
    await new Promise(resolve=>setTimeout(resolve,350));
    if(signal?.aborted)throw signal.reason||new DOMException('Download cancelled.','AbortError');
   }

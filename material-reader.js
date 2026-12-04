@@ -1,4 +1,4 @@
-import {sources,fetchPdf} from './material-sources.js';
+import {sources,fetchPdf} from './material-sources.js?v=2';
 import {getDownload,saveDownload,idFor} from './offline-store.js';
 
 const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
@@ -24,7 +24,7 @@ function prepareOffline(){
   const start=Date.now();
   let shellReady=false;
   while(Date.now()-start<14000){
-   const shell=await caches.open('m-eduworld-cache-v24');
+   const shell=await caches.open('m-eduworld-cache-v25');
    if(navigator.serviceWorker.controller&&await shell.match('./downloads.html')&&await shell.match('./materials.html')){shellReady=true;break;}
    await new Promise(resolve=>setTimeout(resolve,250));
   }
@@ -41,12 +41,15 @@ function prepareOffline(){
  })().catch(e=>{dependencies=null;throw e});
 }
 function say(message){status.textContent=message;}
-const transfers=new Map();
-async function pdfFor(info,signal){
- if(signal)return fetchPdf(info.download,signal);
+const transfers=new Map(),pdfRequests=new Map();
+async function pdfFor(info){
+ const key=info?.download;
+ if(!key)throw new Error('No downloadable PDF is available.');
+ if(pdfRequests.has(key))return pdfRequests.get(key);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new DOMException('Download timed out.','TimeoutError')),35000);
- try{return await fetchPdf(info.download,controller.signal);}
- finally{clearTimeout(timer);}
+ const pending=fetchPdf(key,controller.signal);pdfRequests.set(key,pending);
+ try{return await pending;}
+ finally{clearTimeout(timer);pdfRequests.delete(key);}
 }
 async function download(item){
  const info=sources(item.link);
@@ -134,11 +137,11 @@ let zoomTimer;
 function resizePdf(view,value,point){
  if(active!==view||(!view.preview&&(canvas.hidden||!view.fitWidth)))return;
  const valueNow=Math.min(maxZoom,Math.max(minZoom,value));
- if(valueNow===view.zoom)return;
+ if(valueNow===view.zoom&&!point)return;
  const surface=view.preview?frame:canvas;
  const bounds=viewport.getBoundingClientRect(),before=surface.getBoundingClientRect();
  const x=point?.x??(bounds.left+bounds.width/2),y=point?.y??(bounds.top+bounds.height/2);
- const left=Math.min(1,Math.max(0,(x-before.left)/Math.max(1,before.width))),top=Math.min(1,Math.max(0,(y-before.top)/Math.max(1,before.height)));
+ const left=Math.min(1,Math.max(0,((point?.fromX??x)-before.left)/Math.max(1,before.width))),top=Math.min(1,Math.max(0,((point?.fromY??y)-before.top)/Math.max(1,before.height)));
  view.zoom=valueNow;applySize(view);zoomLabel(view);
  const after=surface.getBoundingClientRect();
  viewport.scrollLeft+=after.left+left*after.width-x;
@@ -147,16 +150,34 @@ function resizePdf(view,value,point){
  zoomTimer=setTimeout(()=>{if(active===view&&!view.preview)void renderPage(view,view.page).catch(()=>{});},140);
 }
 for(const type of ['gesturestart','gesturechange'])dialog.addEventListener(type,event=>{
- if(active?.pdf&&event.cancelable)event.preventDefault();
+ if(active?.pdf&&!active.preview&&event.cancelable)event.preventDefault();
 },{passive:false});
 viewport.addEventListener('wheel',event=>{
  if(active?.pdf&&(event.ctrlKey||event.metaKey)&&event.cancelable)event.preventDefault();
 },{passive:false});
+// Keep single-finger native scrolling. Only consume two-finger PDF gestures.
+let pinch;
+function touchPair(event){
+ if(event.touches.length!==2)return null;
+ const [a,b]=Array.from(event.touches).sort((a,b)=>a.identifier-b.identifier);
+ return {ids:a.identifier+':'+b.identifier,x:(a.clientX+b.clientX)/2,
+  y:(a.clientY+b.clientY)/2,distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+}
+function trackPinch(event){
+ const view=active,pair=touchPair(event);
+ if(!view?.pdf||view.preview||canvas.hidden||!pair||pair.distance<1){pinch=null;return;}
+ if(event.cancelable)event.preventDefault();
+ if(!pinch||pinch.view!==view||pinch.ids!==pair.ids){pinch={...pair,view,initialZoom:view.zoom,initialDistance:pair.distance};return;}
+ resizePdf(view,pinch.initialZoom*pair.distance/pinch.initialDistance,{x:pair.x,y:pair.y,fromX:pinch.x,fromY:pinch.y});
+ pinch.x=pair.x;pinch.y=pair.y;
+}
+for(const type of ['touchstart','touchmove'])viewport.addEventListener(type,trackPinch,{passive:false});
+for(const type of ['touchend','touchcancel'])viewport.addEventListener(type,()=>{pinch=null;},{passive:true});
 const zoomStep=step=>{
  if(active)resizePdf(active,(Math.round(active.zoom*100)+step)/100);
 };
-zoomIn.onclick=()=>zoomStep(5);
-zoomOut.onclick=()=>zoomStep(-5);
+zoomIn.onclick=()=>zoomStep(10);
+zoomOut.onclick=()=>zoomStep(-10);
 zoomFit.onclick=()=>{if(active)resizePdf(active,1)};
 function fallback(view,message){
  if(active!==view||view.preview)return;
@@ -175,7 +196,7 @@ async function start(view,stored){
   if(active!==view)return;
   view.saved=!!existing;
   let blob=existing?.blob;
-  if(!blob)blob=await pdfFor(view.info,view.abort.signal);
+  if(!blob)blob=await pdfFor(view.info);
   if(active!==view)return;
   view.blob=blob;
   await showPdf(view,blob);
@@ -188,7 +209,7 @@ async function start(view,stored){
 }
 function stop(){
  const view=active;if(!view)return;
- active=null;clearTimeout(zoomTimer);view.abort.abort();view.paint?.cancel();
+ active=null;pinch=null;clearTimeout(zoomTimer);view.paint?.cancel();
  if(view.loadingTask)void view.loadingTask.destroy().catch(()=>{});
  frame.removeAttribute('src');frame.hidden=true;frameStage.hidden=true;canvas.hidden=true;canvas.width=0;canvas.height=0;
  if(view.blobUrl)URL.revokeObjectURL(view.blobUrl);
@@ -201,8 +222,7 @@ function open(item,opener,stored){
  if(!stored&&!info)return false;
  if(!dialog?.showModal)return false;
  if(active)return true;
- const abort=new AbortController();
- const view={item,opener,info,abort,returnToDownloads:!!stored,paintTicket:0,zoom:1};
+ const view={item,opener,info,returnToDownloads:!!stored,paintTicket:0,zoom:1};
  active=view;
  canvas.hidden=true;frame.hidden=true;frameStage.hidden=true;tools.hidden=true;
  byId('material-name').textContent=item.title||'PDF reader';
@@ -216,8 +236,7 @@ function open(item,opener,stored){
   if(active!==view||!canvas.hidden)return;
   if(view.info?.inline)fallback(view);
  },5000);
- const hardStop=setTimeout(()=>abort.abort(),35000);
- void start(view,stored).finally(()=>{clearTimeout(timer);clearTimeout(hardStop)});
+ void start(view,stored).finally(()=>clearTimeout(timer));
 
  return true;
 }
