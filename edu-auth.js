@@ -1,42 +1,111 @@
 import config from './edu-auth-config.js';
 const el=id=>document.getElementById(id),status=text=>{el('status').textContent=text;};
-let auth,db,methods,identity=null,revision=0,savedProfile=null;
+let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
+let showProfile=entry.get('view')==='profile';
+const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
- if(!profile||!identity)return;
+ if(!identity)return;
  const path=new URL('./index.html',location.href);
- if(profile.course==='B.Sc'&&Number.isInteger(profile.semester)&&profile.semester>=1&&profile.semester<=6)path.searchParams.set('sem',String(profile.semester));
+ if(profile?.course==='B.Sc'&&Number.isInteger(profile.semester)&&profile.semester>=1&&profile.semester<=6)path.searchParams.set('sem',String(profile.semester));
  if(entry.get('next')==='subjects')path.hash='subjects';
- try{sessionStorage.setItem('meduworld.entry','member')}catch{path.searchParams.set('entry','member')}
  if(replace)location.replace(path.href);else location.assign(path.href);
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 const defaults=(v,num)=>{for(let i=1;i<=num;i++)v.add(new Option('Semester '+i,String(i)))};
 defaults(el('semester'),8);
-if(new URLSearchParams(location.search).get('next')==='subjects')for(const a of document.querySelectorAll('a[href$="entry=guest"]'))a.href+='#subjects';
-const setBusy=(b)=>{for(const id of ['google','save','logout'])el(id).disabled=b};
+const setBusy=(b)=>{for(const id of ['google','save','logout','email-submit','reset-mode','mode-login','mode-signup','verified','resend','verify-logout'])el(id).disabled=b};
 const errors=e=>({
  'auth/popup-closed-by-user':'Sign-in was closed. Try again when ready.',
  'auth/popup-blocked':'Allow pop-ups for this site, then try again.',
  'auth/unauthorized-domain':'Google sign-in is not authorized for this web address yet.',
  'auth/operation-not-allowed':'Google sign-in has not been enabled in Firebase yet.',
+ 'auth/invalid-credential':'Email or password is incorrect. If you signed up with Google, use Continue with Google.',
+ 'auth/email-already-in-use':'An account already uses that email. Log in, reset your password, or continue with Google.',
+ 'auth/weak-password':'Choose a stronger password.',
+ 'auth/too-many-requests':'Too many attempts. Please try again later.',
+ INVALID_OR_EXPIRED_CODE:'That code is incorrect or expired. Request a new code if needed.',
+ INVALID_CODE:'Enter the six digits from your email.',
+ TRY_LATER:'Too many requests. Please wait and try again later.',
+ EMAIL_UNAVAILABLE:'We could not send the code. Please try again later.',
+ VERIFICATION_UNAVAILABLE:'Could not verify right now. Please request a new code.',
  'permission-denied':'Profile storage is not ready or permission was denied.',
  unavailable:'Profile storage is temporarily unavailable. Try again.'
 })[e?.code]||'Could not finish that action. Try again.';
 async function render(user){
- const mark=++revision;identity=user;savedProfile=null;el('open-home').hidden=true;el('entry').hidden=!!user;el('account').hidden=!user;
+ const mark=++revision;identity=user;savedProfile=null;
+ el('open-home').hidden=true;el('entry').hidden=!!user;el('verify-account').hidden=true;el('account').hidden=true;
+ if(user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password')){
+   el('verify-account').hidden=false;status('Verify your email before saving a student profile.');setBusy(false);return;
+ }
  if(!user){status('');setBusy(false);return}
+ if(!showProfile){finish(null,true);return}
+ el('account').hidden=false;el('open-home').hidden=false;
  el('identity').textContent=user.email||'Google account connected';
  el('profile-title').textContent='Set up your profile';el('student').reset();el('displayName').value=(user.displayName||'').slice(0,60);
  status('Loading your saved profile…');setBusy(true);
  try{
    const snap=await methods.getDoc(methods.doc(db,'students',user.uid));if(mark!==revision)return;
-   if(snap.exists()){const d=snap.data();savedProfile=d;for(const k of ['displayName','college','course','semester'])el(k).value=d[k];el('profile-title').textContent='Your student profile';el('open-home').hidden=false;if(entry.get('from')==='home')return finish(d,true)}
+   if(snap.exists()){const d=snap.data();savedProfile=d;for(const k of ['displayName','college','course','semester'])el(k).value=d[k];el('profile-title').textContent='Your student profile';el('open-home').hidden=false}
    status('');
  }catch(e){if(mark===revision)status(errors(e))}
  finally{if(mark===revision)setBusy(false)}
 }
-el('google').onclick=async()=>{setBusy(true);status('Opening Google sign-in…');try{
+function setMode(next){
+ mode=next;const signup=mode==='signup',reset=mode==='reset';
+ el('mode-login').setAttribute('aria-pressed',String(!signup));
+ el('mode-signup').setAttribute('aria-pressed',String(signup));
+ el('auth-title').textContent=reset?'Reset your password':signup?'Create your student account':'Welcome back';
+ el('auth-intro').textContent=reset?'We’ll email a reset link if an account exists.':signup?'Sign up to keep your student profile across devices.':'Log in to your M-EDUWORLD account.';
+ el('password-row').hidden=reset;el('auth-password').required=!reset;el('auth-password').minLength=signup?8:0;
+ el('auth-password').autocomplete=signup?'new-password':'current-password';el('auth-password').value='';
+ el('email-submit').textContent=reset?'Send reset link':signup?'Create account':'Log in';
+ el('alt-entry').hidden=reset;el('reset-mode').textContent=reset?'Back to log in':'Forgot password?';status('');
+}
+el('mode-login').onclick=()=>setMode('login');
+el('mode-signup').onclick=()=>setMode('signup');
+el('reset-mode').onclick=()=>setMode(mode==='reset'?'login':'reset');
+const returnToAccount=()=>({url:new URL('./account.html?from=home',location.href).href});
+async function otpRequest(user,action,body={}){
+ const token=await user.getIdToken();
+ const response=await fetch(OTP+'/otp/'+action,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const result=await response.json();
+ if(!response.ok)throw Object.assign(new Error('OTP request failed'),{code:result.error});
+ if(result.verified){await user.reload();if(!user.emailVerified)throw new Error('Verification not confirmed');await user.getIdToken(true);await render(user);}
+ return result;
+}
+async function sendVerification(user){
+ const data=await otpRequest(user,'send');if(data.sent)verificationSentAt=Date.now();return data;
+}
+el('email-form').onsubmit=async e=>{
+ e.preventDefault();if(!auth)return;
+ const email=el('auth-email').value.trim(),password=el('auth-password').value,op=mode;
+ setBusy(true);
+ try{
+  if(op==='reset'){
+   try{await methods.sendPasswordResetEmail(auth,email,returnToAccount())}catch(e){if(e?.code!=='auth/user-not-found')throw e}
+   status('If an account exists with that email, a reset link has been sent. Check your inbox and spam folder.');
+  }else if(op==='signup'){
+   showProfile=false;const {user}=await methods.createUserWithEmailAndPassword(auth,email,password);
+   el('auth-password').value='';if((await sendVerification(user)).sent)status('Code sent. Check your inbox and spam folder.');
+  }else{
+   showProfile=false;await methods.signInWithEmailAndPassword(auth,email,password);el('auth-password').value='';
+  }
+ }catch(e){status(errors(e))}
+ finally{setBusy(false)}
+};
+el('otp-form').onsubmit=async event=>{
+ event.preventDefault();
+ if(!identity)return;setBusy(true);
+ try{await otpRequest(identity,'verify',{code:el('otp-code').value.trim()});el('otp-code').value='';}
+ catch(e){status(errors(e))}finally{setBusy(false)}
+};
+el('resend').onclick=async()=>{
+ if(!identity||Date.now()-verificationSentAt<60000){status('Please wait a minute before requesting another email.');return}
+ setBusy(true);try{await sendVerification(identity);status('Verification email sent.')}catch(e){status(errors(e))}finally{setBusy(false)}
+};
+el('verify-logout').onclick=()=>el('logout').click();
+el('google').onclick=async()=>{showProfile=false;setBusy(true);status('Opening Google sign-in…');try{
  const provider=new methods.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
  await methods.signInWithPopup(auth,provider);
 }catch(e){status(errors(e));setBusy(false)}};
@@ -52,11 +121,11 @@ el('student').onsubmit=async e=>{e.preventDefault();if(!identity)return;const ui
  finally{if(mark===revision)setBusy(false)}
 };
 el('open-home').onclick=()=>finish(savedProfile);
-el('logout').onclick=async()=>{setBusy(true);try{await methods.signOut(auth);try{sessionStorage.removeItem('meduworld.entry')}catch{}}catch(e){status(errors(e));setBusy(false)}};
-if(!config){el('entry').hidden=false;el('google').disabled=true;status('Google sign-in will be available once M-EDUWORLD account setup is complete.');}
+el('logout').onclick=async()=>{setBusy(true);try{await methods.signOut(auth);showProfile=false;}catch(e){status(errors(e));setBusy(false)}};
+if(!config){el('entry').hidden=false;el('google').disabled=true;el('email-submit').disabled=true;status('Google sign-in will be available once M-EDUWORLD account setup is complete.');}
 else {
  try{
   const [app,a,f]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')]);
   const client=app.initializeApp(config);auth=a.getAuth(client);db=f.getFirestore(client);methods={...a,...f};a.onAuthStateChanged(auth,render,e=>status(errors(e)));
- }catch {el('entry').hidden=false;el('google').disabled=true;status('Could not load Google sign-in. Check your connection and reload.');}
+ }catch {el('entry').hidden=false;el('google').disabled=true;el('email-submit').disabled=true;status('Could not load Google sign-in. Check your connection and reload.');}
 }

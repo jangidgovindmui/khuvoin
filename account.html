@@ -1,15 +1,26 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d172c"><title>Student account · M-EDUWORLD</title><link rel="icon" href="./icon-192.png"><link href="./edu-auth.css" rel="stylesheet"></head><body><main>
-<a class="wordmark" href="./index.html?entry=guest"><img src="./icon-192.png" alt="" width="34" height="34"> M-EDUWORLD</a>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d172c"><title>Student account · M-EDUWORLD</title><link rel="icon" href="./icon-192.png"><link href="./edu-auth.css?v=5" rel="stylesheet"></head><body><main>
+<a class="wordmark" href="./index.html"><img src="./icon-192.png" alt="" width="34" height="34"> M-EDUWORLD</a>
 <section class="auth-card" aria-label="M-EDUWORLD student account">
-<div id="entry" hidden><p class="tag">STUDENT ACCOUNT</p><h1 id="auth-title">Welcome to your study space</h1><p>Use Google to create a student account or log in again.</p>
-<button id="google" class="primary" type="button">Continue with Google</button>
-<a class="secondary" href="./index.html?entry=guest">Browse as Guest</a>
-<p class="small">Your student profile is private. The public bookshelf is still available without an account.</p></div>
+<div id="entry" hidden>
+<div class="study-hero"><div class="study-emblem" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 48 48" fill="none"><path d="M6 12q9-3 18 4 9-7 18-4v23q-9-3-18 4-9-7-18-4z" fill="#adcfff" stroke="#e8f2ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 16v22M11 20q5-.5 9 3m-9 5q5-.5 9 3m8-8q4-3.5 9-3m-9 11q4-3.5 9-3" stroke="#193356" stroke-width="2" stroke-linecap="round"/><path d="M37 2v7m-3.5-3.5h7" stroke="#ffe0a1" stroke-width="2" stroke-linecap="round"/></svg></div>
+<div><p class="tag">YOUR STUDY DESK</p><h1 id="auth-title">Welcome back</h1><p id="auth-intro">Log in to your M-EDUWORLD account.</p></div></div>
+<div class="auth-modes" role="group" aria-label="Account mode"><button id="mode-login" type="button" aria-pressed="true">Log in</button><button id="mode-signup" type="button" aria-pressed="false">Sign up</button></div>
+<form id="email-form"><label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+<label id="password-row">Password<input id="auth-password" type="password" autocomplete="current-password" required></label>
+<button id="email-submit" type="submit" class="primary">Log in</button></form>
+<button id="reset-mode" class="text-action" type="button">Forgot password?</button>
+<div id="alt-entry"><div class="auth-divider"><span>or</span></div>
+<button id="google" class="secondary" type="button"><span aria-hidden="true" class="google-mark">G</span> Continue with Google</button>
+<div class="mobile-soon" aria-label="Continue with mobile, coming soon"><span>Continue with mobile</span><small>Coming soon</small></div></div>
+
+</div>
+<div id="verify-account" hidden><p class="tag">ONE LAST STEP</p><h1>Verify your email</h1><p>Enter the 6-digit code we email you. The code expires in 10 minutes.</p>
+<form id="otp-form"><label for="otp-code">Email verification code</label><input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button id="verified" class="primary" type="submit">Verify code</button></form><button id="resend" class="secondary" type="button">Send a new code</button><button id="verify-logout" class="text-action" type="button">Use another account</button></div>
 <div id="account" hidden><p class="tag">STUDENT PROFILE</p><h1 id="profile-title">Set up your profile</h1><p id="identity"></p>
 <form id="student"><label>Full name<input id="displayName" autocomplete="name" minlength="2" maxlength="60" required></label>
 <label>College <span>(optional)</span><input id="college" maxlength="100" autocomplete="organization"></label>
 <div class="split"><label>Course<select id="course"><option>B.Sc</option><option>M.Sc</option><option>B.C.A</option><option>M.C.A</option><option>B.A</option><option>M.A</option><option>B.Com</option><option>M.Com</option><option>Other</option></select></label><label>Semester<select id="semester" required></select></label></div>
 <button id="save" class="primary" type="submit">Save profile</button></form>
 <nav aria-label="Account actions"><button id="open-home" class="secondary" type="button" hidden>Open M-EDUWORLD</button><button id="logout" type="button" class="secondary">Sign out</button></nav></div>
-<p id="status" aria-live="polite" role="status">Checking your sign-in…</p>
-</section></main><script type="module" src="./edu-auth.js?v=2"></script></body></html>
+<div class="account-footer" aria-hidden="true">M-EDUWORLD <span>•</span> Your study space</div><p id="status" aria-live="polite" role="status">Checking your sign-in…</p>
+</section></main><script type="module" src="./edu-auth.js?v=5"></script></body></html>
