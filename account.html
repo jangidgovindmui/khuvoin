@@ -9,11 +9,12 @@
 <label id="password-row"><span id="password-label" class="field-label">Password</span><input id="auth-password" type="password" autocomplete="current-password" required></label>
 <button id="email-submit" type="submit" class="primary">Log in</button></form>
 <button id="reset-mode" class="text-action" type="button">Forgot password?</button>
-<div id="alt-entry"><div class="auth-divider"><span>or</span></div>
-<button id="google" class="secondary" type="button"><span aria-hidden="true" class="google-mark">G</span> Continue with Google</button>
-<div class="mobile-soon" aria-label="Continue with mobile, coming soon"><span>Continue with mobile</span><small>Coming soon</small></div></div>
 <div id="verify-account" class="otp-panel" hidden><p id="otp-tip">Tap Send OTP to get a 6-digit code by email.</p>
-<form id="otp-form"><label for="otp-code">Email verification code</label><input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required disabled><button id="verified" class="primary" type="submit" disabled>Verify code</button></form><button id="resend" class="secondary" type="button" hidden>Send a new code</button><button id="verify-logout" class="text-action" type="button" hidden>Use another account</button></div></div>
+<form id="otp-form"><label for="otp-code">Email verification code</label><input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required disabled><button id="verified" class="primary" type="submit" disabled>Verify code</button></form><button id="resend" class="secondary" type="button" hidden>Send a new code</button><button id="verify-logout" class="text-action" type="button" hidden>Use another account</button></div>
+<div id="alt-entry"><div class="auth-divider"><span>or</span></div>
+<button id="google" class="secondary" type="button">Continue with Google</button>
+<div class="mobile-soon" aria-label="Continue with mobile, coming soon"><span>Continue with mobile</span><small>Coming soon</small></div></div>
+</div>
 <div id="account" hidden><p class="tag">STUDENT PROFILE</p><h1 id="profile-title">Set up your profile</h1><p id="identity"></p>
 <form id="student"><label>Full name<input id="displayName" autocomplete="name" minlength="2" maxlength="60" required></label>
 <label>College <span>(optional)</span><input id="college" maxlength="100" autocomplete="organization"></label>
