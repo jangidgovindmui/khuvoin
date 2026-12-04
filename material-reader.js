@@ -9,6 +9,7 @@ const offlineDependencies=[pdfModule,pdfWorker,firebaseBase+'firebase-app.js',fi
 const byId=id=>document.getElementById(id);
 const dialog=byId('material-reader'), frame=byId('material-frame'), viewport=byId('material-viewport');
 const canvas=byId('material-canvas'), tools=byId('reader-page-tools'), pageStatus=byId('reader-page'), status=byId('reader-status');
+const frameStage=byId('reader-frame-stage'),pageGroup=byId('reader-page-group');
 const button=byId('reader-download'),prev=byId('reader-prev'),next=byId('reader-next');
 const zoomIn=byId('reader-zoom-in'),zoomOut=byId('reader-zoom-out'),zoomFit=byId('reader-zoom-fit');
 const minZoom=0.75,maxZoom=3;
@@ -23,7 +24,7 @@ function prepareOffline(){
   const start=Date.now();
   let shellReady=false;
   while(Date.now()-start<14000){
-   const shell=await caches.open('m-eduworld-cache-v19');
+   const shell=await caches.open('m-eduworld-cache-v20');
    if(navigator.serviceWorker.controller&&await shell.match('./downloads.html')&&await shell.match('./materials.html')){shellReady=true;break;}
    await new Promise(resolve=>setTimeout(resolve,250));
   }
@@ -31,16 +32,21 @@ function prepareOffline(){
   const cache=await caches.open('meduworld-reader-dependencies-v1');
   await Promise.all(offlineDependencies.map(async url=>{
    if(await cache.match(url))return;
-   const response=await fetch(url,{mode:'cors',credentials:'omit'});
-   if(!response.ok)throw new Error('Could not prepare offline reading. Please try again.');
-   await cache.put(url,response);
+   try{
+    const response=await fetch(url,{mode:'cors',credentials:'omit'});
+    if(!response.ok)throw new Error('Reader dependency unavailable.');
+    await cache.put(url,response);
+   }catch{throw new Error('Could not prepare the offline reader. Check your connection and try again.');}
   }));
  })().catch(e=>{dependencies=null;throw e});
 }
 function say(message){status.textContent=message;}
 const transfers=new Map();
 async function pdfFor(info,signal){
- return fetchPdf(info.download,signal||AbortSignal.timeout(35000));
+ if(signal)return fetchPdf(info.download,signal);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new DOMException('Download timed out.','TimeoutError')),35000);
+ try{return await fetchPdf(info.download,controller.signal);}
+ finally{clearTimeout(timer);}
 }
 async function download(item){
  const info=sources(item.link);
@@ -49,28 +55,27 @@ async function download(item){
  if(transfers.has(key))return transfers.get(key);
  const task=(async()=>{
   const id=await idFor(key);
-  const existing=await getDownload(id);
-  if(existing)return existing;
-  const current=active?.info?.download===key?active:null;
-  const blob=current?.blob||await pdfFor(info);
-  await prepareOffline();
-  if(!current?.pdf){
-   const job=await openPdfDocument(blob);
-   try{const doc=await job.promise;await doc.getPage(1);}
-   finally{await job.destroy();}
+  let record=await getDownload(id);
+  if(!record){
+   const current=active?.info?.download===key?active:null;
+   const blob=current?.blob||await pdfFor(info);
+   record=await saveDownload(item,key,blob);
   }
-  return saveDownload(item,key,blob);
+  // A dependency problem must not discard an already downloaded PDF.
+  const readiness=prepareOffline().then(()=>true,()=>false);
+  const offlineReady=await Promise.race([readiness,new Promise(resolve=>setTimeout(()=>resolve(false),3500))]);
+  return {...record,offlineReady};
  })();
  transfers.set(key,task);
  try{return await task}finally{transfers.delete(key)}
 }
 async function renderPage(view,number){
- if(active!==view||!view.pdf)return;
+ if(active!==view||!view.pdf||view.preview)return;
  const ticket=++view.paintTicket;
  view.paint?.cancel();
  try{
   const page=await view.pdf.getPage(number);
-  if(active!==view||ticket!==view.paintTicket)return;
+  if(active!==view||ticket!==view.paintTicket||view.preview)return;
   const raw=page.getViewport({scale:1});
   const cssWidth=Math.max(220,Math.min(viewport.clientWidth-20,1120));
   view.fitWidth=cssWidth;view.fitHeight=raw.height*cssWidth/raw.width;
@@ -81,12 +86,12 @@ async function renderPage(view,number){
   const render=page.render({canvas:buffer,canvasContext:buffer.getContext('2d',{alpha:false}),viewport:scaled});
   view.paint=render;
   await render.promise;
-  if(active!==view||ticket!==view.paintTicket)return;
+  if(active!==view||ticket!==view.paintTicket||view.preview)return;
   canvas.width=buffer.width;canvas.height=buffer.height;
   applySize(view);
   canvas.getContext('2d',{alpha:false}).drawImage(buffer,0,0);
   canvas.hidden=false;canvas.setAttribute('aria-label',view.item.title+' page '+number);
-  frame.hidden=true;frame.removeAttribute('src');tools.hidden=false;
+  view.preview=false;frameStage.hidden=true;frame.hidden=true;frame.removeAttribute('src');tools.hidden=false;pageGroup.hidden=false;
   view.page=number;pageStatus.textContent=number+' / '+view.pdf.numPages;
   prev.disabled=number<=1;next.disabled=number>=view.pdf.numPages;
   zoomLabel(view);
@@ -105,13 +110,19 @@ async function openPdfDocument(blob){
 }
 async function showPdf(view,blob){
  const job=await openPdfDocument(blob);
- if(active!==view){await job.destroy();return;}
+ if(active!==view||view.preview){await job.destroy();return;}
  view.loadingTask=job;
  view.pdf=await job.promise;
- if(active!==view)return;
+ if(active!==view||view.preview)return;
  await renderPage(view,1);
 }
 function applySize(view){
+ if(view.preview){
+  const w=viewport.clientWidth,h=viewport.clientHeight;
+  frameStage.style.width=Math.max(w,w*view.zoom)+'px';frameStage.style.height=Math.max(h,h*view.zoom)+'px';
+  frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+view.zoom+')';
+  return;
+ }
  canvas.style.width=(view.fitWidth*view.zoom)+'px';
  canvas.style.height=(view.fitHeight*view.zoom)+'px';
 }
@@ -121,18 +132,19 @@ function zoomLabel(view){
 }
 let pinch,zoomTimer;
 function resizePdf(view,value,point){
- if(active!==view||canvas.hidden||!view.fitWidth)return;
+ if(active!==view||(!view.preview&&(canvas.hidden||!view.fitWidth)))return;
  const valueNow=Math.min(maxZoom,Math.max(minZoom,value));
  if(valueNow===view.zoom)return;
- const bounds=viewport.getBoundingClientRect(),before=canvas.getBoundingClientRect();
+ const surface=view.preview?frame:canvas;
+ const bounds=viewport.getBoundingClientRect(),before=surface.getBoundingClientRect();
  const x=point?.x??(bounds.left+bounds.width/2),y=point?.y??(bounds.top+bounds.height/2);
- const left=Math.min(1,Math.max(0,(x-before.left)/before.width)),top=Math.min(1,Math.max(0,(y-before.top)/before.height));
+ const left=Math.min(1,Math.max(0,(x-before.left)/Math.max(1,before.width))),top=Math.min(1,Math.max(0,(y-before.top)/Math.max(1,before.height)));
  view.zoom=valueNow;applySize(view);zoomLabel(view);
- const after=canvas.getBoundingClientRect();
+ const after=surface.getBoundingClientRect();
  viewport.scrollLeft+=after.left+left*after.width-x;
  viewport.scrollTop+=after.top+top*after.height-y;
  clearTimeout(zoomTimer);
- zoomTimer=setTimeout(()=>{if(active===view)void renderPage(view,view.page).catch(()=>{});},140);
+ zoomTimer=setTimeout(()=>{if(active===view&&!view.preview)void renderPage(view,view.page).catch(()=>{});},140);
 }
 const touchPair=touches=>{
  const [a,b]=touches;
@@ -163,13 +175,17 @@ zoomIn.onclick=()=>{if(active)resizePdf(active,active.zoom*1.25)};
 zoomOut.onclick=()=>{if(active)resizePdf(active,active.zoom/1.25)};
 zoomFit.onclick=()=>{if(active)resizePdf(active,1)};
 function fallback(view,message){
- if(active!==view)return;
- if(view.info?.inline){
-  frame.hidden=false;frame.title=view.item.title||'Document preview';frame.src=view.info.inline;
-  say('Online preview. A file must allow downloads to be saved offline.');
+ if(active!==view||view.preview)return;
+ const inline=view.info?.inline||(view.blob?URL.createObjectURL(view.blob):null);
+ if(inline){
+  if(!view.info?.inline)view.blobUrl=inline;
+  view.preview=true;canvas.hidden=true;frameStage.hidden=false;frame.hidden=false;frame.title=view.item.title||'PDF';frame.src=inline;
+  tools.hidden=false;pageGroup.hidden=true;applySize(view);zoomLabel(view);say('');
  }else say(message||'Could not open this PDF.');
+
 }
 async function start(view,stored){
+ void loadEngine().catch(()=>{});
  try{
   const existing=stored||(view.info?.download?await getDownload(await idFor(view.info.download)).catch(()=>null):null);
   if(active!==view)return;
@@ -179,7 +195,7 @@ async function start(view,stored){
   if(active!==view)return;
   view.blob=blob;
   await showPdf(view,blob);
-  if(active!==view)return;
+  if(active!==view||view.preview)return;
   say(view.saved?'Saved on this device.':'');
   if(view.saved){button.textContent='Downloaded';button.disabled=true;}
  }catch(e){
@@ -190,7 +206,8 @@ function stop(){
  const view=active;if(!view)return;
  active=null;pinch=null;clearTimeout(zoomTimer);view.abort.abort();view.paint?.cancel();
  if(view.loadingTask)void view.loadingTask.destroy().catch(()=>{});
- frame.removeAttribute('src');frame.hidden=true;canvas.hidden=true;canvas.width=0;canvas.height=0;
+ frame.removeAttribute('src');frame.hidden=true;frameStage.hidden=true;canvas.hidden=true;canvas.width=0;canvas.height=0;
+ if(view.blobUrl)URL.revokeObjectURL(view.blobUrl);
  document.documentElement.classList.remove('reader-open');
  if(view.returnToDownloads){location.replace('./downloads.html');return;}
  view.opener?.focus();
@@ -203,14 +220,21 @@ function open(item,opener,stored){
  const abort=new AbortController();
  const view={item,opener,info,abort,returnToDownloads:!!stored,paintTicket:0,zoom:1};
  active=view;
- canvas.hidden=true;frame.hidden=true;tools.hidden=true;
+ canvas.hidden=true;frame.hidden=true;frameStage.hidden=true;tools.hidden=true;
  byId('material-name').textContent=item.title||'PDF reader';
  byId('reader-close').textContent=stored?'← Downloads':'← Back';
  button.textContent=stored?'Downloaded':'Download';button.disabled=!!stored;button.hidden=false;
  say('Opening PDF…');
  document.documentElement.classList.add('reader-open');
- dialog.showModal();const timer=setTimeout(()=>abort.abort(),35000);
- void start(view,stored).finally(()=>clearTimeout(timer));
+ dialog.showModal();
+ try{screen.orientation?.unlock?.()}catch{}
+ const timer=setTimeout(()=>{
+  if(active!==view||!canvas.hidden)return;
+  if(view.info?.inline){fallback(view);abort.abort();}
+ },8500);
+ const hardStop=setTimeout(()=>abort.abort(),35000);
+ void start(view,stored).finally(()=>{clearTimeout(timer);clearTimeout(hardStop)});
+
  return true;
 }
 function turn(step){
@@ -223,7 +247,7 @@ function turn(step){
 prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
- const view=active;if(view?.pdf)void renderPage(view,view.page||1).catch(()=>{});
+ const view=active;if(view?.preview)applySize(view);else if(view?.pdf)void renderPage(view,view.page||1).catch(()=>{});
 },170)});
 byId('reader-close').onclick=()=>dialog.close();
 dialog.addEventListener('close',stop);
@@ -231,8 +255,8 @@ button.onclick=async()=>{
  const view=active;if(!view||view.saved)return;
  button.disabled=true;button.textContent='Downloading…';say('');
  try{
-  await download(view.item);
-  if(active===view){view.saved=true;button.textContent='Downloaded';say('Saved. Open it anytime from Downloads on this device.');}
+  const result=await download(view.item);
+  if(active===view){view.saved=true;button.textContent='Downloaded';say(result.offlineReady?'Saved. Open from Downloads on this device.':'PDF saved. Open it once from Downloads while online to finish preparing offline reading.');}
  }catch(e){
   if(active===view){button.textContent='Download';button.disabled=false;say(e?.message||'Could not save this PDF. Try again.');}
  }

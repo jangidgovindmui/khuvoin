@@ -141,7 +141,7 @@
                 const feedback=element('span',undefined,'material-download-status');feedback.setAttribute('role','status');
                 save.onclick=async()=>{
                     save.disabled=true;save.textContent='Downloading…';feedback.textContent='';
-                    try{await reader.download(item);save.textContent='Downloaded';feedback.textContent='Saved to Downloads on this device.'}
+                    try{const result=await reader.download(item);save.textContent='Downloaded';feedback.textContent=result.offlineReady?'Saved to Downloads on this device.':'PDF saved. Open it once from Downloads while online to finish preparing offline reading.'}
                     catch(e){save.disabled=false;save.textContent='Download';feedback.textContent=e?.message||'Could not download this file.'}
                 };
                 actions.append(open,save,feedback);card.append(actions);

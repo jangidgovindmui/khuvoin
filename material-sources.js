@@ -26,23 +26,70 @@ export function sources(raw,base=location.href){
  if(/\.pdf$/i.test(u.pathname))return {inline:null,download:u.href};
  return null;
 }
-export async function fetchPdf(url,signal,limit=maxPdfBytes){
- const r=await fetch(url,{signal,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'});
- if(!r.ok||!r.body)throw new Error('This source does not allow the app to download the PDF.');
- if(Number(r.headers.get('Content-Length')||0)>limit)throw new Error('This PDF is too large to save on this device.');
+const retryableHttp=new Set([408,500,502,503,504]);
+
+function sourceNote(){return 'Try again on a stable connection.';}
+
+class TemporaryPdfError extends Error {}
+
+async function requestPdf(url,signal,limit){
+ const note=sourceNote(url);
+ let r;
+ try{
+  r=await fetch(url,{signal,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'});
+ }catch(error){
+  if(signal?.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw error;
+  throw new TemporaryPdfError('Could not connect to the PDF source. '+note);
+ }
+ if(retryableHttp.has(r.status)){
+  void r.body?.cancel().catch(()=>{});
+  throw new TemporaryPdfError('The PDF source is temporarily unavailable. '+note);
+ }
+ if(r.status===401||r.status===403){
+  void r.body?.cancel().catch(()=>{});
+  throw new Error('The source did not allow downloading this PDF in the app. Check whether this file allows downloads.');
+ }
+ if(!r.ok||!r.body){
+  void r.body?.cancel().catch(()=>{});
+  throw new Error('The PDF is not available for download from this source. Check that the file has a valid PDF link.');
+ }
+ if(Number(r.headers.get('Content-Length')||0)>limit){
+  void r.body.cancel().catch(()=>{});
+  throw new Error('This PDF is too large to save on this device.');
+ }
  const reader=r.body.getReader(),chunks=[];let size=0;
  try{
   while(true){
-   const {done,value}=await reader.read();if(done)break;
+   let part;
+   try{part=await reader.read();}catch(error){
+    if(signal?.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw error;
+    throw new TemporaryPdfError('The PDF transfer was interrupted. '+note);
+   }
+   const {done,value}=part;if(done)break;
    size+=value.byteLength;if(size>limit)throw new Error('This PDF is too large to save on this device.');
    chunks.push(value);
    if(size>=1024&&size-value.byteLength<1024){
     const peek=await new Blob(chunks).slice(0,1024).text();
-    if(!peek.includes('%PDF-'))throw new Error('This source did not return a downloadable PDF.');
+    if(!peek.includes('%PDF-'))throw new Error('The source returned a web page instead of a PDF. Check that the file has a valid PDF link.');
    }
   }
  }catch(e){await reader.cancel().catch(()=>{});throw e}
  const file=new Blob(chunks,{type:'application/pdf'});
- if(!(await file.slice(0,1024).text()).includes('%PDF-'))throw new Error('This source did not return a downloadable PDF.');
+ if(!(await file.slice(0,1024).text()).includes('%PDF-'))throw new Error('The source did not return a PDF. Check that the file has a valid PDF link.');
  return file;
+}
+
+export async function fetchPdf(url,signal,limit=maxPdfBytes){
+ for(let attempt=0;;attempt++){
+  try{return await requestPdf(url,signal,limit);}
+  catch(error){
+   if(signal?.aborted||error?.name==='AbortError'||error?.name==='TimeoutError'){
+    if(signal?.reason?.name!=='TimeoutError'&&error?.name!=='TimeoutError')throw error;
+    throw new Error('The PDF source took too long to respond. '+sourceNote(url));
+   }
+   if(!(error instanceof TemporaryPdfError)||attempt>=1)throw error;
+   await new Promise(resolve=>setTimeout(resolve,350));
+   if(signal?.aborted)throw signal.reason||new DOMException('Download cancelled.','AbortError');
+  }
+ }
 }

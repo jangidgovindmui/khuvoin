@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study library · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css"><link rel="stylesheet" href="./material-reader.css?v=2"><script src="./edu-entry.js?v=13"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study library · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css"><link rel="stylesheet" href="./material-reader.css?v=3"><script src="./edu-entry.js?v=13"></script></head>
 <body class="library-page"><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar"><a href="index.html">M-EDUWORLD</a><a href="study-room.html">Study Room</a></header>
 <main><a id="back-link" href="index.html#subjects">← Bookshelf</a><p id="context"></p><h1 id="page-title">Study library</h1>
 <label class="search-label" for="query">Search these materials</label>
@@ -9,10 +9,10 @@
 <header class="reader-header">
 <div class="reader-top"><button id="reader-close" type="button" autofocus>← Back</button><h2 id="material-name">PDF reader</h2><button id="reader-download" type="button">Download</button></div>
 <div id="reader-page-tools" class="reader-tools" hidden>
- <div role="group" aria-label="PDF pages"><button id="reader-prev" type="button" aria-label="Previous page">←</button><span id="reader-page" aria-live="polite"></span><button id="reader-next" type="button" aria-label="Next page">→</button></div>
+ <div id="reader-page-group" role="group" aria-label="PDF pages"><button id="reader-prev" type="button" aria-label="Previous page">←</button><span id="reader-page" aria-live="polite"></span><button id="reader-next" type="button" aria-label="Next page">→</button></div>
  <div role="group" aria-label="PDF zoom"><button id="reader-zoom-out" type="button" aria-label="Zoom out">−</button><button id="reader-zoom-fit" type="button" aria-label="Reset PDF zoom">100%</button><button id="reader-zoom-in" type="button" aria-label="Zoom in">+</button></div>
 </div>
 <p id="reader-status" role="status"></p></header>
-<div id="material-viewport" class="reader-viewport"><canvas id="material-canvas" role="img" aria-label="PDF page" hidden></canvas><iframe id="material-frame" title="PDF reader" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe></div>
+<div id="material-viewport" class="reader-viewport"><canvas id="material-canvas" role="img" aria-label="PDF page" hidden></canvas><div id="reader-frame-stage" hidden><iframe id="material-frame" title="PDF reader" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe></div></div>
 </dialog>
-<script type="module" src="./material-reader.js?v=3"></script><script type="module" src="edu-materials.js"></script><script src="data.js"></script><script src="script.js?v=18"></script></body></html>
+<script type="module" src="./material-reader.js?v=4"></script><script type="module" src="edu-materials.js"></script><script src="data.js"></script><script src="script.js?v=20"></script></body></html>
