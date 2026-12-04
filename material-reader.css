@@ -18,7 +18,7 @@ html.reader-open .bottom-nav{display:none!important}
 .reader-viewport{background:#e9e7e1;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative;text-align:center;touch-action:pan-x pan-y}
 #reader-frame-stage{position:relative;min-width:100%;min-height:100%;overflow:hidden}
 #material-frame{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:#e9e7e1;transform-origin:top left}
-#material-canvas{display:block;margin:10px auto;background:white;box-shadow:0 2px 9px #35261955;max-width:none;touch-action:none}
+#material-canvas{display:block;margin:10px auto;background:white;box-shadow:0 2px 9px #35261955;max-width:none;touch-action:pan-x pan-y}
 .result.material-card-open{cursor:pointer}
 .result .material-card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .result .material-open,.result .material-save{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;padding:5px 12px;font-weight:700;text-decoration:none}

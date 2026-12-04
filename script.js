@@ -95,7 +95,6 @@
     };
     if(get('results')&&params.has('download')){
         topLink(materialsNav,'← Downloads','./downloads.html');
-        topLink(get('back-link'),'← Downloads','./downloads.html');
         return;
     }
     const other = params.get('course') === 'other' && !!get('results');
@@ -107,7 +106,6 @@
         if (!other && subjectPage) topLink(materialsNav,'← '+subject,subjectPage);
         else topLink(materialsNav,'← Bookshelf',bookshelf);
     }
-    get('back-link').href = bookshelf;
     get('context').textContent = other ? 'Course library' : 'B.Sc. · '+semesters[semester-1]+' semester';
     if (!other && !subject) {
         get('page-title').textContent = 'Choose a subject from the bookshelf';
@@ -128,8 +126,6 @@
         return;
     }
     if (!other) {
-        get('back-link').href = subjectPage;
-        get('back-link').textContent = '← '+subject;
         get('context').textContent += ' · '+subject;
         get('page-title').textContent = type || 'All materials';
         document.title = get('page-title').textContent+' · '+subject+' · M-EDUWORLD';
@@ -188,7 +184,7 @@
     function openRequested(){
         const wanted=params.get('open');if(!wanted||openedRequested||!window.eduMaterialReader)return;
         const item=rows.find(row=>normal(row.title)===normal(wanted)&&window.eduMaterialReader?.urls(row.link));
-        if(item){openedRequested=window.eduMaterialReader.open(item,get('back-link'));}
+        if(item){openedRequested=window.eduMaterialReader.open(item,materialsNav||subjectNav);}
     }
     if(window.eduMaterialReader)openRequested();
     else window.addEventListener('edu-material-reader-ready',openRequested,{once:true});
