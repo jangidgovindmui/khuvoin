@@ -1,4 +1,4 @@
-const CACHE = 'm-eduworld-cache-v15';
+const CACHE = 'm-eduworld-cache-v16';
 const SHELL = [
     './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './edu-materials.js',
     './account.html', './edu-auth.css', './edu-auth.js', './edu-auth-config.js', './edu-entry.js', './edu-install.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',

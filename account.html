@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d172c"><title>Student account · M-EDUWORLD</title><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link href="./edu-auth.css?v=7" rel="stylesheet"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><script src="./edu-install.js?v=1" defer></script></head><body><main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d172c"><title>Student account · M-EDUWORLD</title><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link href="./edu-auth.css?v=8" rel="stylesheet"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><script src="./edu-install.js?v=1" defer></script></head><body><main>
 <header class="account-topbar"><a class="wordmark" href="./index.html"><img src="./icon-192.png" alt="" width="34" height="34"> M-EDUWORLD</a><button id="install-app" class="install-app" type="button" aria-controls="install-help" aria-expanded="false"><span aria-hidden="true">↓</span> Install App</button></header><p id="install-help" class="install-help" role="status" hidden></p>
 <section class="auth-card" aria-label="M-EDUWORLD student account">
 <div id="entry" hidden>
@@ -7,10 +7,10 @@
 <div id="auth-modes" class="auth-modes" role="group" aria-label="Account mode"><button id="mode-login" type="button" aria-pressed="true">Log in</button><button id="mode-signup" type="button" aria-pressed="false">Sign up</button></div>
 <form id="email-form"><label id="email-row">Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
 <label id="password-row"><span id="password-label" class="field-label">Password</span><input id="auth-password" type="password" autocomplete="current-password" required></label>
+<label id="otp-row" hidden>Email verification code<input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" disabled></label>
 <button id="email-submit" type="submit" class="primary">Log in</button></form>
+<div id="verification-actions" class="verification-actions" hidden><button id="resend" class="text-action" type="button" hidden>Resend code</button><button id="verify-logout" class="text-action" type="button">Use another account</button></div>
 <button id="reset-mode" class="text-action" type="button">Forgot password?</button>
-<div id="verify-account" class="otp-panel" hidden><p id="otp-tip">Tap Send OTP to get a 6-digit code by email.</p>
-<form id="otp-form"><label for="otp-code">Email verification code</label><input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required disabled><button id="verified" class="primary" type="submit" disabled>Verify code</button></form><button id="resend" class="secondary" type="button" hidden>Send a new code</button><button id="verify-logout" class="text-action" type="button" hidden>Use another account</button></div>
 <div id="alt-entry"><div class="auth-divider"><span>or</span></div>
 <button id="google" class="secondary" type="button">Continue with Google</button>
 <div class="mobile-soon" aria-label="Continue with mobile, coming soon"><span>Continue with mobile</span><small>Coming soon</small></div></div>
@@ -22,4 +22,4 @@
 <button id="save" class="primary" type="submit">Save profile</button></form>
 <nav aria-label="Account actions"><button id="open-home" class="secondary" type="button" hidden>Open M-EDUWORLD</button><button id="logout" type="button" class="secondary">Sign out</button></nav></div>
 <div class="account-footer" aria-hidden="true">M-EDUWORLD <span>•</span> Your study space</div><p id="status" aria-live="polite" role="status">Checking your sign-in…</p>
-</section></main><script type="module" src="./edu-auth.js?v=7"></script></body></html>
+</section></main><script type="module" src="./edu-auth.js?v=8"></script></body></html>

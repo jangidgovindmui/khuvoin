@@ -2,7 +2,7 @@ import config from './edu-auth-config.js';
 const el=id=>document.getElementById(id),status=text=>{el('status').textContent=text;};
 let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
-let showProfile=entry.get('view')==='profile', awaitingCode=false;
+let showProfile=entry.get('view')==='profile', awaitingCode=false, submitting=false;
 const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
  if(!identity)return;
@@ -14,15 +14,17 @@ function finish(profile, replace=false){
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 const defaults=(v,num)=>{for(let i=1;i<=num;i++)v.add(new Option('Semester '+i,String(i)))};
 defaults(el('semester'),8);
+const otpKey=uid=>'meduworld.otp-sent.'+uid;
+const sentAt=uid=>{try{return Number(localStorage.getItem(otpKey(uid)))||0}catch{return 0}};
 const syncOtp=busy=>{
- const signup=mode==='signup';
- el('verify-account').hidden=!(signup||awaitingCode);
- el('otp-code').disabled=!!busy||!awaitingCode;
- el('verified').disabled=!!busy||!awaitingCode;
- el('resend').hidden=!awaitingCode;el('verify-logout').hidden=!awaitingCode;
- el('otp-tip').textContent=awaitingCode?'Enter the 6-digit code sent to your email. It expires in 10 minutes.':'Tap Send OTP to get a 6-digit code by email.';
+ const preparing=mode==='signup'||awaitingCode;
+ const ready=awaitingCode&&verificationSentAt>0;
+ el('otp-row').hidden=!preparing;
+ el('otp-code').disabled=!!busy||!ready;el('otp-code').required=ready;
+ el('verification-actions').hidden=!awaitingCode;el('resend').hidden=!ready;
+ if(preparing)el('email-submit').textContent=ready?'Verify code':'Send OTP';
 };
-const setBusy=(b)=>{for(const id of ['google','save','logout','email-submit','reset-mode','mode-login','mode-signup','resend','verify-logout'])el(id).disabled=b;syncOtp(b)};
+const setBusy=b=>{for(const id of ['google','save','logout','email-submit','reset-mode','mode-login','mode-signup','resend','verify-logout'])el(id).disabled=b;syncOtp(b)};
 const errors=e=>({
  'auth/popup-closed-by-user':'Sign-in was closed. Try again when ready.',
  'auth/popup-blocked':'Allow pop-ups for this site, then try again.',
@@ -41,13 +43,14 @@ const errors=e=>({
  unavailable:'Profile storage is temporarily unavailable. Try again.'
 })[e?.code]||'Could not finish that action. Try again.';
 async function render(user){
- const mark=++revision;identity=user;savedProfile=null;
+ const mark=++revision, previous=identity?.uid;identity=user;savedProfile=null;
+ if(!user||previous!==user.uid)verificationSentAt=user?sentAt(user.uid):0;
  const wasAwaitingCode=awaitingCode;
  awaitingCode=!!user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password');
  el('open-home').hidden=true;el('entry').hidden=!!user&&!awaitingCode;
- syncOtp(false);el('account').hidden=true;
+ syncOtp(submitting);el('account').hidden=true;
  el('auth-modes').hidden=awaitingCode;el('auth-email').readOnly=awaitingCode;
- el('email-submit').hidden=awaitingCode;
+ el('email-submit').hidden=false;
  if(awaitingCode){
    el('auth-title').textContent='Verify your email';
    el('auth-intro').textContent='One last step to create your student account.';
@@ -55,7 +58,7 @@ async function render(user){
    el('password-row').hidden=true;el('auth-password').required=false;
    el('alt-entry').hidden=true;el('reset-mode').hidden=true;
    if(!wasAwaitingCode)el('otp-code').value='';
-   status('Check your inbox, or use Send a new code.');setBusy(false);return;
+   status(verificationSentAt?'Check your inbox for the 6-digit code.':'Send a code to verify your email.');setBusy(submitting);return;
  }
  if(!user){if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status('');setBusy(false);return}
  if(!showProfile){finish(null,true);return}
@@ -97,34 +100,46 @@ async function otpRequest(user,action,body={}){
  return result;
 }
 async function sendVerification(user){
- const data=await otpRequest(user,'send');if(data.sent)verificationSentAt=Date.now();return data;
+ const data=await otpRequest(user,'send');
+ if(data.sent&&identity?.uid===user.uid){
+  verificationSentAt=Date.now();
+  try{localStorage.setItem(otpKey(user.uid),String(verificationSentAt))}catch{}
+  syncOtp(submitting);
+ }
+ return data;
 }
 el('email-form').onsubmit=async e=>{
- e.preventDefault();if(!auth||awaitingCode)return;
+ e.preventDefault();if(!auth||submitting)return;
  const email=el('auth-email').value.trim(),password=el('auth-password').value,op=mode;
- setBusy(true);
+ const pending=awaitingCode,userNow=identity;
+ let focusCode=false;
+ submitting=true;setBusy(true);
  try{
-  if(op==='reset'){
+  if(pending){
+   if(verificationSentAt){
+    const code=el('otp-code').value.trim();
+    if(!/^\d{6}$/.test(code)){status('Enter the six digits from your email.');return}
+    await otpRequest(userNow,'verify',{code});el('otp-code').value='';
+   }else if((await sendVerification(userNow)).sent){
+    status('Code sent. Check your inbox and spam folder.');focusCode=true;
+   }
+  }else if(op==='reset'){
    try{await methods.sendPasswordResetEmail(auth,email,returnToAccount())}catch(e){if(e?.code!=='auth/user-not-found')throw e}
    status('If an account exists with that email, a reset link has been sent. Check your inbox and spam folder.');
   }else if(op==='signup'){
    showProfile=false;const {user}=await methods.createUserWithEmailAndPassword(auth,email,password);
-   el('auth-password').value='';if((await sendVerification(user)).sent){status('Code sent. Check your inbox and spam folder.');el('otp-code').focus();}
+   if(identity?.uid!==user.uid)await render(user);
+   el('auth-password').value='';
+   if((await sendVerification(user)).sent){status('Code sent. Check your inbox and spam folder.');focusCode=true;}
   }else{
    showProfile=false;await methods.signInWithEmailAndPassword(auth,email,password);el('auth-password').value='';
   }
  }catch(e){status(errors(e))}
- finally{setBusy(false)}
-};
-el('otp-form').onsubmit=async event=>{
- event.preventDefault();
- if(!identity||!awaitingCode)return;setBusy(true);
- try{await otpRequest(identity,'verify',{code:el('otp-code').value.trim()});el('otp-code').value='';}
- catch(e){status(errors(e))}finally{setBusy(false)}
+ finally{submitting=false;setBusy(false);if(focusCode&&!el('otp-code').disabled)el('otp-code').focus();}
 };
 el('resend').onclick=async()=>{
- if(!identity||Date.now()-verificationSentAt<60000){status('Please wait a minute before requesting another email.');return}
- setBusy(true);try{await sendVerification(identity);status('Verification email sent.')}catch(e){status(errors(e))}finally{setBusy(false)}
+ if(!identity||submitting||Date.now()-verificationSentAt<60000){status('Please wait a minute before requesting another email.');return}
+ setBusy(true);try{await sendVerification(identity);status('Verification email sent.')}catch(e){status(errors(e))}finally{submitting=false;setBusy(false)}
 };
 el('verify-logout').onclick=()=>el('logout').click();
 el('google').onclick=async()=>{showProfile=false;setBusy(true);status('Opening Google sign-in…');try{
