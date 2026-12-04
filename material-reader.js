@@ -2,8 +2,8 @@ import {sources,fetchPdf} from './material-sources.js';
 import {getDownload,saveDownload,idFor} from './offline-store.js';
 
 const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
-const pdfModule=pdfBase+'legacy/build/pdf.min.mjs';
-const pdfWorker=pdfBase+'legacy/build/pdf.worker.min.mjs';
+const pdfModule=new URL('./vendor/pdfjs-5.6.205/pdf.min.js',import.meta.url).href;
+const pdfWorker=new URL('./vendor/pdfjs-5.6.205/pdf.worker.min.js',import.meta.url).href;
 const firebaseBase='https://www.gstatic.com/firebasejs/11.10.0/';
 const offlineDependencies=[pdfModule,pdfWorker,firebaseBase+'firebase-app.js',firebaseBase+'firebase-auth.js'];
 const byId=id=>document.getElementById(id);
@@ -24,7 +24,7 @@ function prepareOffline(){
   const start=Date.now();
   let shellReady=false;
   while(Date.now()-start<14000){
-   const shell=await caches.open('m-eduworld-cache-v20');
+   const shell=await caches.open('m-eduworld-cache-v21');
    if(navigator.serviceWorker.controller&&await shell.match('./downloads.html')&&await shell.match('./materials.html')){shellReady=true;break;}
    await new Promise(resolve=>setTimeout(resolve,250));
   }
@@ -70,12 +70,12 @@ async function download(item){
  try{return await task}finally{transfers.delete(key)}
 }
 async function renderPage(view,number){
- if(active!==view||!view.pdf||view.preview)return;
+ if(active!==view||!view.pdf)return;
  const ticket=++view.paintTicket;
  view.paint?.cancel();
  try{
   const page=await view.pdf.getPage(number);
-  if(active!==view||ticket!==view.paintTicket||view.preview)return;
+  if(active!==view||ticket!==view.paintTicket)return;
   const raw=page.getViewport({scale:1});
   const cssWidth=Math.max(220,Math.min(viewport.clientWidth-20,1120));
   view.fitWidth=cssWidth;view.fitHeight=raw.height*cssWidth/raw.width;
@@ -86,12 +86,12 @@ async function renderPage(view,number){
   const render=page.render({canvas:buffer,canvasContext:buffer.getContext('2d',{alpha:false}),viewport:scaled});
   view.paint=render;
   await render.promise;
-  if(active!==view||ticket!==view.paintTicket||view.preview)return;
+  if(active!==view||ticket!==view.paintTicket)return;
   canvas.width=buffer.width;canvas.height=buffer.height;
-  applySize(view);
+  view.preview=false;applySize(view);
   canvas.getContext('2d',{alpha:false}).drawImage(buffer,0,0);
   canvas.hidden=false;canvas.setAttribute('aria-label',view.item.title+' page '+number);
-  view.preview=false;frameStage.hidden=true;frame.hidden=true;frame.removeAttribute('src');tools.hidden=false;pageGroup.hidden=false;
+  frameStage.hidden=true;frame.hidden=true;frame.removeAttribute('src');tools.hidden=false;pageGroup.hidden=false;
   view.page=number;pageStatus.textContent=number+' / '+view.pdf.numPages;
   prev.disabled=number<=1;next.disabled=number>=view.pdf.numPages;
   zoomLabel(view);
@@ -110,10 +110,10 @@ async function openPdfDocument(blob){
 }
 async function showPdf(view,blob){
  const job=await openPdfDocument(blob);
- if(active!==view||view.preview){await job.destroy();return;}
+ if(active!==view){await job.destroy();return;}
  view.loadingTask=job;
  view.pdf=await job.promise;
- if(active!==view||view.preview)return;
+ if(active!==view)return;
  await renderPage(view,1);
 }
 function applySize(view){
@@ -146,23 +146,42 @@ function resizePdf(view,value,point){
  clearTimeout(zoomTimer);
  zoomTimer=setTimeout(()=>{if(active===view&&!view.preview)void renderPage(view,view.page).catch(()=>{});},140);
 }
-const touchPair=touches=>{
- const [a,b]=touches;
- return {distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};
-};
-viewport.addEventListener('touchstart',event=>{
- if(!active?.pdf||event.touches.length!==2||canvas.hidden)return;
- const point=touchPair(event.touches);if(!point.distance)return;
- pinch={view:active,zoom:active.zoom,distance:point.distance};
+const fingers=new Map();
+let drag;
+function pointPair(points){
+ const [a,b]=points;
+ return {distance:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+}
+function resetTouch(view){
+ if(fingers.size===2){
+  const point=pointPair(fingers.values());
+  pinch=point.distance?{view,zoom:view.zoom,distance:point.distance}:null;drag=null;
+ }else if(fingers.size===1){
+  pinch=null;const point=fingers.values().next().value;
+  drag={x:point.x,y:point.y,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};
+ }else{pinch=null;drag=null;}
+}
+canvas.addEventListener('pointerdown',event=>{
+ const view=active;if(!view?.pdf||canvas.hidden||event.pointerType!=='touch'||fingers.size>=2)return;
+ fingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+ try{canvas.setPointerCapture(event.pointerId)}catch{}
+ resetTouch(view);
  if(event.cancelable)event.preventDefault();
 },{passive:false});
-viewport.addEventListener('touchmove',event=>{
- if(!pinch||active!==pinch.view||event.touches.length!==2)return;
+canvas.addEventListener('pointermove',event=>{
+ const view=active;if(!view||!fingers.has(event.pointerId))return;
+ fingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
  if(event.cancelable)event.preventDefault();
- const point=touchPair(event.touches);resizePdf(pinch.view,pinch.zoom*point.distance/pinch.distance,point);
+ if(pinch&&fingers.size===2){
+  const point=pointPair(fingers.values());resizePdf(view,pinch.zoom*point.distance/pinch.distance,point);
+ }else if(drag){
+  viewport.scrollLeft=drag.scrollLeft+drag.x-event.clientX;
+  viewport.scrollTop=drag.scrollTop+drag.y-event.clientY;
+ }
 },{passive:false});
-const endPinch=event=>{if(event.touches.length<2)pinch=null;};
-viewport.addEventListener('touchend',endPinch);viewport.addEventListener('touchcancel',endPinch);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,event=>{
+ if(fingers.delete(event.pointerId)&&active)resetTouch(active);
+});
 for(const type of ['gesturestart','gesturechange'])dialog.addEventListener(type,event=>{
  if(active?.pdf&&event.cancelable)event.preventDefault();
 },{passive:false});
@@ -204,7 +223,7 @@ async function start(view,stored){
 }
 function stop(){
  const view=active;if(!view)return;
- active=null;pinch=null;clearTimeout(zoomTimer);view.abort.abort();view.paint?.cancel();
+ active=null;pinch=null;drag=null;fingers.clear();clearTimeout(zoomTimer);view.abort.abort();view.paint?.cancel();
  if(view.loadingTask)void view.loadingTask.destroy().catch(()=>{});
  frame.removeAttribute('src');frame.hidden=true;frameStage.hidden=true;canvas.hidden=true;canvas.width=0;canvas.height=0;
  if(view.blobUrl)URL.revokeObjectURL(view.blobUrl);
@@ -230,8 +249,8 @@ function open(item,opener,stored){
  try{screen.orientation?.unlock?.()}catch{}
  const timer=setTimeout(()=>{
   if(active!==view||!canvas.hidden)return;
-  if(view.info?.inline){fallback(view);abort.abort();}
- },8500);
+  if(view.info?.inline)fallback(view);
+ },5000);
  const hardStop=setTimeout(()=>abort.abort(),35000);
  void start(view,stored).finally(()=>{clearTimeout(timer);clearTimeout(hardStop)});
 

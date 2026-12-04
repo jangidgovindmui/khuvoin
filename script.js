@@ -86,10 +86,28 @@
         } catch { /* Storage may be disabled. */ }
         return;
     }
-    if(get('results')&&params.has('download'))return;
+    const materialsNav = get('materials-nav-context');
+    const subjectNav = get('subject-nav-context');
+    const topLink = (link,label,href) => {
+        if (!link) return;
+        link.textContent = label;
+        link.href = href;
+    };
+    if(get('results')&&params.has('download')){
+        topLink(materialsNav,'← Downloads','./downloads.html');
+        topLink(get('back-link'),'← Downloads','./downloads.html');
+        return;
+    }
     const other = params.get('course') === 'other' && !!get('results');
     const type = params.get('type');
-    get('back-link').href = route(fromRoom ? 'study-room' : 'index',{})+'#subjects';
+    const bookshelf = route(fromRoom ? 'study-room' : 'index',{})+'#subjects';
+    const subjectPage = subject && route('subject',{subject});
+    topLink(subjectNav,'← Bookshelf',bookshelf);
+    if (materialsNav) {
+        if (!other && subjectPage) topLink(materialsNav,'← '+subject,subjectPage);
+        else topLink(materialsNav,'← Bookshelf',bookshelf);
+    }
+    get('back-link').href = bookshelf;
     get('context').textContent = other ? 'Course library' : 'B.Sc. · '+semesters[semester-1]+' semester';
     if (!other && !subject) {
         get('page-title').textContent = 'Choose a subject from the bookshelf';
@@ -110,7 +128,7 @@
         return;
     }
     if (!other) {
-        get('back-link').href = route('subject',{subject});
+        get('back-link').href = subjectPage;
         get('back-link').textContent = '← '+subject;
         get('context').textContent += ' · '+subject;
         get('page-title').textContent = type || 'All materials';
