@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M-EDUWORLD email verification test</title><style>
+*{box-sizing:border-box}body{font:16px system-ui;background:#10182d;color:#f1f4ff;min-height:100dvh;margin:0;display:grid;place-items:center;padding:20px}main{width:min(100%,31rem);background:#1b2742;padding:25px;border:1px solid #52658a;border-radius:18px}label,input{display:block;width:100%}label{margin:12px 0}input,button{font:inherit;padding:10px;margin-top:5px;border-radius:8px}button{background:#bae6fd;color:#12213b;border:0;cursor:pointer;margin-right:8px}button:disabled{opacity:.55}a{color:#bae6fd}small{color:#c5d5ef}
+</style></head><body><main><small>M-EDUWORLD · TEMPORARY TEST</small><h1>Email verification test</h1><p>This test uses Firebase for your password. Use an email inbox you can open. It does not change your regular Google sign-in session.</p>
+<form id="signup"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password for this test account<input id="pass" type="password" minlength="8" autocomplete="new-password" required></label><button id="create" type="submit">Create test account</button><button id="login" type="button">Log in to test account</button></form>
+<div id="verify" hidden><p>Request a code, then check your inbox or spam folder.</p><button id="send" type="button">Send code</button><form id="form"><label>6-digit code<input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label><button id="submit" type="submit">Verify code</button></form></div>
+<p id="status" role="status" aria-live="polite">Loading…</p><a href="/">Back to M-EDUWORLD</a></main>
+<script type="module">
+import config from './edu-auth-config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {initializeAuth,inMemoryPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+const $=id=>document.getElementById(id),status=m=>{$('status').textContent=m;};
+const auth=initializeAuth(initializeApp(config,'meduworld-otp-preview'),{persistence:inMemoryPersistence});
+const worker='https://meduworldotp.marutytechs.workers.dev';
+let user,busy=false;
+async function run(fn){if(busy)return;busy=true;const controls=[...document.querySelectorAll('button')];controls.forEach(b=>b.disabled=true);try{await fn();}catch(e){status(({
+'auth/email-already-in-use':'An account already uses this address. Use Log in to test account only if you previously made that account.',
+'auth/invalid-credential':'Email or password is incorrect for this test account.',
+'auth/operation-not-allowed':'Email/password sign-up is not enabled in this Firebase project.',
+'INVALID_OR_EXPIRED_CODE':'That code is incorrect or expired. Check your email or request a new code.',
+'TRY_LATER':'Please wait before requesting another code.',
+'EMAIL_UNAVAILABLE':'The email sender could not deliver a code. Tell Suhani this message.',
+'VERIFICATION_UNAVAILABLE':'Firebase could not confirm this code. Tell Suhani this message.',
+'OTP_UNAVAILABLE':'The verification server is not ready. Tell Suhani this message.'
+})[e.code]||'The test could not complete. Tell Suhani where it stopped.');}finally{busy=false;controls.forEach(b=>b.disabled=false);}}
+async function account(make){if(!$('signup').reportValidity())return;status('Connecting to Firebase…');const res=await (make?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,$('email').value.trim(),$('pass').value);user=res.user;$('pass').value='';$('signup').hidden=true;$('verify').hidden=user.emailVerified;status(user.emailVerified?'This email is already verified. For an end-to-end test, use a fresh test address.':'Test account ready. Press Send code.');}
+async function otp(path,body){const token=await user.getIdToken();const response=await fetch(worker+'/otp/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const result=await response.json();if(!response.ok)throw Object.assign(new Error(),{code:result.error});return result;}
+$('signup').onsubmit=e=>{e.preventDefault();run(()=>account(true));};
+$('login').onclick=()=>run(()=>account(false));
+$('send').onclick=()=>run(async()=>{status('Requesting a code…');const result=await otp('send',{});status(result.sent?'Code sent. Check your inbox or spam folder.':'This address is already verified.');});
+$('form').onsubmit=e=>{e.preventDefault();run(async()=>{status('Verifying…');const result=await otp('verify',{code:$('code').value});await user.reload();await user.getIdToken(true);if(!result.verified||!user.emailVerified)throw Object.assign(new Error(),{code:'VERIFICATION_UNAVAILABLE'});$('code').value='';$('verify').hidden=true;status('Email verified. Test successful.');});};
+status('Ready for one test account.');
+</script></body></html>
