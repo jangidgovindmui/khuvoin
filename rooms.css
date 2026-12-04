@@ -24,8 +24,8 @@ dialog{margin:auto;max-width:min(90vw,400px);color:#39281f}dialog::backdrop{back
 
 .library-bar nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.library-bar .home-return{display:inline-flex;align-items:center;min-height:42px;padding:4px 10px;border-radius:10px;border:1px solid currentColor;font-weight:750;white-space:nowrap}
 
-.study-room-bar{justify-content:flex-start;gap:clamp(12px,4vw,22px);flex-wrap:wrap}
-.study-room-bar .study-brand{font-size:1rem;letter-spacing:.04em}
+.study-room-bar{justify-content:space-between;gap:clamp(10px,3vw,18px);flex-wrap:nowrap}
+.study-room-bar .study-brand{font-size:clamp(.82rem,3.7vw,1rem);letter-spacing:.04em;white-space:nowrap}
 .study-room-bar .home-return{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5beab;border-radius:9px;padding:7px 11px;background:#fffaf4}
 .study-room-bar .home-return:hover,.study-room-bar .home-return:focus-visible{background:#f3e4d3}
 .study-room-page #books .book,.study-room-page #books .book strong,.study-room-page #books .book small,.study-room-page #books .book .monogram{color:#fff}

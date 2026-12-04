@@ -1,4 +1,4 @@
-const CACHE = 'm-eduworld-cache-v22';
+const CACHE = 'm-eduworld-cache-v23';
 const SHELL = [
     './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js', './vendor/pdfjs-5.6.205/pdf.min.js', './vendor/pdfjs-5.6.205/pdf.worker.min.js',
     './account.html', './edu-auth.css', './edu-auth.js', './edu-auth-config.js', './edu-entry.js', './edu-install.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
@@ -8,7 +8,7 @@ const DEPENDENCIES='meduworld-reader-dependencies-v1';
 const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
 const firebaseBase='https://www.gstatic.com/firebasejs/11.10.0/';
 const deps=[firebaseBase+'firebase-app.js',firebaseBase+'firebase-auth.js'];
-const versioned=/\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|script\.js|rooms\.css|material-reader\.(?:js|css)|manifest\.json)$/;
+const versioned=/\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|battle\.js|script\.js|rooms\.css|material-reader\.(?:js|css)|manifest\.json)$/;
 const shellURLs = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', event => {

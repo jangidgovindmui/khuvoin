@@ -1,8 +1,54 @@
 (() => {
     const el = id => document.getElementById(id);
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const profile = JSON.parse(localStorage.getItem('studyRoomUser') || '{}');
-    el('name').value = localStorage.getItem('math_gamer_name') || profile.name || 'Player';
+    const firebaseBase = 'https://www.gstatic.com/firebasejs/11.10.0/';
+    let profileName = 'Student', profileVersion = 0, profileReady, starting = false;
+    function publicName(raw) {
+        if (typeof raw !== 'string') return '';
+        const name = raw.replace(/\s+/g,' ').trim();
+        if (!name || /[^\s@]+@[^\s@]+/.test(name)) return '';
+        return [...name].slice(0,30).join('').trim();
+    }
+    function loadProfileName() {
+        const version = ++profileVersion;
+        let deadline;
+        const show = name => {
+            if (version !== profileVersion) return;
+            profileName = name || 'Student';
+            el('battle-profile-name').textContent = profileName;
+        };
+        const resolve = (async () => {
+            const [{default:config}, app, authSdk] = await Promise.all([
+                import('./edu-auth-config.js'), import(firebaseBase+'firebase-app.js'), import(firebaseBase+'firebase-auth.js')
+            ]);
+            const client = app.getApps().length ? app.getApp() : app.initializeApp(config);
+            const auth = authSdk.getAuth(client);
+            await auth.authStateReady();
+            const user = auth.currentUser;
+            if (!user) return;
+            const uid = user.uid, cacheKey = 'medu.math-profile.'+uid;
+            const authName = publicName(user.displayName);
+            let savedName;
+            try { savedName=publicName(localStorage.getItem(cacheKey)); } catch {}
+            show(savedName || authName);
+            if (navigator.onLine === false) return;
+            const dbSdk = await import(firebaseBase+'firebase-firestore.js');
+            const snapshot = await dbSdk.getDoc(dbSdk.doc(dbSdk.getFirestore(client),'students',uid));
+            if (auth.currentUser?.uid !== uid || version !== profileVersion) return;
+            const chosen = publicName(snapshot.exists() ? snapshot.data().displayName : '');
+            try {
+                if (chosen) localStorage.setItem(cacheKey,chosen);
+                else localStorage.removeItem(cacheKey);
+            } catch {}
+            show(chosen || authName);
+        })().catch(() => {});
+        const limit = new Promise(resolve => { deadline = setTimeout(resolve,3200); });
+        profileReady = Promise.race([resolve,limit]).finally(() => {
+            clearTimeout(deadline);
+            if (version === profileVersion) show(profileName);
+        });
+    }
+    loadProfileName();
     const initials = ['AK','RJ','MS','PV','KR','AS','VG','NJ','SK','AD','RG','TS'];
     for (const text of [...initials,...initials]) {
         const icon=document.createElement('span');icon.className='avatar';icon.textContent=text;el('avatars').append(icon);
@@ -38,8 +84,7 @@
     }
     function prepare(offline) {
         cleanup();solo=offline;host=offline;round=0;scores=[0,0];rival='';
-        player=el('name').value.trim().slice(0,30)||'Player';
-        localStorage.setItem('math_gamer_name',player);el('round').hidden=true;
+        player=profileName;el('round').hidden=true;
         el('feedback').textContent='';el('answer').value='';el('pad').hidden=true;customPad=false;
         el('answer').readOnly=false;el('answer').inputMode='numeric';el('padToggle').setAttribute('aria-expanded','false');
     }
@@ -166,14 +211,29 @@
             if(id===ticket&&state==='search')claimSlot(0);
         }catch{if(id===ticket&&state==='search')finish('Online matchmaking unavailable. Try offline practice.');}
     }
-    el('online').onclick=online;
-    el('offline').onclick=()=>{
+    function startWithProfile(start) {
+        return async () => {
+            if (state !== 'lobby' || starting) return;
+            starting = true;
+            el('online').disabled = el('offline').disabled = true;
+            const id = ticket;
+            try {
+                await profileReady;
+                if (state === 'lobby' && id === ticket) return start();
+            } finally {
+                starting = false;
+                el('online').disabled = el('offline').disabled = false;
+            }
+        };
+    }
+    el('online').onclick=startWithProfile(online);
+    el('offline').onclick=startWithProfile(()=>{
         prepare(true);screen('match');el('them').parentElement.hidden=true;nextRound();
-    };
+    });
     el('cancel').onclick=el('again').onclick=()=>{cleanup();screen('lobby');};
     el('leave').onclick=()=>{wire({kind:'left'});finish(solo?'Practice finished · '+scores[0]+' points':'You left the game.');};
     window.addEventListener('pagehide',()=>{if(state==='match'){saveScore();wire({kind:'left'});}cleanup();});
-    window.addEventListener('pageshow',e=>{if(e.persisted)screen('lobby');});
+    window.addEventListener('pageshow',e=>{if(e.persisted){screen('lobby');profileName='Student';loadProfileName();}});
     el('padToggle').onclick=()=>{
         customPad=!customPad;el('pad').hidden=!customPad;el('answer').readOnly=customPad;
         el('padToggle').setAttribute('aria-expanded',String(customPad));
