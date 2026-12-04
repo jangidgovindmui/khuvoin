@@ -10,6 +10,8 @@ const byId=id=>document.getElementById(id);
 const dialog=byId('material-reader'), frame=byId('material-frame'), viewport=byId('material-viewport');
 const canvas=byId('material-canvas'), tools=byId('reader-page-tools'), pageStatus=byId('reader-page'), status=byId('reader-status');
 const button=byId('reader-download'),prev=byId('reader-prev'),next=byId('reader-next');
+const zoomIn=byId('reader-zoom-in'),zoomOut=byId('reader-zoom-out'),zoomFit=byId('reader-zoom-fit');
+const minZoom=0.75,maxZoom=3;
 let active,engine,dependencies;
 function loadEngine(){
  return engine??=import(pdfModule).then(m=>{m.GlobalWorkerOptions.workerSrc=pdfWorker;return m}).catch(e=>{engine=null;throw e});
@@ -21,7 +23,7 @@ function prepareOffline(){
   const start=Date.now();
   let shellReady=false;
   while(Date.now()-start<14000){
-   const shell=await caches.open('m-eduworld-cache-v18');
+   const shell=await caches.open('m-eduworld-cache-v19');
    if(navigator.serviceWorker.controller&&await shell.match('./downloads.html')&&await shell.match('./materials.html')){shellReady=true;break;}
    await new Promise(resolve=>setTimeout(resolve,250));
   }
@@ -71,7 +73,8 @@ async function renderPage(view,number){
   if(active!==view||ticket!==view.paintTicket)return;
   const raw=page.getViewport({scale:1});
   const cssWidth=Math.max(220,Math.min(viewport.clientWidth-20,1120));
-  const fit=cssWidth/raw.width;
+  view.fitWidth=cssWidth;view.fitHeight=raw.height*cssWidth/raw.width;
+  const fit=cssWidth/raw.width*view.zoom;
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(12000000/(raw.width*raw.height*fit*fit)));
   const scaled=page.getViewport({scale:fit*ratio});
   const buffer=document.createElement('canvas');buffer.width=Math.floor(scaled.width);buffer.height=Math.floor(scaled.height);
@@ -80,12 +83,13 @@ async function renderPage(view,number){
   await render.promise;
   if(active!==view||ticket!==view.paintTicket)return;
   canvas.width=buffer.width;canvas.height=buffer.height;
-  canvas.style.width=cssWidth+'px';canvas.style.height=(raw.height*fit)+'px';
+  applySize(view);
   canvas.getContext('2d',{alpha:false}).drawImage(buffer,0,0);
   canvas.hidden=false;canvas.setAttribute('aria-label',view.item.title+' page '+number);
   frame.hidden=true;frame.removeAttribute('src');tools.hidden=false;
   view.page=number;pageStatus.textContent=number+' / '+view.pdf.numPages;
   prev.disabled=number<=1;next.disabled=number>=view.pdf.numPages;
+  zoomLabel(view);
   buffer.width=0;buffer.height=0;
  }catch(e){
   if(active!==view||ticket!==view.paintTicket||e?.name==='RenderingCancelledException')return;
@@ -107,6 +111,57 @@ async function showPdf(view,blob){
  if(active!==view)return;
  await renderPage(view,1);
 }
+function applySize(view){
+ canvas.style.width=(view.fitWidth*view.zoom)+'px';
+ canvas.style.height=(view.fitHeight*view.zoom)+'px';
+}
+function zoomLabel(view){
+ zoomFit.textContent=Math.round(view.zoom*100)+'%';
+ zoomOut.disabled=view.zoom<=minZoom;zoomIn.disabled=view.zoom>=maxZoom;
+}
+let pinch,zoomTimer;
+function resizePdf(view,value,point){
+ if(active!==view||canvas.hidden||!view.fitWidth)return;
+ const valueNow=Math.min(maxZoom,Math.max(minZoom,value));
+ if(valueNow===view.zoom)return;
+ const bounds=viewport.getBoundingClientRect(),before=canvas.getBoundingClientRect();
+ const x=point?.x??(bounds.left+bounds.width/2),y=point?.y??(bounds.top+bounds.height/2);
+ const left=Math.min(1,Math.max(0,(x-before.left)/before.width)),top=Math.min(1,Math.max(0,(y-before.top)/before.height));
+ view.zoom=valueNow;applySize(view);zoomLabel(view);
+ const after=canvas.getBoundingClientRect();
+ viewport.scrollLeft+=after.left+left*after.width-x;
+ viewport.scrollTop+=after.top+top*after.height-y;
+ clearTimeout(zoomTimer);
+ zoomTimer=setTimeout(()=>{if(active===view)void renderPage(view,view.page).catch(()=>{});},140);
+}
+const touchPair=touches=>{
+ const [a,b]=touches;
+ return {distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};
+};
+viewport.addEventListener('touchstart',event=>{
+ if(!active?.pdf||event.touches.length!==2||canvas.hidden)return;
+ const point=touchPair(event.touches);if(!point.distance)return;
+ pinch={view:active,zoom:active.zoom,distance:point.distance};
+ if(event.cancelable)event.preventDefault();
+},{passive:false});
+viewport.addEventListener('touchmove',event=>{
+ if(!pinch||active!==pinch.view||event.touches.length!==2)return;
+ if(event.cancelable)event.preventDefault();
+ const point=touchPair(event.touches);resizePdf(pinch.view,pinch.zoom*point.distance/pinch.distance,point);
+},{passive:false});
+const endPinch=event=>{if(event.touches.length<2)pinch=null;};
+viewport.addEventListener('touchend',endPinch);viewport.addEventListener('touchcancel',endPinch);
+for(const type of ['gesturestart','gesturechange'])dialog.addEventListener(type,event=>{
+ if(active?.pdf&&event.cancelable)event.preventDefault();
+},{passive:false});
+viewport.addEventListener('wheel',event=>{
+ if(!active?.pdf||!(event.ctrlKey||event.metaKey))return;
+ if(event.cancelable)event.preventDefault();
+ resizePdf(active,active.zoom*Math.exp(-event.deltaY*.007),{x:event.clientX,y:event.clientY});
+},{passive:false});
+zoomIn.onclick=()=>{if(active)resizePdf(active,active.zoom*1.25)};
+zoomOut.onclick=()=>{if(active)resizePdf(active,active.zoom/1.25)};
+zoomFit.onclick=()=>{if(active)resizePdf(active,1)};
 function fallback(view,message){
  if(active!==view)return;
  if(view.info?.inline){
@@ -133,7 +188,7 @@ async function start(view,stored){
 }
 function stop(){
  const view=active;if(!view)return;
- active=null;view.abort.abort();view.paint?.cancel();
+ active=null;pinch=null;clearTimeout(zoomTimer);view.abort.abort();view.paint?.cancel();
  if(view.loadingTask)void view.loadingTask.destroy().catch(()=>{});
  frame.removeAttribute('src');frame.hidden=true;canvas.hidden=true;canvas.width=0;canvas.height=0;
  document.documentElement.classList.remove('reader-open');
@@ -146,7 +201,7 @@ function open(item,opener,stored){
  if(!dialog?.showModal)return false;
  if(active)return true;
  const abort=new AbortController();
- const view={item,opener,info,abort,returnToDownloads:!!stored,paintTicket:0};
+ const view={item,opener,info,abort,returnToDownloads:!!stored,paintTicket:0,zoom:1};
  active=view;
  canvas.hidden=true;frame.hidden=true;tools.hidden=true;
  byId('material-name').textContent=item.title||'PDF reader';
@@ -162,7 +217,7 @@ function turn(step){
  const view=active;if(!view?.pdf)return;
  const page=Math.max(1,Math.min(view.pdf.numPages,view.page+step));
  if(page!==view.page){
-  viewport.scrollTop=0;renderPage(view,page).catch(()=>say('Could not show this page. Please try again.'));
+  clearTimeout(zoomTimer);viewport.scrollTop=0;renderPage(view,page).catch(()=>say('Could not show this page. Please try again.'));
  }
 }
 prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
