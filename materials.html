@@ -5,4 +5,5 @@
 <label class="search-label" for="query">Search these materials</label>
 <input id="query" type="search" placeholder="Search by title or topic" autocomplete="off">
 <p id="match-count" role="status"></p><div id="results" class="result-list"></div>
-</main><script src="data.js"></script><script src="script.js"></script></body></html>
+</main><dialog id="material-reader" aria-labelledby="material-name"><header><button type="button">Back to notes</button><h2 id="material-name">PDF reader</h2></header><iframe id="material-frame" title="PDF reader" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe><footer><span>If the preview is blocked, check the file's sharing permissions.</span><a id="material-original" href="#" target="_blank" rel="noopener noreferrer">Open original in a new tab</a></footer></dialog>
+<script src="material-reader.js"></script><script type="module" src="edu-materials.js"></script><script src="data.js"></script><script src="script.js"></script></body></html>

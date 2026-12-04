@@ -114,7 +114,7 @@
         get('page-title').textContent = type || 'All materials';
         document.title = get('page-title').textContent+' · '+subject+' · M-EDUWORLD';
     }
-    const rows = other ? resourcesData.filter(item=>!bsc(item)) : subjectRows.filter(item=>!type || materialType(item)===type);
+    let rows = other ? resourcesData.filter(item=>!bsc(item)) : subjectRows.filter(item=>!type || materialType(item)===type);
     function showResults() {
         const term = normal(get('query').value);
         const matches = rows.filter(item => normal([item.title,item.subject,item.type].join(' ')).includes(term));
@@ -125,9 +125,15 @@
             const card = element('article',undefined,'result');
             addMaterialIcon(card, materialType(item));
             card.append(element('small',item.subject+' · '+materialType(item)),element('h2',item.title));
-            if (/^https?:\/\//i.test(item.link || '')) {
-                const link = element('a','Open material ↗');
-                link.href = item.link; link.target = '_blank'; link.rel = 'noopener noreferrer';
+            const linkInfo=window.eduMaterialReader?.urls(item.link);
+            if (linkInfo) {
+                const link = element('a',linkInfo.inline?'Read in app':'Open material ↗');
+                link.href = linkInfo.original;
+                if(linkInfo.inline)link.addEventListener('click',event=>{
+                    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+                    if(window.eduMaterialReader.open(item,link))event.preventDefault();
+                });
+                else {link.target = '_blank'; link.rel = 'noopener noreferrer';}
                 card.append(link);
             } else card.append(element('span','File not available yet'));
             if (fromRoom) {
@@ -149,4 +155,20 @@
     }
     get('query').addEventListener('input',showResults);
     showResults();
+    async function loadCloudMaterials(){
+        if(other||!subject||!window.eduFetchMaterials)return;
+        try{
+            const cloud=await window.eduFetchMaterials({semester:semesters[semester-1]+' Sem',subject});
+            const key=item=>normal(item.title)+'|'+item.link;
+            const seen=new Set(rows.map(key));
+            for(const item of cloud){
+                if(type&&materialType(item)!==type)continue;
+                const k=key(item);
+                if(!seen.has(k)){seen.add(k);rows.push(item)}
+            }
+            if(cloud.length)showResults();
+        }catch { /* Keep the existing public catalog if the cloud collection is unavailable. */ }
+    }
+    if(window.eduFetchMaterials)loadCloudMaterials();
+    else window.addEventListener('edu-materials-ready',loadCloudMaterials,{once:true});
 })();

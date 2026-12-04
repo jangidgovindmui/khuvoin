@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d172c"><title>Student account · M-EDUWORLD</title><link rel="icon" href="./icon-192.png"><link href="./edu-auth.css" rel="stylesheet"></head><body><main>
+<a class="wordmark" href="./index.html?entry=guest"><img src="./icon-192.png" alt="" width="34" height="34"> M-EDUWORLD</a>
+<section class="auth-card" aria-label="M-EDUWORLD student account">
+<div id="entry" hidden><p class="tag">STUDENT ACCOUNT</p><h1 id="auth-title">Welcome to your study space</h1><p>Use Google to create a student account or log in again.</p>
+<button id="google" class="primary" type="button">Continue with Google</button>
+<a class="secondary" href="./index.html?entry=guest">Browse as Guest</a>
+<p class="small">Your student profile is private. The public bookshelf is still available without an account.</p></div>
+<div id="account" hidden><p class="tag">STUDENT PROFILE</p><h1 id="profile-title">Set up your profile</h1><p id="identity"></p>
+<form id="student"><label>Full name<input id="displayName" autocomplete="name" minlength="2" maxlength="60" required></label>
+<label>College <span>(optional)</span><input id="college" maxlength="100" autocomplete="organization"></label>
+<div class="split"><label>Course<select id="course"><option>B.Sc</option><option>M.Sc</option><option>B.C.A</option><option>M.C.A</option><option>B.A</option><option>M.A</option><option>B.Com</option><option>M.Com</option><option>Other</option></select></label><label>Semester<select id="semester" required></select></label></div>
+<button id="save" class="primary" type="submit">Save profile</button></form>
+<nav aria-label="Account actions"><a class="secondary" href="./study-room.html">Open Study Room</a><button id="logout" type="button" class="secondary">Sign out</button></nav></div>
+<p id="status" aria-live="polite" role="status">Checking your sign-in…</p>
+</section></main><script type="module" src="./edu-auth.js"></script></body></html>

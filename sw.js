@@ -1,7 +1,7 @@
-const CACHE = 'm-eduworld-cache-v7';
+const CACHE = 'm-eduworld-cache-v8';
 const SHELL = [
-    './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html',
-    './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
+    './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './edu-materials.js',
+    './account.html', './edu-auth.css', './edu-auth.js', './edu-auth-config.js', './edu-entry.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
     './icon-192.png', './icon-512.png', './My-pic.jpeg', './screenshot-desktop.jpg'
 ];
 const shellURLs = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));

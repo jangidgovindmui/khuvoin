@@ -115,7 +115,7 @@ const resourcesData = [
         subject: "chemistry",
         type: "Syllabus",
         title: "chemistry-2nd-sem syllabus, BSc UOR",
-        link: "#"
+        link: "https://drive.google.com/file/d/1VOUyhNjNCV0vM5FRaBklEgBqdzPhzFS5/view?usp=drivesdk"
     },
     {
         course: "B.Sc",

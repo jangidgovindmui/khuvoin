@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleSignedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    match /study_materials/{materialId} {
+      allow get, list: if googleSignedIn();
+    }
+
+    match /students/{uid} {
+      function ownsProfile() {
+        return googleSignedIn() && request.auth.uid == uid;
+      }
+      function validProfile() {
+        let p = request.resource.data;
+        let required = ['displayName', 'college', 'course', 'semester', 'createdAt', 'updatedAt'];
+        return p.keys().hasAll(required) && p.keys().hasOnly(required)
+          && p.displayName is string && p.displayName.size() >= 2 && p.displayName.size() <= 60
+          && p.college is string && p.college.size() <= 100
+          && p.course in ['B.Sc', 'M.Sc', 'B.C.A', 'M.C.A', 'B.A', 'M.A', 'B.Com', 'M.Com', 'Other']
+          && p.semester is int && p.semester >= 1 && p.semester <= 8
+          && p.createdAt is timestamp && p.updatedAt == request.time;
+      }
+      allow get: if ownsProfile();
+      allow create: if ownsProfile() && validProfile() && request.resource.data.createdAt == request.time;
+      allow update: if ownsProfile() && validProfile() && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}
