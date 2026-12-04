@@ -21,3 +21,5 @@ dialog{margin:auto;max-width:min(90vw,400px);color:#39281f}dialog::backdrop{back
 .duel strong {display:grid;justify-items:center;gap:5px;min-width:0;flex:1}
 .duel strong::before {content:attr(data-initials);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:white;background:#476454}
 .duel strong:last-child::before {background:#77536c}
+
+.library-bar nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.library-bar .home-return{display:inline-flex;align-items:center;min-height:42px;padding:4px 10px;border-radius:10px;border:1px solid currentColor;font-weight:750;white-space:nowrap}
