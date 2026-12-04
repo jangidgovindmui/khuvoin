@@ -55,16 +55,18 @@
     }
     let state='lobby', peer, channel, host=false, solo=false, player, rival;
     let scores=[0,0], round=0, solution, countdown, deadline, connectTimer, searchTimer, retirement;
-    let speech, libraryPromise, ticket=0, customPad=false;
+    let speech, libraryPromise, ticket=0, customPad=false, friendRoom=null, roomPending=false;
+    const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const waiting=()=>state==='search'||(state==='friends'&&!!friendRoom);
     const wire = data => { if(channel?.open) channel.send(data); };
     function screen(id) {
-        for(const section of ['lobby','search','match','result']) el(section).hidden=section!==id;
+        for(const section of ['lobby','friends','search','match','result']) el(section).hidden=section!==id;
         state=id;
     }
     function cleanup() {
         ticket++;
         clearInterval(countdown); clearTimeout(deadline); clearTimeout(connectTimer); clearTimeout(searchTimer);clearTimeout(retirement);
-        stopVoice();const old=peer;peer=null;channel=null;old?.destroy();
+        stopVoice();friendRoom=null;const old=peer;peer=null;channel=null;old?.destroy();
     }
     function saveScore() {
         const score=scores[host||solo?0:1];
@@ -144,17 +146,20 @@
         clearTimeout(connectTimer);const old=peer;peer=null;channel=null;old?.destroy();
         connectTimer=setTimeout(()=>claimSlot(slot),180+Math.random()*220);
     }
-    function attach(conn,slot) {
+    function attach(conn,slot,roomFailure) {
         const current=peer;channel=conn;
         const active=()=>peer===current && channel===conn;
-        connectTimer=setTimeout(()=>{if(active()&&state==='search')retrySlot(slot+1);},9000);
-        conn.on('open',()=>{if(active()&&!host)wire({kind:'hello',name:player});});
+        const fail=reason=>roomFailure?roomFailure(reason):retrySlot(slot+1);
+        connectTimer=setTimeout(()=>{if(active()&&waiting())fail('timeout');},9000);
+        let greeted=false;
+        const greet=()=>{if(active()&&!host&&!greeted){greeted=true;wire({kind:'hello',name:player});}};
+        conn.on('open',greet);if(conn.open)greet();
         conn.on('data',m=>{
             if(!active()||!m||typeof m!=='object')return;
-            if(state==='search'){
-                if(m.kind==='busy'){retrySlot(slot+1);return;}
+            if(waiting()){
+                if(m.kind==='busy'){fail('busy');return;}
                 if((host&&m.kind==='hello')||(!host&&m.kind==='matched')){
-                    rival=String(m.name||'Player').slice(0,30);
+                    rival=publicName(m.name)||'Student';
                     if(host)wire({kind:'matched',name:player});
                     beginCountdown();
                 }
@@ -174,7 +179,7 @@
         const lost=()=>{
             if(!active())return;
             if(state==='match')finish(navigator.onLine ? rival+' disconnected. You win!' : 'Connection lost. Match ended.');
-            else if(state==='search')retrySlot(slot+1);
+            else if(waiting())fail('lost');
         };
         conn.on('close',lost);conn.on('error',lost);
     }
@@ -196,33 +201,135 @@
             guest.on('error',()=>{if(peer===guest&&state==='search')retrySlot(slot+1);});
         });
     }
+    async function loadPeer() {
+        if(!navigator.onLine)throw new Error('Offline');
+        if(!window.Peer){
+            libraryPromise ||= new Promise((resolve,reject)=>{
+                const tag=document.createElement('script');tag.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+                let expired=false;
+                const fail=()=>{
+                    if(expired)return;expired=true;clearTimeout(timer);tag.remove();libraryPromise=null;
+                    reject(new Error('Game connection unavailable'));
+                };
+                const timer=setTimeout(fail,10000);
+                tag.onload=()=>{if(!expired){clearTimeout(timer);resolve();}};
+                tag.onerror=fail;document.head.append(tag);
+            });
+            await libraryPromise;
+        }
+        if(typeof window.Peer!=='function')throw new Error('Game connection unavailable');
+        return window.Peer;
+    }
     async function online() {
         prepare(false);screen('search');const id=ticket;
         searchTimer=setTimeout(()=>{if(state==='search')finish('No opponent found. Try again.');},90000);
         try {
-            if(!navigator.onLine)throw Error();
-            if(!window.Peer){
-                libraryPromise ||= new Promise((resolve,reject)=>{
-                    const tag=document.createElement('script');tag.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-                    tag.onload=resolve;tag.onerror=()=>{libraryPromise=null;reject(Error());};document.head.append(tag);
-                });
-                await libraryPromise;
-            }
+            await loadPeer();
             if(id===ticket&&state==='search')claimSlot(0);
         }catch{if(id===ticket&&state==='search')finish('Online matchmaking unavailable. Try offline practice.');}
     }
+    const peerId=code=>'meduworld-friend-v1-'+code.toLowerCase();
+    const normalizeCode=value=>value.replace(/[\s-]/g,'').toUpperCase();
+    const isRoomCode=code=>code.length===8&&[...code].every(c=>alphabet.includes(c));
+    const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>alphabet[v&31]).join('');
+    function roomControls(busy) {
+        roomPending=busy;
+        for(const id of ['room-create','room-join','room-input'])el(id).disabled=busy;
+    }
+    function roomStatus(message){el('room-status').textContent=message;}
+    function roomIdle(message='') {
+        cleanup();roomControls(false);el('room-code-panel').hidden=true;el('room-code').value='';roomStatus(message);
+    }
+    function rejectConnection(conn) {
+        const close=()=>{try{conn.send({kind:'busy'});}catch{}setTimeout(()=>conn.close(),300);};
+        if(conn.open)close();else conn.on('open',close);
+    }
+    async function friendGame(role,requested) {
+        if(state!=='friends'||roomPending)return;
+        prepare(false);roomControls(true);const id=ticket;
+        try{
+            await profileReady;
+            if(state!=='friends'||id!==ticket)return;
+            player=profileName;
+            roomStatus(role==='host'?'Creating a room…':'Looking for that room…');
+            const Peer=await loadPeer();
+            if(state!=='friends'||id!==ticket)return;
+            friendRoom={role};host=role==='host';
+            searchTimer=setTimeout(()=>{
+                if(state==='friends'&&ticket===id)roomIdle(host?'Room expired. Create a new code when you are ready.':'Could not connect to that room. Check the code and ask your friend to keep it open.');
+            },host?300000:22000);
+            if(host){
+                const create=(remaining=2)=>{
+                    if(state!=='friends'||id!==ticket)return;
+                    const code=newCode(),waitingPeer=new Peer(peerId(code));peer=waitingPeer;
+                    waitingPeer.on('open',()=>{
+                        if(peer!==waitingPeer||state!=='friends')return;
+                        el('room-code').value=code.slice(0,4)+'-'+code.slice(4);
+                        el('room-code-panel').hidden=false;roomStatus('Share the code and keep this screen open.');
+                    });
+                    waitingPeer.on('connection',conn=>{
+                        if(peer!==waitingPeer)return conn.close();
+                        if(channel||state!=='friends')return rejectConnection(conn);
+                        attach(conn,0,()=>{
+                            clearTimeout(connectTimer);
+                            const old=channel;channel=null;old?.close();
+                            roomStatus('Waiting for your friend. They can try the code again.');
+                        });
+                    });
+                    waitingPeer.on('error',error=>{
+                        if(peer!==waitingPeer||state!=='friends')return;
+                        if(error.type==='unavailable-id'&&remaining){peer=null;waitingPeer.destroy();create(remaining-1);}
+                        else roomIdle('Could not open a room. Try again.');
+                    });
+                };
+                create();
+            }else{
+                const joining=new Peer();peer=joining;
+                joining.on('open',()=>{
+                    if(peer!==joining||state!=='friends')return;
+                    attach(joining.connect(peerId(requested),{reliable:true}),0,reason=>{
+                        roomIdle(reason==='busy'?'This room already has two players. Ask your friend for a new code.':'Could not join. Check the code and ask your friend to keep their room open.');
+                    });
+                });
+                joining.on('error',error=>{
+                    if(peer!==joining||state!=='friends')return;
+                    roomIdle(error.type==='peer-unavailable'?'Room not found. Check the code and ask your friend to keep their room open.':'Could not connect to the room. Try again.');
+                });
+            }
+        }catch{
+            if(ticket===id&&state==='friends')roomIdle('Online rooms need an internet connection. Check your connection and try again.');
+        }
+    }
+    el('friends-open').onclick=()=>{
+        if(state!=='lobby'||starting)return;
+        screen('friends');roomIdle();el('room-input').value='';el('room-create').focus();
+    };
+    el('room-create').onclick=()=>friendGame('host');
+    el('room-join-form').onsubmit=event=>{
+        event.preventDefault();
+        if(roomPending)return;
+        const code=normalizeCode(el('room-input').value);
+        if(!isRoomCode(code)){roomStatus('Enter the 8-character room code.');el('room-input').focus();return;}
+        return friendGame('guest',code);
+    };
+    el('room-copy').onclick=async()=>{
+        const input=el('room-code');if(!input.value)return;
+        try{await navigator.clipboard.writeText(input.value);roomStatus('Code copied. Send it to your friend.');}
+        catch{input.focus();input.select();roomStatus('Select and copy the code, then send it to your friend.');}
+    };
+    el('room-back').onclick=()=>{roomIdle();screen('lobby');el('friends-open').focus();};
     function startWithProfile(start) {
         return async () => {
             if (state !== 'lobby' || starting) return;
             starting = true;
-            el('online').disabled = el('offline').disabled = true;
+            el('online').disabled = el('offline').disabled = el('friends-open').disabled = true;
             const id = ticket;
             try {
                 await profileReady;
                 if (state === 'lobby' && id === ticket) return start();
             } finally {
                 starting = false;
-                el('online').disabled = el('offline').disabled = false;
+                el('online').disabled = el('offline').disabled = el('friends-open').disabled = false;
             }
         };
     }

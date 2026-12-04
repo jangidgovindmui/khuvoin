@@ -3,10 +3,22 @@
         .math-lobby-profile{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0 0 12px}
         .math-lobby-profile p{margin:0;min-width:0;overflow-wrap:anywhere}
         .math-lobby-profile a{text-underline-offset:3px}
+        .friend-code-panel{margin:12px 0;padding:12px 14px;border:1px solid #d8c7b5;border-radius:12px;background:#fff4e4}
+        .friend-code-panel label{display:grid;gap:4px}.friend-code-panel input{width:100%;max-width:245px;font:700 1.3rem/1.4 ui-monospace,monospace;letter-spacing:.14em}
+        .friend-join{margin-top:14px}.friend-join input{box-sizing:border-box;width:100%;letter-spacing:.12em;text-transform:uppercase}
+        .friend-room-status{min-height:1.4em;color:#603e2d}
+        .friend-lobby-actions{display:flex;gap:8px;flex-wrap:wrap}
     </style><script src="./edu-entry.js?v=13"></script></head>
 <body class="library-page"><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar"><a href="index.html">M-EDUWORLD</a><nav aria-label="Room navigation"><a class="home-return" href="./gaming-room.html"><span aria-hidden="true">←</span> Gaming Room</a></nav></header><main><h1>Math Battle</h1>
-<section class="panel" id="lobby"><div class="math-lobby-profile"><p role="status">Playing as <strong id="battle-profile-name">Loading profile…</strong></p><a href="./account.html?view=profile">Edit profile</a></div><div class="actions"><button id="online">Play online</button><button class="quiet" id="offline">Play offline</button></div></section>
+<section class="panel" id="lobby"><div class="math-lobby-profile"><p role="status">Playing as <strong id="battle-profile-name">Loading profile…</strong></p><a href="./account.html?view=profile">Edit profile</a></div><div class="actions"><button id="online">Play online</button><button class="quiet" id="offline">Play offline</button><button class="quiet" id="friends-open" type="button">Play with Friend</button></div></section>
+<section class="panel" id="friends" aria-labelledby="friend-title" hidden>
+<h2 id="friend-title">Play with Friend</h2><p>Create a room and share the code, or enter your friend's code.</p>
+<div class="friend-lobby-actions"><button id="room-create" type="button">Create Room</button></div>
+<div id="room-code-panel" class="friend-code-panel" hidden><label>Room code<input id="room-code" readonly aria-label="Your room code"></label><button id="room-copy" class="quiet" type="button">Copy code</button></div>
+<form id="room-join-form" class="friend-join"><label>Friend's room code<input id="room-input" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" required></label><button id="room-join" type="submit">Join Room</button></form>
+<p id="room-status" class="friend-room-status" role="status"></p><button class="quiet" id="room-back" type="button">Back to lobby</button>
+</section>
 <section class="panel" id="search" hidden><h2>Searching for an opponent…</h2><div class="reel" aria-hidden="true"><div id="avatars"></div></div><p>Waiting for another online player.</p><button class="quiet" id="cancel">Cancel search</button></section>
 <section class="panel" id="match" hidden><div class="duel"><strong id="you"></strong><span>vs</span><strong id="them"></strong></div><p id="countdown" role="status"></p>
 <div id="round" hidden><small id="score"></small><h2 id="question"></h2><form id="answerForm"><label>Answer<input id="answer" inputmode="numeric" pattern="[0-9]*" maxlength="5" enterkeyhint="go" autocomplete="off" required></label><button>Submit</button></form><div class="actions"><button class="quiet" id="padToggle" aria-expanded="false">Game keypad</button><button class="quiet" id="voice">🎙 Speak answer</button></div><div id="pad" hidden></div><small id="feedback" role="status"></small></div><button class="quiet" id="leave">Leave game</button></section>
-<section class="panel" id="result" hidden><h2 id="outcome" role="status"></h2><button id="again">Back to lobby</button></section></main><script src="battle.js?v=2"></script></body></html>
+<section class="panel" id="result" hidden><h2 id="outcome" role="status"></h2><button id="again">Back to lobby</button></section></main><script src="battle.js?v=3"></script></body></html>
