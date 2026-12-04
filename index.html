@@ -490,19 +490,47 @@
             .resources-grid {grid-template-columns:minmax(0,1fr);}
         }
         .profile-link { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-        .drawer-profile-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; }
+        .mobile-profile-link { display:none; }
+        .nav-sheet[open] { display:flex; flex-direction:column; }
+        .drawer-account-actions { margin-top:auto; padding-top:20px; }
+        .drawer-sign-out {
+            display:inline-flex; align-items:center; gap:8px; min-height:44px;
+            padding:9px 14px; border:1px solid #d7b8a4; border-radius:9px;
+            background:#fff3ea; font-weight:700 !important;
+        }
+        .drawer-sign-out:hover:not(:disabled) { background:#f3e0d1; }
+        .drawer-sign-out:disabled { cursor:wait; opacity:.72; }
+        .drawer-sign-out-status { font-size:.83rem; margin:8px 0 0; }
+        .drawer-sign-out-status:empty { display:none; }
+        @media(max-width:768px) {
+            .top-navbar { gap:6px; padding-inline:10px; }
+            .navbar-identity { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+            .navbar-identity .hamburger-btn { margin-right:0; flex:none; }
+            .top-navbar .navbar-brand, .top-navbar.scrolled .navbar-brand {
+                font-size:clamp(.82rem,3.6vw,1.15rem);
+            }
+            .top-navbar .live-clock-widget, .top-navbar.scrolled .live-clock-widget {
+                flex:none; margin-left:auto; margin-right:0; padding:4px 7px;
+                font-size:clamp(.62rem,2.7vw,.8rem); white-space:nowrap;
+            }
+            .mobile-profile-link {
+                display:inline-grid; place-items:center; flex:none; width:44px; height:44px;
+                border:1px solid #d8c7b8; border-radius:50%; background:#f3eae0; color:#593a28;
+            }
+        }
     </style>
     <link rel="stylesheet" href="bookshelf.css">
 <script src="./edu-entry.js?v=13"></script></head>
 <body><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript>
 
     <nav class="top-navbar" id="mainNavbar">
-        <div>
+        <div class="navbar-identity">
             <button aria-label="Open navigation" aria-haspopup="dialog" aria-controls="navigation" class="hamburger-btn" onclick="toggleAppDrawer(true)">⋯</button>
             <div class="navbar-brand">M-EDUWORLD</div>
         </div>
         
         <div class="live-clock-widget" id="liveClock">00:00:00 AM</div>
+        <a href="account.html?view=profile" class="mobile-profile-link" aria-label="My profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></a>
         
         <div class="navbar-actions">
             <a href="study-room.html" class="navbar-btn">Study Room</a>
@@ -588,12 +616,19 @@
             <a href="#subjects" onclick="toggleAppDrawer(false)">B.Sc. bookshelf</a>
             <a href="study-room.html">Study Room</a><a href="gaming-room.html">Gaming Room</a>
             <a href="materials.html?course=other">Other course materials</a>
-            <div class="drawer-profile-row"><a href="#aboutDeveloper" onclick="toggleAppDrawer(false)">Developer</a><a href="account.html?view=profile" class="profile-link" aria-label="My profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Profile</span></a></div>
+            <a href="#aboutDeveloper" onclick="toggleAppDrawer(false)">Developer</a>
             <hr>
             <button onclick="openContentPopup('aboutApp')">About the app</button>
             <button onclick="openContentPopup('marutyTechs')">About MarutyTechs</button>
             <button onclick="openContentPopup('terms')">Terms &amp; disclaimer</button>
         </nav>
+        <footer class="drawer-account-actions">
+            <button class="drawer-sign-out" id="dashboardSignOut" type="button" aria-describedby="dashboardSignOutStatus">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/></svg>
+                <span>Sign out</span>
+            </button>
+            <p class="drawer-sign-out-status" id="dashboardSignOutStatus" role="status"></p>
+        </footer>
     </dialog>
     <div class="content-popup-overlay" id="contentPopupOverlay">
         <div class="content-popup-card" id="popup-aboutApp" style="display:none;">
@@ -641,6 +676,7 @@
     <!-- External Files Load -->
     <script src="data.js"></script>
     <script src="script.js"></script>
+    <script type="module" src="edu-dashboard-session.js"></script>
 
     <!-- UI Interaction Scripts -->
     <script>

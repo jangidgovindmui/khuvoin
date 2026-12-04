@@ -14,7 +14,15 @@ function finish(profile, replace=false){
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 const defaults=(v,num)=>{for(let i=1;i<=num;i++)v.add(new Option('Semester '+i,String(i)))};
 defaults(el('semester'),8);
-const setBusy=(b)=>{for(const id of ['google','save','logout','email-submit','reset-mode','mode-login','mode-signup','verified','resend','verify-logout'])el(id).disabled=b};
+const syncOtp=busy=>{
+ const signup=mode==='signup';
+ el('verify-account').hidden=!(signup||awaitingCode);
+ el('otp-code').disabled=!!busy||!awaitingCode;
+ el('verified').disabled=!!busy||!awaitingCode;
+ el('resend').hidden=!awaitingCode;el('verify-logout').hidden=!awaitingCode;
+ el('otp-tip').textContent=awaitingCode?'Enter the 6-digit code sent to your email. It expires in 10 minutes.':'Tap Send OTP to get a 6-digit code by email.';
+};
+const setBusy=(b)=>{for(const id of ['google','save','logout','email-submit','reset-mode','mode-login','mode-signup','resend','verify-logout'])el(id).disabled=b;syncOtp(b)};
 const errors=e=>({
  'auth/popup-closed-by-user':'Sign-in was closed. Try again when ready.',
  'auth/popup-blocked':'Allow pop-ups for this site, then try again.',
@@ -37,7 +45,7 @@ async function render(user){
  const wasAwaitingCode=awaitingCode;
  awaitingCode=!!user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password');
  el('open-home').hidden=true;el('entry').hidden=!!user&&!awaitingCode;
- el('verify-account').hidden=!awaitingCode;el('account').hidden=true;
+ syncOtp(false);el('account').hidden=true;
  el('auth-modes').hidden=awaitingCode;el('auth-email').readOnly=awaitingCode;
  el('email-submit').hidden=awaitingCode;
  if(awaitingCode){
@@ -71,7 +79,9 @@ function setMode(next){
  el('auth-intro').textContent=reset?'We’ll email a reset link if an account exists.':signup?'Sign up to keep your student profile across devices.':'Log in to your M-EDUWORLD account.';
  el('password-row').hidden=reset;el('auth-password').required=!reset;el('auth-password').minLength=signup?8:0;
  el('auth-password').autocomplete=signup?'new-password':'current-password';el('auth-password').value='';
- el('email-submit').textContent=reset?'Send reset link':signup?'Create account':'Log in';
+ el('password-label').textContent=signup?'Create password':'Password';
+ el('email-submit').textContent=reset?'Send reset link':signup?'Send OTP':'Log in';
+ el('otp-code').value='';syncOtp(false);
  el('alt-entry').hidden=reset;el('reset-mode').hidden=signup;el('reset-mode').textContent=reset?'Back to log in':'Forgot password?';status('');
 }
 el('mode-login').onclick=()=>setMode('login');
@@ -108,7 +118,7 @@ el('email-form').onsubmit=async e=>{
 };
 el('otp-form').onsubmit=async event=>{
  event.preventDefault();
- if(!identity)return;setBusy(true);
+ if(!identity||!awaitingCode)return;setBusy(true);
  try{await otpRequest(identity,'verify',{code:el('otp-code').value.trim()});el('otp-code').value='';}
  catch(e){status(errors(e))}finally{setBusy(false)}
 };
