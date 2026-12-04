@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin sign-in check · M EDUWORLD</title>
+<style>[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:#fbf6ef;color:#2b231f}header{background:#3b2c24;color:white;padding:1rem;text-align:center;font-weight:750}main{max-width:36rem;margin:8vh auto;padding:1rem}section{border:1px solid #ded0bd;background:#fffdf9;border-radius:1em;padding:clamp(1rem,5vw,2rem)}h1{margin:.3rem 0}button,a{font:inherit}button{min-height:44px;padding:.45em .8em;border:1px solid #316447;border-radius:.6rem;background:#316447;color:white;cursor:pointer}button:disabled{opacity:.56}button:focus-visible,a:focus-visible{outline:3px solid #b16a31;outline-offset:3px}#status{min-height:3em;background:#f3ebdc;border-radius:.55rem;padding:.6rem;overflow-wrap:anywhere}small{display:block;margin-top:1rem}</style>
+</head><body><header>M EDUWORLD · Admin login test</header><main><section><h1>Check admin access</h1><p>Use the Google account approved for M EDUWORLD. This page does not show student records, publish files, or collect payments.</p>
+<p id="status" role="status" aria-live="polite">Preparing Google sign-in…</p><button id="check" type="button" disabled>Check signed-in account</button> <button id="google" type="button" disabled>Continue with Google</button><small><a href="./index.html">Back to M EDUWORLD</a></small></section></main>
+<script type="module">
+import config from './edu-auth-config.js';
+import {getApp,getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+const auth=getAuth(getApps().length?getApp():initializeApp(config));
+const status=document.getElementById('status'),check=document.getElementById('check'),google=document.getElementById('google');
+function ready(){check.disabled=!auth.currentUser;google.disabled=false;}
+let busy=false;
+async function run(fn){if(busy)return;busy=true;check.disabled=google.disabled=true;try{await fn()}catch(e){status.textContent=e.message||'Could not check access.';}finally{busy=false;ready();}}
+async function checkAccess(user){
+ if(!user){status.textContent='Sign in with Google to check admin access.';return;}
+ status.textContent='Checking admin access…';
+ let res;
+ try {res=await fetch('https://meduworld-admin.marutytechs.workers.dev/admin/session',{headers:{Authorization:'Bearer '+await user.getIdToken(true)},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});}
+ catch {throw Error('Could not reach the admin service. Try again.');}
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok||data.admin!==true)throw Error(data.error||'Admin access could not be verified.');
+ status.textContent='Admin access verified. This is a login test only.';
+}
+auth.authStateReady().then(()=>{ready();if(auth.currentUser)void run(()=>checkAccess(auth.currentUser));else status.textContent='Choose Continue with Google.';}).catch(()=>{status.textContent='Google sign-in could not start. Reload to try again.';});
+check.onclick=()=>void run(()=>checkAccess(auth.currentUser));
+google.onclick=()=>void run(async()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await signInWithPopup(auth,provider);await checkAccess(result.user);});
+</script></body></html>
