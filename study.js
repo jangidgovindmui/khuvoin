@@ -42,8 +42,15 @@
             const list=el(id), rows=read(key,[]); list.replaceChildren();
             if (!rows.length) list.textContent='No materials yet.';
             rows.forEach((item,i) => {
-                const a=document.createElement(/^https?:\/\//i.test(item.link)?'a':'span');
-                if(a.tagName==='A'){a.href=item.link;a.target='_blank';a.rel='noopener';}
+                const a=document.createElement(item.title&&item.subject&&item.semester&&item.link?'a':'span');
+                if(a.tagName==='A'){
+                    const q=new URLSearchParams({from:'study',open:item.title});
+                    if(String(item.course).toLowerCase()==='b.sc'){
+                        q.set('sem',String(item.semester).match(/^\s*([1-6])/)?.[1]||'3');
+                        q.set('subject',item.subject);
+                    }else q.set('course','other');
+                    a.href='./materials.html?'+q;
+                }
                 a.textContent=item.title;
                 line(list,a,[button('Remove',()=>remove(key,i,shelves))]);
             });

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Downloads · M-EDUWORLD</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="stylesheet" href="bookshelf.css">
+    <script src="./edu-entry.js?v=13"></script>
+    <style>
+        [hidden] { display:none !important; }
+        .downloads-header { padding:clamp(20px,5vw,34px); background:linear-gradient(110deg,#422a21,#6b4431); color:#fff7ec; border-radius:16px; margin:16px 0; }
+        .downloads-header p { color:#f6e5d7; margin:.4rem 0 0; }
+        .downloads-header h1 { margin:0; }
+        .downloads-list { list-style:none; display:grid; gap:10px; margin:0; padding:0; }
+        .download-card { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; border:1px solid #dccdc0; border-radius:13px; padding:14px; background:#fffcf7; }
+        .download-file-icon { display:grid; place-items:center; width:42px; height:46px; background:#eee0d0; color:#65432e; border-radius:8px; font-size:.67rem; font-weight:800; letter-spacing:.035em; }
+        .download-card h2 { margin:0; font:600 1.18rem/1.3 Georgia,serif; overflow-wrap:anywhere; }
+        .download-meta { display:block; color:#6c5647; line-height:1.35; margin-top:4px; overflow-wrap:anywhere; }
+        .download-actions,.confirm-actions { display:flex; flex-wrap:wrap; gap:7px; }
+        .downloads-page .download-btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.4rem .65rem; font:inherit; font-weight:700; text-decoration:none; border:1px solid #baa38e; border-radius:9px; color:#4e3222; background:#fff8ee; cursor:pointer; }
+        .downloads-page .download-btn-primary { color:#fffaf4; background:#67432f; border-color:#67432f; }
+        .downloads-page .download-btn-danger { color:#fffaf4; background:#843c32; border-color:#843c32; }
+        .downloads-page .download-btn:hover:not(:disabled) { filter:brightness(.94); }
+        .downloads-page .download-btn:disabled { opacity:.62; cursor:wait; }
+        .downloads-page :focus-visible { outline:3px solid #bd742a; outline-offset:3px; }
+        .downloads-empty { text-align:center; border:1px dashed #c4a98e; border-radius:13px; background:#fffaf2; padding:clamp(18px,5vw,32px); }
+        .downloads-empty h2 { margin:0; font:500 1.4rem Georgia,serif; }
+        .downloads-empty p { margin:.35rem 0 1rem; }
+        #download-status { margin:8px 0 12px; color:#654c3b; }
+        #download-status:empty { display:none; }
+        #download-confirm { width:min(92%,420px); max-height:calc(100dvh - 20px); margin:auto; padding:20px; border:1px solid #cdbba8; border-radius:14px; color:#35261c; background:#fffcf7; }
+        #download-confirm::backdrop { background:#2b1b13a8; }
+        #download-confirm h2 { font:600 1.35rem Georgia,serif; margin:0; }
+        #download-confirm p { overflow-wrap:anywhere; }
+        .confirm-actions { justify-content:flex-end; }
+        @media(max-width:600px) {
+            .download-card { grid-template-columns:auto minmax(0,1fr); }
+            .download-actions { grid-column:2; }
+        }
+    </style>
+</head>
+<body class="library-page downloads-page">
+    <noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p>Enable JavaScript to sign in and manage your downloads.</p></noscript>
+    <header class="library-bar"><a href="index.html">M-EDUWORLD</a><a href="index.html#subjects">Bookshelf</a></header>
+    <main>
+        <a href="index.html">← Home</a>
+        <header class="downloads-header">
+            <h1 tabindex="-1">Downloads</h1>
+            <p>PDFs saved on this device, ready to open in the app.</p>
+        </header>
+        <p id="download-status" role="status">Loading your downloads…</p>
+        <button id="downloads-retry" class="download-btn" type="button" hidden>Try again</button>
+        <ul id="downloads-list" class="downloads-list" aria-label="Saved PDFs"></ul>
+        <section id="downloads-empty" class="downloads-empty" hidden>
+            <h2>No downloads yet</h2>
+            <p>Save a supported PDF from the bookshelf to find it here.</p>
+            <a class="download-btn download-btn-primary" href="index.html#subjects">Open bookshelf</a>
+        </section>
+    </main>
+    <dialog id="download-confirm" aria-labelledby="download-confirm-title" aria-describedby="download-confirm-detail">
+        <h2 id="download-confirm-title">Remove this download?</h2>
+        <p id="download-confirm-detail"></p>
+        <div class="confirm-actions">
+            <button class="download-btn" id="download-cancel" type="button" autofocus>Cancel</button>
+            <button class="download-btn download-btn-danger" id="download-delete" type="button">Remove</button>
+        </div>
+        <p id="download-confirm-status" role="status" hidden></p>
+    </dialog>
+    <script type="module" src="./downloads.js"></script>
+</body>
+</html>

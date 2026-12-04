@@ -1,9 +1,14 @@
-const CACHE = 'm-eduworld-cache-v17';
+const CACHE = 'm-eduworld-cache-v18';
 const SHELL = [
-    './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './edu-materials.js',
+    './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js',
     './account.html', './edu-auth.css', './edu-auth.js', './edu-auth-config.js', './edu-entry.js', './edu-install.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
     './icon-192.png', './icon-512.png', './My-pic.jpeg', './screenshot-desktop.jpg'
 ];
+const DEPENDENCIES='meduworld-reader-dependencies-v1';
+const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
+const firebaseBase='https://www.gstatic.com/firebasejs/11.10.0/';
+const deps=[pdfBase+'legacy/build/pdf.min.mjs',pdfBase+'legacy/build/pdf.worker.min.mjs',firebaseBase+'firebase-app.js',firebaseBase+'firebase-auth.js'];
+const versioned=/\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|script\.js|rooms\.css|material-reader\.(?:js|css))$/;
 const shellURLs = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', event => {
@@ -26,11 +31,21 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
     if (event.request.method !== 'GET') return;
     const url = new URL(event.request.url);
-    if (event.request.mode === 'navigate' || /\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|rooms\.css)$/.test(url.pathname)) url.search = '';
+    if(deps.includes(url.href)||url.href.startsWith(pdfBase+'standard_fonts/')||url.href.startsWith(pdfBase+'cmaps/')){
+        event.respondWith((async()=>{
+            const cache=await caches.open(DEPENDENCIES);
+            const hit=await cache.match(event.request);if(hit)return hit;
+            const response=await fetch(event.request);
+            if(response.ok&&response.type!=='opaque')await cache.put(event.request,response.clone()).catch(()=>{});
+            return response;
+        })());
+        return;
+    }
+    if (event.request.mode === 'navigate' || versioned.test(url.pathname)) url.search = '';
     if (!shellURLs.has(url.href)) return;
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);
-        if(event.request.mode==='navigate' || /\/(?:edu-(?:auth|entry|install|dashboard-session)\.js|study\.js|rooms\.css)$/.test(url.pathname)){
+        if(event.request.mode==='navigate' ||versioned.test(url.pathname)){
             try{const fresh=await fetch(event.request,{cache:'no-cache'});if(fresh.ok)return fresh;}catch{}
         }
         return await cache.match(url.href) || fetch(event.request);

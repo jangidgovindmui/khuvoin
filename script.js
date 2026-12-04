@@ -10,6 +10,7 @@
     const standardTypes = ['Notes', 'Syllabus', 'Previous year questions', 'Practicals'];
     const normal = value => String(value || '').trim().toLowerCase();
     const bsc = item => normal(item.course) === 'b.sc';
+    const hasLink = item => typeof item.link==='string' && /^(?:https:\/\/|\.\/|\/[^/])/i.test(item.link.trim());
     const inSemester = item => bsc(item) && normal(item.semester) === semesters[semester - 1] + ' sem';
     function subjectNames() {
         const names = [...baseSubjects];
@@ -59,7 +60,7 @@
         shelf.replaceChildren();
         get('semester-caption').textContent = semesters[semester-1] + ' semester';
         for (const name of subjectNames()) {
-            const count = resourcesData.filter(item => inSemester(item) && normal(item.subject) === normal(name)).length;
+            const count = resourcesData.filter(item => hasLink(item) && inSemester(item) && normal(item.subject) === normal(name)).length;
             const book = element('a', undefined, 'book');
             book.href = route('subject', {subject:name});
             const symbols = {Physics:'Φ', Mathematics:'∑', Chemistry:'χ', Geology:'◇', Botany:'❧', Zoology:'ζ', MDC:'⊕'};
@@ -85,6 +86,7 @@
         } catch { /* Storage may be disabled. */ }
         return;
     }
+    if(get('results')&&params.has('download'))return;
     const other = params.get('course') === 'other' && !!get('results');
     const type = params.get('type');
     get('back-link').href = route(fromRoom ? 'study-room' : 'index',{})+'#subjects';
@@ -102,7 +104,7 @@
             const card = element('a', undefined, 'type-card');
             addMaterialIcon(card, name);
             card.href = route('materials',{subject,type:name});
-            card.append(element('strong',name),element('small',quantity(subjectRows.filter(item => materialType(item)===name).length)));
+            card.append(element('strong',name),element('small',quantity(subjectRows.filter(item => hasLink(item)&&materialType(item)===name).length)));
             get('types').append(card);
         }
         return;
@@ -117,25 +119,33 @@
     let rows = other ? resourcesData.filter(item=>!bsc(item)) : subjectRows.filter(item=>!type || materialType(item)===type);
     function showResults() {
         const term = normal(get('query').value);
-        const matches = rows.filter(item => normal([item.title,item.subject,item.type].join(' ')).includes(term));
+        const eligible=rows.filter(item=>window.eduMaterialReader?.urls(item.link));
+        const matches = eligible.filter(item => normal([item.title,item.subject,item.type].join(' ')).includes(term));
         get('match-count').textContent = matches.length ? quantity(matches.length) :
-            rows.length ? 'No matches. Try another search.' : 'No materials have been added here yet.';
+            eligible.length ? 'No matches. Try another search.' : 'No materials have been added here yet.';
         get('results').replaceChildren();
         for (const item of matches) {
             const card = element('article',undefined,'result');
             addMaterialIcon(card, materialType(item));
             card.append(element('small',item.subject+' · '+materialType(item)),element('h2',item.title));
-            const linkInfo=window.eduMaterialReader?.urls(item.link);
+            const reader=window.eduMaterialReader, linkInfo=reader?.urls(item.link);
             if (linkInfo) {
-                const link = element('a',linkInfo.inline?'Read in app':'Open material ↗');
-                link.href = linkInfo.original;
-                if(linkInfo.inline)link.addEventListener('click',event=>{
-                    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-                    if(window.eduMaterialReader.open(item,link))event.preventDefault();
-                });
-                else {link.target = '_blank'; link.rel = 'noopener noreferrer';}
-                card.append(link);
-            } else card.append(element('span','File not available yet'));
+                card.classList.add('material-card-open');
+                const actions=element('div',undefined,'material-card-actions');
+                const open=element('button','Open','material-open');open.type='button';
+                open.setAttribute('aria-label','Open '+item.title);
+                open.onclick=()=>reader.open(item,open);
+                card.onclick=event=>{if(!event.target.closest('button,a,input,select,textarea'))reader.open(item,open)};
+                const save=element('button','Download','material-save');save.type='button';
+                save.setAttribute('aria-label','Download '+item.title);
+                const feedback=element('span',undefined,'material-download-status');feedback.setAttribute('role','status');
+                save.onclick=async()=>{
+                    save.disabled=true;save.textContent='Downloading…';feedback.textContent='';
+                    try{await reader.download(item);save.textContent='Downloaded';feedback.textContent='Saved to Downloads on this device.'}
+                    catch(e){save.disabled=false;save.textContent='Download';feedback.textContent=e?.message||'Could not download this file.'}
+                };
+                actions.append(open,save,feedback);card.append(actions);
+            } else card.append(element('span','File not available in the reader.'));
             if (fromRoom) {
                 for (const [key,add,undo] of [['userRoomLibrary','Save to library','Remove from library'],['userRoomCompleted','Mark complete','Mark unread']]) {
                     const action = element('button');
@@ -154,7 +164,16 @@
         }
     }
     get('query').addEventListener('input',showResults);
-    showResults();
+    if(window.eduMaterialReader)showResults();
+    else window.addEventListener('edu-material-reader-ready',showResults,{once:true});
+    let openedRequested=false;
+    function openRequested(){
+        const wanted=params.get('open');if(!wanted||openedRequested||!window.eduMaterialReader)return;
+        const item=rows.find(row=>normal(row.title)===normal(wanted)&&window.eduMaterialReader?.urls(row.link));
+        if(item){openedRequested=window.eduMaterialReader.open(item,get('back-link'));}
+    }
+    if(window.eduMaterialReader)openRequested();
+    else window.addEventListener('edu-material-reader-ready',openRequested,{once:true});
     async function loadCloudMaterials(){
         if(other||!subject||!window.eduFetchMaterials)return;
         try{
@@ -166,7 +185,7 @@
                 const k=key(item);
                 if(!seen.has(k)){seen.add(k);rows.push(item)}
             }
-            if(cloud.length)showResults();
+            if(cloud.length){showResults();openRequested()}
         }catch { /* Keep the existing public catalog if the cloud collection is unavailable. */ }
     }
     if(window.eduFetchMaterials)loadCloudMaterials();
