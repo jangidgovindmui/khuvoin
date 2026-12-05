@@ -15,6 +15,6 @@ window.eduFetchMaterials=async ({semester,subject})=>{
  if(!auth.currentUser)return [];
  const q=f.query(f.collection(db,'study_materials'),f.where('semester','==',semester),f.limit(150));
  const snapshot=await f.getDocs(q);
- return snapshot.docs.map(d=>d.data()).filter(d=>[d.course,d.link,d.semester,d.subject,d.title,d.type].every(x=>typeof x==='string')&&norm(d.course)==='b.sc'&&norm(d.subject)===norm(subject)&&sources(d.link)).map(({course,link,semester,subject,title,type})=>({course,link,semester,subject,title,type}));
+ return snapshot.docs.map(d=>d.data()).filter(d=>norm(d.access)!=='paid'&&norm(d.status)!=='draft'&&[d.course,d.link,d.semester,d.subject,d.title,d.type].every(x=>typeof x==='string')&&norm(d.course)==='b.sc'&&norm(d.subject)===norm(subject)&&sources(d.link)).map(({course,link,semester,subject,title,type})=>({course,link,semester,subject,title,type}));
 };
 window.dispatchEvent(new Event('edu-materials-ready'));

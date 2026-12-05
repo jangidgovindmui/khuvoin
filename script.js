@@ -3,6 +3,8 @@
     const params = new URLSearchParams(location.search);
     const inRoom = location.pathname.endsWith('/study-room.html');
     const fromRoom = inRoom || params.get('from') === 'study';
+    const requestedAccess = params.get('access');
+    let access = !fromRoom && ['free','paid'].includes(requestedAccess) ? requestedAccess : '';
     const preferred = inRoom ? parseInt(JSON.parse(localStorage.getItem('studyRoomUser') || '{}').semester,10) : 3;
     const requested = Number(params.get('sem') || preferred);
     let semester = requested >= 1 && requested <= semesters.length && Number.isInteger(requested) ? requested : 3;
@@ -12,10 +14,14 @@
     const bsc = item => normal(item.course) === 'b.sc';
     const hasLink = item => typeof item.link==='string' && /^(?:https:\/\/|\.\/|\/[^/])/i.test(item.link.trim());
     const inSemester = item => bsc(item) && normal(item.semester) === semesters[semester - 1] + ' sem';
+    const paidItem = item => normal(item.access)==='paid';
+    // Paid rows must be explicitly published. Their reader URLs are never used here.
+    const visibleIn = item => paidItem(item) ? !fromRoom && access !== 'free' && item.status==='published' : access !== 'paid';
+    const listable = item => paidItem(item) ? item.status==='published' : hasLink(item);
     function subjectNames() {
-        const names = [...baseSubjects];
-        if (semester === 3) names.push('MDC');
-        for (const item of resourcesData.filter(inSemester)) {
+        const names = access==='paid' ? [] : [...baseSubjects];
+        if (semester === 3 && access!=='paid') names.push('MDC');
+        for (const item of resourcesData.filter(item=>inSemester(item)&&visibleIn(item)&&listable(item))) {
             if (!names.some(name => normal(name) === normal(item.subject))) names.push(item.subject);
         }
         return names;
@@ -27,7 +33,7 @@
         return key.replace(/[-_]/g,' ').replace(/^./, char => char.toUpperCase());
     }
     function route(page, fields) {
-        return page + '.html?' + new URLSearchParams({sem: String(semester), ...(fromRoom ? {from:"study"} : {}), ...fields});
+        return page + '.html?' + new URLSearchParams({sem: String(semester), ...(fromRoom ? {from:"study"} : {}), ...(access ? {access} : {}), ...fields});
     }
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -54,13 +60,26 @@
     function quantity(count) { return count + (count === 1 ? ' material' : ' materials'); }
     const get = id => document.getElementById(id);
     const subject = subjectNames().find(name => normal(name) === normal(params.get('subject')));
-    const subjectRows = resourcesData.filter(item => inSemester(item) && normal(item.subject) === normal(subject));
+    const subjectRows = resourcesData.filter(item => visibleIn(item) && inSemester(item) && normal(item.subject) === normal(subject));
     function drawBooks() {
         const shelf = get('books');
         shelf.replaceChildren();
         get('semester-caption').textContent = semesters[semester-1] + ' semester';
-        for (const name of subjectNames()) {
-            const count = resourcesData.filter(item => hasLink(item) && inSemester(item) && normal(item.subject) === normal(name)).length;
+        const names = subjectNames();
+        const feedback = get('material-filter-status');
+        if (feedback) {
+            feedback.hidden = !access;
+            feedback.textContent = access==='paid'
+              ? names.length ? 'Showing paid materials.' : 'No paid materials have been published for this semester yet.'
+              : access==='free' ? 'Showing free materials.' : '';
+        }
+        for (const link of document.querySelectorAll('[data-material-filter]')) {
+            const selected = access===link.dataset.materialFilter;
+            link.setAttribute('aria-current',String(selected));
+            link.href='index.html?'+new URLSearchParams({sem:String(semester),...(!selected ? {access:link.dataset.materialFilter} : {})})+'#subjects';
+        }
+        for (const name of names) {
+            const count = resourcesData.filter(item => visibleIn(item) && listable(item) && inSemester(item) && normal(item.subject) === normal(name)).length;
             const book = element('a', undefined, 'book');
             book.href = route('subject', {subject:name});
             const symbols = {Physics:'Φ', Mathematics:'∑', Chemistry:'χ', Geology:'◇', Botany:'❧', Zoology:'ζ', MDC:'⊕'};
@@ -79,6 +98,16 @@
             history.replaceState(null,'',route(fromRoom ? 'study-room' : 'index',{})+'#subjects');
             drawBooks();
         });
+        for (const link of document.querySelectorAll('[data-material-filter]')) {
+            link.addEventListener('click', event => {
+                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                access = access===link.dataset.materialFilter ? '' : link.dataset.materialFilter;
+                history.replaceState(null,'',route('index',{})+'#subjects');
+                drawBooks();
+                get('subjects')?.scrollIntoView();
+            });
+        }
         drawBooks();
         try {
             const saved = JSON.parse(localStorage.getItem('userRoomLibrary'));
@@ -120,7 +149,7 @@
             const card = element('a', undefined, 'type-card');
             addMaterialIcon(card, name);
             card.href = route('materials',{subject,type:name});
-            card.append(element('strong',name),element('small',quantity(subjectRows.filter(item => hasLink(item)&&materialType(item)===name).length)));
+            card.append(element('strong',name),element('small',quantity(subjectRows.filter(item => listable(item)&&materialType(item)===name).length)));
             get('types').append(card);
         }
         return;
@@ -130,10 +159,10 @@
         get('page-title').textContent = type || 'All materials';
         document.title = get('page-title').textContent+' · '+subject+' · M-EDUWORLD';
     }
-    let rows = other ? resourcesData.filter(item=>!bsc(item)) : subjectRows.filter(item=>!type || materialType(item)===type);
+    let rows = other ? resourcesData.filter(item=>!bsc(item)&&visibleIn(item)) : subjectRows.filter(item=>!type || materialType(item)===type);
     function showResults() {
         const term = normal(get('query').value);
-        const eligible=rows.filter(item=>window.eduMaterialReader?.urls(item.link));
+        const eligible=rows.filter(item=>paidItem(item) ? listable(item) : window.eduMaterialReader?.urls(item.link));
         const matches = eligible.filter(item => normal([item.title,item.subject,item.type].join(' ')).includes(term));
         get('match-count').textContent = matches.length ? quantity(matches.length) :
             eligible.length ? 'No matches. Try another search.' : 'No materials have been added here yet.';
@@ -142,6 +171,13 @@
             const card = element('article',undefined,'result');
             addMaterialIcon(card, materialType(item));
             card.append(element('small',item.subject+' · '+materialType(item)),element('h2',item.title));
+            if (paidItem(item)) {
+                const price = Number.isSafeInteger(item.price_paise) && item.price_paise>0
+                    ? new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(item.price_paise/100) : '';
+                card.append(element('span','Paid material'+(price?' · '+price:'')+' · Purchasing is not available yet.'));
+                get('results').append(card);
+                continue;
+            }
             const reader=window.eduMaterialReader, linkInfo=reader?.urls(item.link);
             if (linkInfo) {
                 card.classList.add('material-card-open');
@@ -183,13 +219,13 @@
     let openedRequested=false;
     function openRequested(){
         const wanted=params.get('open');if(!wanted||openedRequested||!window.eduMaterialReader)return;
-        const item=rows.find(row=>normal(row.title)===normal(wanted)&&window.eduMaterialReader?.urls(row.link));
+        const item=rows.find(row=>!paidItem(row)&&normal(row.title)===normal(wanted)&&window.eduMaterialReader?.urls(row.link));
         if(item){openedRequested=window.eduMaterialReader.open(item,materialsNav||subjectNav);}
     }
     if(window.eduMaterialReader)openRequested();
     else window.addEventListener('edu-material-reader-ready',openRequested,{once:true});
     async function loadCloudMaterials(){
-        if(other||!subject||!window.eduFetchMaterials)return;
+        if(other||access==='paid'||!subject||!window.eduFetchMaterials)return;
         try{
             const cloud=await window.eduFetchMaterials({semester:semesters[semester-1]+' Sem',subject});
             const key=item=>normal(item.title)+'|'+item.link;

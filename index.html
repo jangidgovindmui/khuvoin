@@ -482,6 +482,7 @@
         .desk-shortcuts { display:grid; gap:10px; }
         .desk-shortcuts a { display:flex; align-items:center; justify-content:space-between; gap:12px; text-decoration:none; border:1px solid #a57d61; color:#fffaf2; padding:16px 20px; border-radius:12px; background:#583c2e; font-size:1.14rem; font-weight:700; }
         .desk-shortcuts a:hover { background:#724f38; }
+        .desk-shortcuts a[aria-current="true"] { outline:2px solid #fff4df; outline-offset:-4px; }
         .desk-shortcuts small { display:block; margin-top:3px; color:#f0dcca; font-size:.83rem; font-weight:400; }
         .catalogue-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; }
         .catalogue-heading h2 { font-size:clamp(1.8rem,3vw,2.6rem); }
@@ -573,9 +574,9 @@
                 </div>
             </div>
             </div>
-            <nav class="desk-shortcuts" aria-label="Study shortcuts">
-                <a href="study-room.html"><span>Study Room<small id="desk-library">Library, timetable and alarms</small></span><b aria-hidden="true">↗</b></a>
-                <a href="gaming-room.html"><span>Gaming Room<small>Solo practice and online matches</small></span><b aria-hidden="true">↗</b></a>
+            <nav class="desk-shortcuts" aria-label="Filter study materials">
+                <a href="#subjects" data-material-filter="free"><span>Access Free Material</span><b aria-hidden="true">↗</b></a>
+                <a href="#subjects" data-material-filter="paid"><span>Go with Paid Material</span><b aria-hidden="true">↗</b></a>
             </nav>
         </header>
         <section id="subjects" class="shelf-section" aria-labelledby="course-name">
@@ -584,6 +585,7 @@
                 <label for="semester">Semester<select id="semester"></select></label>
             </div>
             <div class="shelf-heading"><h2>Subject bookshelf</h2><span id="semester-caption"></span></div>
+            <p id="material-filter-status" role="status" hidden></p>
             <div id="books" class="book-grid"></div>
         </section>
 
