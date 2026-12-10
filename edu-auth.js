@@ -1,4 +1,6 @@
 import config from './edu-auth-config.js';
+import { checkAccountAccess } from './edu-account-access.mjs';
+import { LEARNER_COLLECTION, COURSES, STATES, normalizeLearner, readLearner } from './edu-profile.mjs';
 const el=id=>document.getElementById(id),status=text=>{el('status').textContent=text;};
 let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
@@ -12,8 +14,36 @@ function finish(profile, replace=false){
  if(replace)location.replace(path.href);else location.assign(path.href);
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-const defaults=(v,num)=>{for(let i=1;i<=num;i++)v.add(new Option('Semester '+i,String(i)))};
-defaults(el('semester'),8);
+const defaults=(id,label,num)=>{for(let i=1;i<=num;i++)el(id).add(new Option(label+' '+i,String(i)))};
+defaults('grade','Class',12);defaults('semester','Semester',12);defaults('year','Year',6);
+for(const name of COURSES)el('course').add(new Option(name,name));
+for(const name of STATES)el('state').add(new Option(name,name));
+function toggleFields(){
+ const kind=el('kind').value, academic=['college','self'].includes(kind), byYear=el('period-mode').value==='year';
+ for(const row of document.querySelectorAll('[data-profile-for]')){
+  const enabled=row.dataset.profileFor.split(' ').includes(kind)
+     &&(row.id!=='semester-row'||!byYear)&&(row.id!=='year-row'||byYear)
+     &&(row.id!=='period-mode-row'||!!el('course').value)
+     &&(!['semester-row','year-row'].includes(row.id)||!!el('course').value);
+  row.hidden=!enabled;
+  const control=row.querySelector('input,select');
+  control.disabled=!enabled;
+  control.required=enabled&&(control.id!=='university'||kind==='college');
+ }
+ el('institution-label').textContent=kind==='school'?'School name':'College name';
+ const cap=el('course').value==='B.Sc'?6:12;
+ for(const opt of el('semester').options)opt.disabled=Number(opt.value)>cap;
+ if(academic&&!byYear&&Number(el('semester').value)>cap)el('semester').value='';
+}
+for(const id of ['kind','course','period-mode'])el(id).addEventListener('change',toggleFields);
+toggleFields();
+function fillProfile(p){
+ for(const key of ['displayName','mobile','kind','board','university','institution','grade','course','semester','year','exam','district','state']){
+  const field=el(key), value=p[key];
+  if(value!=null&&value!==' '&&(typeof value!=='number'||value>0))field.value=String(value);
+ }
+ el('period-mode').value=p.year?'year':'semester';toggleFields();
+}
 const otpKey=uid=>'meduworld.otp-sent.'+uid;
 const sentAt=uid=>{try{return Number(localStorage.getItem(otpKey(uid)))||0}catch{return 0}};
 const syncOtp=busy=>{
@@ -60,18 +90,28 @@ async function render(user){
    if(!wasAwaitingCode)el('otp-code').value='';
    status(verificationSentAt?'Check your inbox for the 6-digit code.':'Send a code to verify your email.');setBusy(submitting);return;
  }
- if(!user){if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status('');setBusy(false);return}
- if(!showProfile){finish(null,true);return}
- el('account').hidden=false;el('open-home').hidden=false;
- el('identity').textContent=user.email||'Google account connected';
- el('profile-title').textContent='Set up your profile';el('student').reset();el('displayName').value=(user.displayName||'').slice(0,60);
- status('Loading your saved profile…');setBusy(true);
+ if(!user){if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status(entry.get('reason')==='session-ended'?'Your session ended or this account is temporarily unavailable.':'');setBusy(false);return}
+ el('identity').textContent=user.email||'Account connected';
+ el('profile-title').textContent='Set up your student profile';el('student').reset();toggleFields();el('displayName').value=(user.displayName||'').slice(0,60);
+ status('Checking your saved profile…');setBusy(true);
  try{
-   const snap=await methods.getDoc(methods.doc(db,'students',user.uid));if(mark!==revision)return;
-   if(snap.exists()){const d=snap.data();savedProfile=d;for(const k of ['displayName','college','course','semester'])el(k).value=d[k];el('profile-title').textContent='Your student profile';el('open-home').hidden=false}
+   if(!await checkAccountAccess(user)){
+     await methods.signOut(auth);status('Your session ended or this account is temporarily unavailable.');return;
+   }
+   const gate=await readLearner(methods,db,user.uid);if(mark!==revision)return;
+   savedProfile=gate.profile;
+   if(savedProfile&&!showProfile){finish(savedProfile,true);return}
+   el('account').hidden=false;
+   if(savedProfile){
+      fillProfile(savedProfile);el('profile-title').textContent=gate.modern?'Your student profile':'Complete your student profile';el('open-home').hidden=false;
+   }
    status('');
- }catch(e){if(mark===revision)status(errors(e))}
- finally{if(mark===revision)setBusy(false)}
+ }catch(e){
+   if(mark===revision){
+    el('account').hidden=false;
+    status(errors(e)+' If the problem continues, sign out and try again.');
+   }
+ }finally{if(mark===revision)setBusy(false)}
 }
 function setMode(next){
  if(awaitingCode)return;
@@ -147,12 +187,13 @@ el('google').onclick=async()=>{showProfile=false;setBusy(true);status('Opening G
  await methods.signInWithPopup(auth,provider);
 }catch(e){status(errors(e));setBusy(false)}};
 el('student').onsubmit=async e=>{e.preventDefault();if(!identity)return;const uid=identity.uid,mark=revision;
- const displayName=el('displayName').value.trim();if(displayName.length<2){status('Enter at least two characters for your name.');return}
- const ref=methods.doc(db,'students',uid),fields={displayName,college:el('college').value.trim(),course:el('course').value,semester:Number(el('semester').value)};
+ let fields;
+ try{fields=normalizeLearner(Object.fromEntries(new FormData(el('student'))))}catch(e){status(e.message);return}
+ const ref=methods.doc(db,LEARNER_COLLECTION,uid);
  setBusy(true);status('Saving…');
  try{await methods.runTransaction(db,async tx=>{
     const last=await tx.get(ref);const createdAt=last.exists()?last.data().createdAt:methods.serverTimestamp();
-    tx.set(ref,{...fields,createdAt,updatedAt:methods.serverTimestamp()});
+    tx.set(ref,{...fields,createdAt,updatedAt:methods.serverTimestamp()},{merge:true});
  });if(mark===revision){savedProfile=fields;el('profile-title').textContent='Your student profile';el('open-home').hidden=false;status('Profile saved. Opening M-EDUWORLD…');finish(fields,true);}}
  catch(e){if(mark===revision)status(errors(e))}
  finally{if(mark===revision)setBusy(false)}

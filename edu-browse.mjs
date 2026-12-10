@@ -1,0 +1,145 @@
+import {getContent} from './edu-content.mjs';
+import {
+  artwork,catalogueHref,chapters,classFor,elem,keyFor,labels,legacyCompatible,legacyLink,link,
+  missing,normal,periodFor,renderMaterials,scoped,selection,strings,tile
+} from './edu-directory.mjs';
+
+const request=new URLSearchParams(location.search), main=document.getElementById('edu-catalog-main');
+const allowed=Object.keys(labels);
+const area=allowed.includes(request.get('area'))?request.get('area'):'';
+const values={};
+for(const k of ['university','course','board','grade','exam','stage','period','subject','access']){
+  const v=request.get(k);
+  if(v && v.length<=180)values[k]=v;
+}
+const href=(overrides={})=>catalogueHref(area,{...values,...overrides});
+const to=url=>location.assign(url);
+const content=await getContent();
+const legacyRows=typeof resourcesData==='undefined'?[]:resourcesData;
+const legacySubjectsFor=(sem,access)=>{
+ const names=access==='paid'?[]:['Physics','Mathematics','Chemistry','Botany','Zoology'];
+ if(sem===3&&access!=='paid')names.push('MDC');
+ const ordinal=['1st','2nd','3rd','4th','5th','6th'][sem-1];
+ for(const r of legacyRows) {
+  if(normal(r.course)!=='b.sc'||normal(r.semester)!==ordinal+' sem')continue;
+  const paid=r.access==='paid';
+  if((paid&&r.status!=='published')||(paid&&access==='free')||(!paid&&access==='paid'))continue;
+  if(!names.some(name=>normal(name)===normal(r.subject)))names.push(r.subject);
+ }
+ return names;
+};
+main.replaceChildren();
+
+if(!area) {
+  main.append(elem('h1','Other Materials','edu-section-title'),elem('p','Explore published materials by study path.','edu-subtitle'));
+  const grid=elem('div','','edu-grid');
+  for(const kind of allowed)grid.append(tile(labels[kind],'Browse study materials',catalogueHref(kind),kind,artwork(content,keyFor('area',kind))));
+  main.append(grid);
+} else if(area==='book') {
+  document.title='Books · M EDUWORLD';
+  main.append(elem('span','Learning library','edu-kicker'),elem('h1','Books','edu-section-title'),elem('p','Browse the published book collection.','edu-subtitle'));
+  const rows=scoped(content.catalog,{kind:area});
+  if(rows.length) renderMaterials(main,rows,content);
+  else main.append(missing(content.available?'No published books yet.':'The book catalogue could not be loaded.'));
+} else drawDirectory();
+
+function drawDirectory() {
+  const {key,select,placeholder}=chapters[area];
+  const matching=new Map(strings(scoped(content.catalog,{kind:area}),key).map(v=>[normal(v),v]));
+  const legacyDirectory=area==='university' && ![...matching.values()].some(name=>legacyCompatible('B.Sc',name));
+  if(legacyDirectory)matching.set('university of rajasthan','University of Rajasthan');
+  const known=[...matching.values()].sort((a,b)=>a.localeCompare(b,'en-IN'));
+  const selected=values[key];
+  const crumbs=elem('nav','','edu-crumbs');crumbs.setAttribute('aria-label','Breadcrumbs');
+  crumbs.append(link('Other Materials','./index.html#other-materials'),elem('span','›'),link(labels[area],catalogueHref(area)));
+  if(selected)crumbs.append(elem('span','›'),link(selected,catalogueHref(area,{[key]:selected})));
+  if(area==='university'&&values.course)crumbs.append(elem('span','›'),link(values.course,catalogueHref(area,{university:selected,course:values.course})));
+  const title=values.subject || (area==='university'&&values.course) || selected || labels[area];
+  document.title=title+' · M EDUWORLD';
+  main.append(crumbs,elem('span',labels[area],'edu-kicker'),elem('h1',title,'edu-section-title'));
+  const controls=elem('div','','edu-controls');
+  const orgOptions=[['',placeholder],...known.map(v=>[v,v])];
+  if(selected&&!known.includes(selected))orgOptions.push([selected,selected]);
+  controls.append(selection(select,orgOptions,selected||'',v=>to(catalogueHref(area,{[key]:v}))));
+  main.append(controls);
+
+  if(!selected) {
+    const carry=area==='board'&&legacyRows.some(row=>normal(row.course)==='12th');
+    if(!known.length) main.append(missing(content.available?'No entries have been published yet.':'This catalogue could not be loaded.'));
+    const grid=elem('div','','edu-grid');
+    for(const name of known)grid.append(tile(name,'Browse materials',catalogueHref(area,{[key]:name}),area,artwork(content,keyFor(area,name))));
+    if(carry)grid.append(tile('Existing Class 12 materials','Board not specified','./materials.html?course=other','board'));
+    if(grid.childElementCount)main.append(grid);
+    return;
+  }
+
+  let legacySemester=0;
+  let list=scoped(content.catalog,{kind:area,[key]:selected});
+  if(area==='university') {
+    const canLegacy=legacyCompatible('B.Sc',selected);
+    const courses=strings(list,'course');
+    if(canLegacy&&!courses.some(course=>legacyCompatible(course,selected)))courses.unshift('B.Sc');
+    if(!values.course) {
+      if(!courses.length){main.append(missing());return;}
+      main.append(elem('h2','Courses'));
+      const grid=elem('div','','edu-grid');
+      for(const course of courses)grid.append(tile(course,'Choose a semester or year',href({course}), 'course',artwork(content,keyFor('course',selected,course))));
+      main.append(grid);return;
+    }
+    list=scoped(list,{course:values.course});
+    const periods=[...new Set(list.map(periodFor).filter(Boolean))];
+    if(canLegacy&&legacyCompatible(values.course,selected)) for(let i=1;i<=6;i++)if(!periods.includes('Semester '+i))periods.push('Semester '+i);
+    periods.sort((a,b)=>a.localeCompare(b,'en-IN',{numeric:true}));
+    const period=selection('Semester or year',[['','Choose one'],...periods.map(v=>[v,v])],values.period||'',v=>to(href({period:v,subject:''})));
+    if(periods.length)controls.append(period);
+    if(!values.period) {
+      if(!periods.length)main.append(missing());
+      else main.append(elem('p','Select a semester or year to see its subjects.','edu-empty'));
+      return;
+    }
+    list=list.filter(row=>periodFor(row)===values.period);
+    if(canLegacy&&legacyCompatible(values.course,selected)&&/^Semester [1-6]$/.test(values.period)) {
+      legacySemester=Number(values.period.split(' ')[1]);
+      if(values.subject && legacySubjectsFor(legacySemester,values.access).some(name=>normal(name)===normal(values.subject))) {
+        main.append(link('View original B.Sc. materials',legacyLink('subject',legacySemester,values.subject,values.access),'edu-control'));
+      }
+    }
+  } else if(area==='board') {
+    const grades=strings(list,'grade');
+    if(grades.length) controls.append(selection('Class',[['','Choose a class'],...grades.map(g=>[g,classFor(g)])],values.grade||'',v=>to(href({grade:v,subject:''}))));
+    if(!values.grade) {
+      main.append(missing(grades.length?'Select a class to see its subjects.':'No classes have been published here yet.'));
+      return;
+    }
+    list=scoped(list,{grade:values.grade});
+  } else if(area==='exam') {
+    const stages=strings(list,'stage');
+    if(stages.length) controls.append(selection('Exam stage',[['','All stages'],...stages.map(v=>[v,v])],values.stage||'',v=>to(href({stage:v,subject:''}))));
+    list=scoped(list,{stage:values.stage});
+  }
+
+  if(values.subject) {
+    main.append(elem('h2','Study materials'));
+    const rows=scoped(list,{subject:values.subject,access:values.access});
+    if(rows.length||!main.querySelector('a.edu-control'))renderMaterials(main,rows,content);
+    return;
+  }
+  const subjects=strings(scoped(list,{access:values.access}),'subject');
+  if(legacySemester) for(const name of legacySubjectsFor(legacySemester,values.access)){
+    if(!subjects.some(subject=>normal(subject)===normal(name)))subjects.push(name);
+  }
+  if(!subjects.length) {
+    if(!main.querySelector('a.edu-control')) main.append(missing());
+    return;
+  }
+  main.append(elem('h2','Subjects'));
+  const grid=elem('div','','edu-grid');
+  for(const subject of subjects) {
+    const count=scoped(list,{subject,access:values.access}).length;
+    const destination=!count&&legacySemester?legacyLink('subject',legacySemester,subject,values.access):href({subject});
+    const description=count?count+' '+(count===1?'material':'materials'):'Original B.Sc. bookshelf';
+    const background=artwork(content,keyFor('subject',selected,values.course,subject))||(legacySemester?artwork(content,keyFor('subject','b.sc',subject)):'');
+    grid.append(tile(subject,description,destination,'subject',background));
+  }
+  main.append(grid);
+}

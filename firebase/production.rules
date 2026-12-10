@@ -3,16 +3,66 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function googleSignedIn() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'google.com';
+        && (request.auth.token.firebase.sign_in_provider == 'google.com'
+          || (request.auth.token.firebase.sign_in_provider == 'password'
+            && request.auth.token.email_verified == true));
+    }
+
+    function verified() {
+      return googleSignedIn();
+    }
+
+    function availableAccount() {
+      let path = /databases/$(database)/documents/accountControls/$(request.auth.uid);
+      return !exists(path) || validAccountControl(get(path).data);
+    }
+    function validAccountControl(c) {
+      return (!('deleting' in c) || c.deleting == false)
+        && (!('blockedUntil' in c) || c.blockedUntil <= request.time.toMillis())
+        && (!('revokedAfterSecs' in c) || request.auth.token.auth_time > c.revokedAfterSecs);
+    }
+
+    // The fresh onboarding record is isolated from the original students collection.
+    match /learnerProfiles/{uid} {
+      function owner() { return verified() && request.auth.uid == uid && availableAccount(); }
+      function textField(v, limit) { return v is string && v.size() <= limit; }
+      function validLearner() {
+        let p = request.resource.data;
+        let required = ['displayName','mobile','kind','board','university','institution','grade','course','semester','year','exam','district','state','createdAt','updatedAt'];
+        return p.keys().hasAll(required) && p.keys().hasOnly(required.concat(['age','gender']))
+          && textField(p.displayName,60) && p.displayName.size() >= 2
+          && p.mobile is string && p.mobile.matches('^[6-9][0-9]{9}$')
+          && textField(p.board,100) && textField(p.university,100) && textField(p.institution,100)
+          && textField(p.exam,100) && textField(p.district,80) && textField(p.state,80) && p.state.size() >= 2
+          && p.grade is int && p.semester is int && p.year is int
+          && p.createdAt is timestamp && p.updatedAt == request.time
+          && (
+            (p.kind == 'school' && p.board != '' && p.institution != '' && p.grade >= 1 && p.grade <= 12
+              && p.university == '' && p.course == '' && p.semester == 0 && p.year == 0 && p.exam == '')
+            || (p.kind in ['college','self'] && p.board == '' && p.grade == 0 && p.exam == ''
+              && ((p.kind == 'college' && p.university != '' && p.institution != '') || (p.kind == 'self' && p.institution == ''))
+              && p.course in ['B.Sc','B.A','B.Com','B.C.A','B.B.A','B.Tech','B.Ed','M.Sc','M.A','M.Com','M.C.A','M.B.A','Other']
+              && ((p.semester >= 1 && p.semester <= 12 && p.year == 0)
+                || (p.year >= 1 && p.year <= 6 && p.semester == 0))
+              && (p.course != 'B.Sc' || p.semester <= 6))
+            || (p.kind == 'exam' && p.exam != '' && p.board == '' && p.university == '' && p.institution == ''
+              && p.grade == 0 && p.semester == 0 && p.year == 0 && p.course == '')
+          );
+      }
+      allow get: if owner();
+      allow create: if owner() && validLearner() && request.resource.data.createdAt == request.time
+        && !request.resource.data.keys().hasAny(['age','gender']);
+      allow update: if owner() && validLearner() && request.resource.data.createdAt == resource.data.createdAt
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['age','gender']);
     }
 
     match /study_materials/{materialId} {
-      allow get, list: if googleSignedIn();
+      allow get, list: if googleSignedIn() && availableAccount();
     }
 
     match /students/{uid} {
       function ownsProfile() {
-        return googleSignedIn() && request.auth.uid == uid;
+        return googleSignedIn() && request.auth.uid == uid && availableAccount();
       }
       function validProfile() {
         let p = request.resource.data;
@@ -24,7 +74,7 @@ service cloud.firestore {
           && p.semester is int && p.semester >= 1 && p.semester <= 8
           && p.createdAt is timestamp && p.updatedAt == request.time;
       }
-      allow get: if ownsProfile();
+      allow get: if verified() && request.auth.uid == uid && availableAccount();
       allow create: if ownsProfile() && validProfile() && request.resource.data.createdAt == request.time;
       allow update: if ownsProfile() && validProfile() && request.resource.data.createdAt == resource.data.createdAt;
     }

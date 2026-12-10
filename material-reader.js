@@ -1,4 +1,4 @@
-import {sources,fetchPdf} from './material-sources.js?v=2';
+import {sources,fetchPdf} from './material-sources.js?v=3';
 import {getDownload,saveDownload,idFor} from './offline-store.js';
 
 const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
@@ -24,7 +24,7 @@ function prepareOffline(){
   const start=Date.now();
   let shellReady=false;
   while(Date.now()-start<14000){
-   const shell=await caches.open('m-eduworld-cache-v26');
+   const shell=await caches.open('m-eduworld-cache-v27');
    if(navigator.serviceWorker.controller&&await shell.match('./downloads.html')&&await shell.match('./materials.html')){shellReady=true;break;}
    await new Promise(resolve=>setTimeout(resolve,250));
   }
@@ -118,6 +118,14 @@ async function showPdf(view,blob){
  view.pdf=await job.promise;
  if(active!==view)return;
  await renderPage(view,1);
+ if(active===view&&!view.returnToDownloads){
+  try{
+   const u=new URL(view.item.link,location.href);
+   const id=u.pathname.match(/^\/app\/content\/free\/([a-f0-9-]{36})$/i)?.[1];
+   if(id&&u.origin==='https://meduworld-admin.marutytechs.workers.dev')
+    window.dispatchEvent(new CustomEvent('edu:material-opened',{detail:{id}}));
+  }catch{}
+ }
 }
 function applySize(view){
  if(view.preview){

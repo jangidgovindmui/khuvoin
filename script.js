@@ -8,7 +8,7 @@
     const preferred = inRoom ? parseInt(JSON.parse(localStorage.getItem('studyRoomUser') || '{}').semester,10) : 3;
     const requested = Number(params.get('sem') || preferred);
     let semester = requested >= 1 && requested <= semesters.length && Number.isInteger(requested) ? requested : 3;
-    const baseSubjects = ['Physics', 'Mathematics', 'Chemistry', 'Geology', 'Botany', 'Zoology'];
+    const baseSubjects = ['Physics', 'Mathematics', 'Chemistry', 'Botany', 'Zoology'];
     const standardTypes = ['Notes', 'Syllabus', 'Previous year questions', 'Practicals'];
     const normal = value => String(value || '').trim().toLowerCase();
     const bsc = item => normal(item.course) === 'b.sc';
@@ -82,7 +82,7 @@
             const count = resourcesData.filter(item => visibleIn(item) && listable(item) && inSemester(item) && normal(item.subject) === normal(name)).length;
             const book = element('a', undefined, 'book');
             book.href = route('subject', {subject:name});
-            const symbols = {Physics:'Φ', Mathematics:'∑', Chemistry:'χ', Geology:'◇', Botany:'❧', Zoology:'ζ', MDC:'⊕'};
+            const symbols = {Physics:'Φ', Mathematics:'∑', Chemistry:'χ', Botany:'❧', Zoology:'ζ', MDC:'⊕'};
             const symbol = element('span', symbols[name] || 'Aa', 'monogram');
             symbol.setAttribute('aria-hidden','true');
             book.append(symbol,element('strong',name),element('small',quantity(count)));

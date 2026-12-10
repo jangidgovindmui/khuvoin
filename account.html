@@ -16,10 +16,21 @@
 <div class="mobile-soon" aria-label="Continue with mobile, coming soon"><span>Continue with mobile</span><small>Coming soon</small></div></div>
 </div>
 <div id="account" hidden><p class="tag">STUDENT PROFILE</p><h1 id="profile-title">Set up your profile</h1><p id="identity"></p>
-<form id="student"><label>Full name<input id="displayName" autocomplete="name" minlength="2" maxlength="60" required></label>
-<label>College <span>(optional)</span><input id="college" maxlength="100" autocomplete="organization"></label>
-<div class="split"><label>Course<select id="course"><option>B.Sc</option><option>M.Sc</option><option>B.C.A</option><option>M.C.A</option><option>B.A</option><option>M.A</option><option>B.Com</option><option>M.Com</option><option>Other</option></select></label><label>Semester<select id="semester" required></select></label></div>
+<form id="student">
+<label>Full name<input id="displayName" name="displayName" autocomplete="name" minlength="2" maxlength="60" required></label>
+<label>Mobile number<input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" required aria-describedby="mobile-help"><small id="mobile-help">Visible only to you and authorized admins. No SMS or OTP is sent.</small></label>
+<label>How do you study?<select id="kind" name="kind" required><option value="">Choose one</option><option value="school">School</option><option value="college">College / University</option><option value="self">Self-study</option><option value="exam">Government exam</option></select></label>
+<label data-profile-for="school" hidden>Board<input id="board" name="board" maxlength="100" placeholder="e.g. RBSE or CBSE"></label>
+<label data-profile-for="college self" hidden>University<input id="university" name="university" maxlength="100" placeholder="e.g. University of Rajasthan"></label>
+<label data-profile-for="school college" hidden><span id="institution-label">School or college name</span><input id="institution" name="institution" maxlength="100" autocomplete="organization"></label>
+<label data-profile-for="school" hidden>Class<select id="grade" name="grade"><option value="">Choose class</option></select></label>
+<label data-profile-for="college self" hidden>Course<select id="course" name="course"><option value="">Choose course</option></select></label>
+<label id="period-mode-row" data-profile-for="college self" hidden>Course schedule<select id="period-mode"><option value="semester">Semester</option><option value="year">Year</option></select></label>
+<label data-profile-for="college self" id="semester-row" hidden>Semester<select id="semester" name="semester"><option value="">Choose semester</option></select></label>
+<label data-profile-for="college self" id="year-row" hidden>Year<select id="year" name="year"><option value="">Choose year</option></select></label>
+<label data-profile-for="exam" hidden>Government exam<input id="exam" name="exam" maxlength="100" placeholder="e.g. SSC CGL, RAS or Railway"></label>
+<div class="split"><label>State / Union territory<select id="state" name="state" required><option value="">Choose state</option></select></label><label>District (optional)<input id="district" name="district" maxlength="80" autocomplete="address-level2"></label></div>
 <button id="save" class="primary" type="submit">Save profile</button></form>
 <nav aria-label="Account actions"><button id="open-home" class="secondary" type="button" hidden>Open M-EDUWORLD</button><button id="logout" type="button" class="secondary">Sign out</button></nav></div>
 <div class="account-footer" aria-hidden="true">M-EDUWORLD <span>•</span> Your study space</div><p id="status" aria-live="polite" role="status">Checking your sign-in…</p>
-</section></main><script type="module" src="./edu-auth.js?v=8"></script></body></html>
+</section></main><script type="module" src="./edu-auth.js?v=9"></script></body></html>

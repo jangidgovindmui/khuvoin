@@ -1,0 +1,10 @@
+.usage-settings{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(calc(100% - 1.8rem),31rem);max-height:calc(100dvh - 2rem);overflow:auto;padding:clamp(1.05rem,4vw,1.65rem);border:1px solid #e5d6c9;border-radius:1rem;background:#fffdf8;color:#35261c;box-shadow:0 24px 74px #30241c55}
+.usage-settings:not([open]){display:none}
+.usage-settings::backdrop{background:#211812a8}
+.usage-settings h2{font-size:1.4rem;line-height:1.2;margin:0 0 .7rem}
+.usage-settings p{margin:.4rem 0;line-height:1.55;color:#664c3c}
+.usage-check{display:flex;align-items:center;gap:.65rem;margin:1rem 0 .4rem;padding:.7rem;background:#f4eae1;border-radius:.6rem;font-weight:650}
+.usage-check input{width:1.25rem;height:1.25rem;accent-color:#78543b}
+.usage-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap}
+.usage-actions button{margin:0;min-height:44px;padding:.55rem .9rem;border:1px solid #b59881;border-radius:.5rem;background:#fff;cursor:pointer;color:#402a1a;font:inherit;font-weight:700}
+.usage-actions button:last-child{background:#533824;color:#fff;border-color:#533824}

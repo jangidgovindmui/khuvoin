@@ -1,31 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N0YKP54FRQ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
 
-      // Measurement ID Setup
-      gtag('config', 'G-N0YKP54FRQ');
-
-      // PWA APP TRACKING
-      window.addEventListener('DOMContentLoaded', () => {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-        if (isStandalone) {
-          gtag('event', 'pwa_app_open', {
-            'platform': 'PWA_Native_App',
-            'status': 'opened_from_homescreen'
-          });
-        } else {
-          gtag('event', 'website_open', {
-            'platform': 'Web_Browser',
-            'status': 'opened_from_browser'
-          });
-        }
-      });
-    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>M-EDUWORLD</title>
@@ -539,6 +515,7 @@
         }
     </style>
     <link rel="stylesheet" href="bookshelf.css">
+    <link rel="stylesheet" href="./edu-catalogue.css">
 <script src="./edu-entry.js?v=13"></script></head>
 <body><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript>
 
@@ -579,6 +556,22 @@
                 <a href="#subjects" data-material-filter="paid"><span>Go with Paid Material</span><b aria-hidden="true">↗</b></a>
             </nav>
         </header>
+        <div class="edu-hub edu-updates">
+            <section id="edu-ads" class="edu-box edu-ad" aria-label="Sponsored" hidden>
+                <p class="edu-kicker">Sponsored</p>
+                <div class="edu-media"></div>
+                <div class="edu-media-switch" hidden>
+                    <button id="edu-ad-prev" class="edu-control" type="button" aria-label="Previous ad">←</button>
+                    <output aria-live="polite"></output>
+                    <button id="edu-ad-next" class="edu-control" type="button" aria-label="Next ad">→</button>
+                </div>
+            </section>
+            <section id="edu-notices" class="edu-box edu-notices" aria-labelledby="edu-notice-heading" hidden>
+                <h2 id="edu-notice-heading">Notice Board</h2>
+                <ul class="edu-notice-list"></ul>
+            </section>
+        </div>
+        <span id="study-path"></span>
         <section id="subjects" class="shelf-section" aria-labelledby="course-name">
             <div class="course-box">
                 <div><h2 id="course-name">B.Sc.</h2><p>Bachelor of Science</p></div>
@@ -587,6 +580,13 @@
             <div class="shelf-heading"><h2>Subject bookshelf</h2><span id="semester-caption"></span></div>
             <p id="material-filter-status" role="status" hidden></p>
             <div id="books" class="book-grid"></div>
+        </section>
+        <section id="profile-subjects" class="edu-hub edu-box edu-profile-block" aria-label="Your study path" hidden></section>
+        <section class="edu-hub edu-box edu-more" id="other-materials" aria-labelledby="edu-other-heading">
+            <span class="edu-kicker">Learning library</span>
+            <h2 id="edu-other-heading" class="edu-section-title">Other Materials</h2>
+            <p class="edu-subtitle">Browse another study path without changing your profile.</p>
+            <div class="edu-grid" id="edu-other-grid"></div>
         </section>
 
     </div>
@@ -611,10 +611,9 @@
     <dialog id="navigation" class="nav-sheet">
         <div class="nav-head"><strong>M-EDUWORLD</strong><button aria-label="Close navigation" onclick="toggleAppDrawer(false)">×</button></div>
         <nav aria-label="Main menu">
-            <a href="#subjects" onclick="toggleAppDrawer(false)">B.Sc. bookshelf</a>
+            <a href="#study-path" onclick="toggleAppDrawer(false)">Study materials</a>
             <a href="downloads.html">Downloads</a>
             <a href="study-room.html">Study Room</a><a href="gaming-room.html">Gaming Room</a>
-            <a href="materials.html?course=other">Other course materials</a>
             <a href="./developer.html" onclick="toggleAppDrawer(false)">Developer</a>
             <hr>
             <button onclick="openContentPopup('aboutApp')">About the app</button>
@@ -679,6 +678,8 @@
     <script src="data.js"></script>
     <script src="script.js"></script>
     <script type="module" src="edu-dashboard-session.js"></script>
+    <script type="module" src="./edu-home-content.mjs"></script>
+    <script type="module" src="./edu-legacy-art.mjs"></script>
 
     <!-- UI Interaction Scripts -->
     <script>

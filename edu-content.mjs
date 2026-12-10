@@ -1,0 +1,136 @@
+export const CONTENT_ORIGIN = 'https://meduworld-admin.marutytechs.workers.dev';
+const cardKey = v => normal(v).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_.:-]+/g,'-').replace(/(^[-:]+|[-:]+$)/g,'');
+const areas = new Set(['university','board','exam','book']);
+const words = (value,max=180) => typeof value === 'string' ? value.trim().slice(0,max) : '';
+export const normal = value => words(String(value ?? '')).toLowerCase().replace(/\s+/g,' ');
+const integer = (value,max) => {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+$/.test(value))) return 0;
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 && n <= max ? n : 0;
+};
+export function webUrl(raw) {
+  if (!words(raw, 3000) || raw.length > 3000) return '';
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.port ? u.href : '';
+  } catch { return ''; }
+}
+export const isBSc = v => normal(v).replace(/[. ]/g,'') === 'bsc';
+export const isUniRaj = v => ['university of rajasthan','rajasthan university','university of rajasthan, jaipur','uniraj','uor'].includes(normal(v));
+export const normalizedBoard=(v)=>{
+ const k=normal(v).replace(/[.,]/g,'').replace(/\s*\([^)]*\)\s*/g,' ');
+ if(['cbse','central board of secondary education'].includes(k.trim()))return 'cbse';
+ if(['rbse','bser','rajasthan board','rajasthan board of secondary education','board of secondary education rajasthan'].includes(k.trim()))return 'rbse';
+ return k.trim();
+};
+const areaLabel = Object.freeze({university:'Universities', board:'Boards', exam:'Government Exams', book:'Books'});
+export const labels = areaLabel;
+function fromArray(value,max,map) {
+  return Array.isArray(value) ? value.slice(0,max).map(record => record && typeof record === 'object' && map(record)).filter(Boolean) : [];
+}
+export function freePdf(raw) {
+  const url = webUrl(raw);
+  if (!url) return '';
+  const u = new URL(url);
+  return u.origin === CONTENT_ORIGIN && /^\/app\/content\/free\/[0-9a-z_-]{1,100}$/i.test(u.pathname) && !u.search && !u.hash ? u.href : '';
+}
+export function parseContent(data={}) {
+  if (!data || typeof data !== 'object') data = {};
+  return {
+    notices:fromArray(data.notices,100,n=>{
+      const title=words(n.title), text=words(n.text ?? n.body,1500);
+      if (!title || !text) return;
+      return {id:words(n.id),title,text,href:webUrl(n.href),updatedAt:words(n.updatedAt)};
+    }),
+    ads:fromArray(data.ads,50,a=>{
+      const title=words(a.title), mediaType=words(a.mediaType ?? a.type), mediaUrl=webUrl(a.mediaUrl);
+      if (!title || !['image','video'].includes(mediaType) || !mediaUrl) return;
+      return {id:words(a.id), title, mediaType, mediaUrl, linkUrl:webUrl(a.linkUrl ?? a.href), alt:words(a.alt)};
+    }),
+    cards:new Map(fromArray(data.cards,400,c=>{
+      const key=cardKey(c.key), imageUrl=webUrl(c.imageUrl ?? c.backgroundUrl);
+      if (!key || !imageUrl) return;
+      return [key,imageUrl];
+    })),
+    catalog:fromArray(data.catalog,2000,r=>{
+      const kind=words(r.kind ?? r.area), title=words(r.title), subject=words(r.subject);
+      const university=words(r.university), course=words(r.course), board=words(r.board),
+        grade=words(String(r.grade ?? '')), exam=words(r.exam), stage=words(r.stage);
+      const semester=integer(r.semester,18), year=integer(r.year,12);
+      const access=r.access==='paid'?'paid':r.access==='free'?'free':'';
+      if (!areas.has(kind) || !title || !access) return;
+      if (kind==='university' && !(university && course && subject && (semester || year))) return;
+      if (kind==='board' && !(board && grade && subject)) return;
+      if (kind==='exam' && !(exam && subject)) return;
+      return {
+        id: words(r.id), materialId:words(r.materialId), unit:words(String(r.unit ?? '')), kind, title, university, course, semester, year,
+        board, grade, exam, stage, subject, type:words(r.materialType ?? r.type)||'Other',
+        description:words(r.description,800),access,pricePaise:access==='paid'?integer(r.pricePaise,100000000):0,
+        imageUrl:webUrl(r.imageUrl),
+        downloadUrl:access==='free'?freePdf(r.downloadUrl):''
+      };
+    })
+  };
+}
+let request;
+export function getContent() {
+  if (!request) request=(async()=>{
+    try {
+      const signal=AbortSignal.timeout ? AbortSignal.timeout(9500) : undefined;
+      const start=CONTENT_ORIGIN+'/app/content';
+      const page=async url=>{
+        const response=await fetch(url,{credentials:'omit',mode:'cors',cache:'no-store',redirect:'error',signal});
+        if(!response.ok)throw new Error('Content unavailable');
+        return response.json();
+      };
+      const first=await page(start);
+      if(!first || typeof first!=='object') throw new Error('Invalid content');
+      const all={...first,catalog:Array.isArray(first.catalog)?[...first.catalog]:[]};
+      let next=first.nextOffset, offset=0;
+      while(Number.isSafeInteger(next)&&next>offset&&next<2000&&all.catalog.length<2000){
+        try {
+          const data=await page(start+'?'+new URLSearchParams({offset:String(next)}));
+          if(!data||!Array.isArray(data.catalog)||!data.catalog.length)break;
+          all.catalog.push(...data.catalog);
+          offset=next;next=data.nextOffset;
+        } catch { break }
+      }
+      return {...parseContent(all),available:true};
+    } catch {
+      return {...parseContent(),available:false};
+    }
+  })();
+  return request;
+}
+export function keyFor(...parts) {
+  return parts.map(cardKey).filter(Boolean).join(':');
+}
+export function artwork(content,key) {
+  return content.cards?.get(cardKey(key))||'';
+}
+export function periodFor(row) {
+  if (row.semester) return 'Semester '+row.semester;
+  if (row.year) return 'Year '+row.year;
+  return '';
+}
+export function classFor(grade) {
+  const value=words(String(grade ?? ''),40);
+  return /^class\s/i.test(value) ? value : value?'Class '+value:'';
+}
+export function catalogueHref(kind, fields={}) {
+  const p=new URLSearchParams({area:kind});
+  for (const [key,value] of Object.entries(fields)) if(words(String(value ?? ''))) p.set(key,String(value));
+  return './catalogue.html?'+p;
+}
+export function scoped(rows, fields) {
+  return rows.filter(row=>Object.entries(fields).every(([key,value])=>!value ||
+    (key==='course' && isBSc(value) && isBSc(row.course)) ||
+    (key==='university' && isUniRaj(value) && isUniRaj(row.university)) ||
+    (key==='board' && normalizedBoard(value)===normalizedBoard(row.board)) ||
+    normal(row[key])===normal(value)));
+}
+export function strings(rows,key) {
+  const values = new Map();
+  for (const row of rows) if (row[key] && !values.has(normal(row[key]))) values.set(normal(row[key]),row[key]);
+  return [...values.values()].sort((a,b)=>String(a).localeCompare(String(b),'en-IN',{numeric:true}));
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f4ee">
+<link rel="icon" href="./icon-192.png">
+<title>Library · M EDUWORLD</title>
+<link rel="stylesheet" href="./edu-catalogue.css">
+<link rel="stylesheet" href="./material-reader.css?v=5">
+<script src="./edu-entry.js?v=13"></script>
+</head>
+<body class="edu-hub edu-catalogue">
+<noscript><p>Enable JavaScript to use the library.</p></noscript>
+<header class="edu-top"><a href="./index.html"><img src="./icon-192.png" alt="">M-EDUWORLD</a><a href="./index.html#other-materials">← Dashboard</a></header>
+<main id="edu-catalog-main" class="edu-catalog-main edu-box"><p role="status">Loading the library…</p></main>
+<dialog id="material-reader" aria-labelledby="material-name">
+<header class="reader-header">
+<div class="reader-top"><button id="reader-close" type="button" autofocus>← Back</button><h2 id="material-name">PDF reader</h2><button id="reader-download" type="button">Download</button></div>
+<div id="reader-page-tools" class="reader-tools" hidden>
+ <div id="reader-page-group" role="group" aria-label="PDF pages"><button id="reader-prev" type="button" aria-label="Previous page">←</button><span id="reader-page" aria-live="polite"></span><button id="reader-next" type="button" aria-label="Next page">→</button></div>
+ <div role="group" aria-label="PDF zoom"><button id="reader-zoom-out" type="button" aria-label="Zoom out">−</button><button id="reader-zoom-fit" type="button" aria-label="Reset PDF zoom">100%</button><button id="reader-zoom-in" type="button" aria-label="Zoom in">+</button></div>
+</div>
+<p id="reader-status" role="status"></p></header>
+<div id="material-viewport" class="reader-viewport"><canvas id="material-canvas" role="img" aria-label="PDF page" hidden></canvas><div id="reader-frame-stage" hidden><iframe id="material-frame" title="PDF reader" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe></div></div>
+</dialog>
+<script src="./data.js"></script>
+<script type="module" src="./material-reader.js?v=7"></script>
+<script type="module" src="./edu-browse.mjs"></script>
+</body>
+</html>

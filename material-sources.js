@@ -1,5 +1,30 @@
 const safeId=/^[A-Za-z0-9_-]{10,200}$/;
 const safeKey=/^[A-Za-z0-9_-]{1,160}$/;
+const freeContentOrigin='https://meduworld-admin.marutytechs.workers.dev';
+function freeContentPath(url){
+ try{
+  const u=new URL(url);
+  return u.origin===freeContentOrigin&&!u.username&&!u.password&&!u.search&&!u.hash&&
+       /^\/app\/content\/free\/[0-9a-z_-]{1,100}$/i.test(u.pathname);
+ }catch{return false}
+}
+let firebaseAuth;
+async function freeContentHeaders(){
+ firebaseAuth??=(async()=>{
+  const [{default:config},app,sdk]=await Promise.all([
+   import('./edu-auth-config.js'),
+   import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+   import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')
+  ]);
+  return sdk.getAuth(app.getApps().length?app.getApp():app.initializeApp(config));
+ })().catch(e=>{firebaseAuth=undefined;throw e;});
+ const auth=await firebaseAuth;
+ await auth.authStateReady();
+ const user=auth.currentUser;
+ if(!user||!(user.emailVerified||user.providerData.some(p=>p.providerId==='google.com')))
+  throw new Error('Sign in to M EDUWORLD to open this PDF.');
+ return {Authorization:'Bearer '+await user.getIdToken()};
+}
 export const maxPdfBytes=60*1024*1024;
 export function sources(raw,base=location.href){
  let u;
@@ -23,7 +48,7 @@ export function sources(raw,base=location.href){
   const prefix='https://docs.google.com/'+kind+'/d/'+id;
   return {inline:withKey(new URL(prefix+'/preview')),download:withKey(new URL(prefix+(kind==='presentation'?'/export/pdf':'/export?format=pdf')))};
  }
- if(/\.pdf$/i.test(u.pathname))return {inline:null,download:u.href};
+ if(freeContentPath(u.href)||/\.pdf$/i.test(u.pathname))return {inline:null,download:u.href};
  return null;
 }
 const retryableHttp=new Set([408,500,502,503,504]);
@@ -35,9 +60,12 @@ class PdfResponseError extends Error {}
 
 async function requestPdf(url,signal,limit){
  const note=sourceNote(url);
+ const protectedFree=freeContentPath(url);
+ const headers=protectedFree?await freeContentHeaders():undefined;
  let r;
  try{
-  r=await fetch(url,{signal,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'});
+  r=await fetch(url,{signal,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers,
+   ...(protectedFree?{redirect:'error',cache:'no-store'}:{})});
  }catch(error){
   if(signal?.aborted||error?.name==='AbortError'||error?.name==='TimeoutError')throw error;
   throw new TemporaryPdfError('Could not connect to the PDF source. '+note);
