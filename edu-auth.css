@@ -262,13 +262,14 @@ html:has(.new-account){background:#e8effb;color-scheme:light}
 .new-account #auth-email::placeholder,
 .new-account #auth-password::placeholder,
 .new-account #confirm-password::placeholder{
- color:#586d90;
+ color:#5a6f91;
+ font-weight:400;
  opacity:1;
 }
 @media(prefers-color-scheme:dark){
  .new-account #auth-email::placeholder,
  .new-account #auth-password::placeholder,
- .new-account #confirm-password::placeholder{color:#cedaf0}
+ .new-account #confirm-password::placeholder{color:#a8bad7}
  .new-account .auth-art{
   --spot-x:calc(clamp(26px,5vw,63px) + 52px);
   background:radial-gradient(ellipse 46% 56% at var(--spot-x) 38%,#554335 0%,#25314a 49%,transparent 93%),linear-gradient(160deg,#142e58,#081b36 80%);
