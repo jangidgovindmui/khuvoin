@@ -9,10 +9,6 @@ function clearErrors(){for(const id of Object.keys(fieldErrors))fieldError(id,''
 const otpDigits=[...document.querySelectorAll('.code-digits span')];
 function paintCode(){const input=el('otp-code');input.value=input.value.replace(/[^0-9]/g,'').slice(0,6);otpDigits.forEach((box,i)=>box.textContent=input.value[i]||'')}
 for(const id of Object.keys(fieldErrors))el(id).addEventListener('input',()=>{fieldError(id,'',false);if(id==='auth-password')fieldError('confirm-password','',false);if(id==='otp-code'){paintCode();syncOtp(submitting);}});
-const theme=el('theme-toggle');
-function setTheme(dark){document.body.classList.toggle('account-dark',dark);theme.setAttribute('aria-pressed',String(dark));theme.textContent=dark?'Light':'Dark';theme.setAttribute('aria-label',dark?'Switch to light design':'Switch to dark design')}
-try{setTheme(localStorage.getItem('meduworld.account-dark')==='1')}catch{setTheme(false)}
-theme.onclick=()=>{const dark=!document.body.classList.contains('account-dark');setTheme(dark);try{localStorage.setItem('meduworld.account-dark',dark?'1':'0')}catch{}};
 let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
 let showProfile=entry.get('view')==='profile', awaitingCode=false, submitting=false;
@@ -131,7 +127,7 @@ function setMode(next){
  el('mode-login').setAttribute('aria-pressed',String(!signup));
  el('mode-signup').setAttribute('aria-pressed',String(signup));
  el('auth-title').textContent=reset?'Reset your password':signup?'Join your study desk':'Welcome back';
- el('auth-intro').textContent=reset?'We’ll email a reset link if an account exists.':signup?'Sign up with your email or Google.':'Log in to your M-EDUWORLD account.';
+ el('auth-intro').textContent=reset?'We’ll email a reset link if an account exists.':signup?'Sign up with your email or Google.':'Log in to your account.';
  el('password-row').hidden=reset;el('auth-password').required=!reset;el('auth-password').minLength=signup?8:0;
  el('auth-password').autocomplete=signup?'new-password':'current-password';el('auth-password').value='';
  el('password-label').textContent=signup?'Create password':'Password';

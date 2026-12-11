@@ -13,9 +13,9 @@ main{width:min(100%,525px)}.auth-card{border-color:#3d5277;background:linear-gra
 
 /* Responsive sign-in shell. Keep native focus, autofill and the existing profile flow. */
 html:has(.new-account){background:#e8effb;color-scheme:light}
-html:has(.new-account.account-dark){background:#0b1425;color-scheme:dark}
+@media(prefers-color-scheme:dark){html:has(.new-account){background:#0b1425;color-scheme:dark}}
 .new-account{--ink:#132747;--muted:#425c82;--panel:#f3f7ff;--input:#eaf2ff;--line:#b6c9e7;--blue:#104eb5;--error:#a52238;--paper:#fef9ed;--bg:#e8effb;background:var(--bg);color:var(--ink)}
-.new-account.account-dark{--ink:#f5f7ff;--muted:#b9cbe9;--panel:#101e35;--input:#162743;--line:#52709c;--blue:#a7caff;--error:#ffb6c0;--bg:#0b1425;color-scheme:dark}
+@media(prefers-color-scheme:dark){.new-account{--ink:#f5f7ff;--muted:#b9cbe9;--panel:#101e35;--input:#162743;--line:#52709c;--blue:#a7caff;--error:#ffb6c0;--bg:#0b1425;color-scheme:dark}}
 .new-account main{width:min(100%,1240px);min-height:100svh;padding:12px clamp(12px,3vw,32px);display:flex;flex-direction:column}
 .new-account .account-topbar{flex:none;min-height:42px}
 .new-account .wordmark{color:var(--ink);letter-spacing:.04em}
@@ -23,7 +23,7 @@ html:has(.new-account.account-dark){background:#0b1425;color-scheme:dark}
 .new-account .install-app{min-height:36px;border-color:var(--line);background:var(--panel);color:var(--ink);font-size:.875rem;padding:4px 9px}
 .new-account .install-help{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .new-account .auth-card{width:100%;margin:auto 0;padding:0;border:0;border-radius:26px;background:var(--panel);color:var(--ink);box-shadow:0 14px 46px #2c518a29;overflow:clip}
-.new-account #entry{display:grid;grid-template-columns:.95fr 1fr;min-height:min(610px,calc(100svh - 75px))}
+.new-account #entry{display:grid;grid-template-columns:.95fr 1fr;min-height:min(610px,calc(100svh - 24px))}
 .new-account #account{max-width:620px;margin:auto;padding:24px}
 .new-account .auth-card:has(#entry[hidden]){max-width:720px;margin:12px auto auto}
 .new-account .account-footer,.new-account #entry:not([hidden])~#status:empty{display:none}
@@ -45,15 +45,15 @@ html:has(.new-account.account-dark){background:#0b1425;color-scheme:dark}
 .art-middle p{max-width:310px;margin:0;line-height:1.45;color:#254979}
 .art-tags{display:flex;gap:5px;flex-wrap:wrap}
 .art-tags span{background:#fff7;border:1px solid #fff9;border-radius:40px;padding:4px 9px;font-size:.75rem;font-weight:750}
-.account-dark .auth-art{color:#fff8e9;background:radial-gradient(ellipse 58% 70% at 50% 20%,#966b46 0%,#4b3c3a 36%,#1e2944 65%,transparent 93%),linear-gradient(150deg,#132e58,#081b36 80%)}
-.account-dark .paper-corners:before,.account-dark .paper-corners:after{display:none}
-.account-dark .art-lamp{position:absolute;left:50%;top:0;width:86px;height:12px;transform:translateX(-50%);border-radius:0 0 11px 11px;background:#fff0bb;box-shadow:0 12px 48px 12px #ffc3779f}
-.account-dark .art-middle{display:grid;justify-items:center;text-align:center}
-.account-dark .art-middle p{color:#e5e9f4}
-.account-dark .art-logo{background:#2d4061;box-shadow:0 0 37px #ffcd826c}
-.account-dark .partner-mark{background:var(--paper);mix-blend-mode:normal;border-radius:10px;width:84px;height:59px}
-.account-dark .partner-mark img{width:94px;height:94px;left:-5px;top:-12px;filter:none}
-.account-dark .art-tags span{background:#232136;border-color:#816953;color:#ffe7c2}
+@media(prefers-color-scheme:dark){.new-account .auth-art{color:#fff8e9;background:radial-gradient(ellipse 58% 70% at 50% 20%,#966b46 0%,#4b3c3a 36%,#1e2944 65%,transparent 93%),linear-gradient(150deg,#132e58,#081b36 80%)}}
+@media(prefers-color-scheme:dark){.new-account .paper-corners:before,.new-account .paper-corners:after{display:none}}
+@media(prefers-color-scheme:dark){.new-account .art-lamp{position:absolute;left:50%;top:0;width:86px;height:12px;transform:translateX(-50%);border-radius:0 0 11px 11px;background:#fff0bb;box-shadow:0 12px 48px 12px #ffc3779f}}
+@media(prefers-color-scheme:dark){.new-account .art-middle{display:grid;justify-items:center;text-align:center}}
+@media(prefers-color-scheme:dark){.new-account .art-middle p{color:#e5e9f4}}
+@media(prefers-color-scheme:dark){.new-account .art-logo{background:#2d4061;box-shadow:0 0 37px #ffcd826c}}
+@media(prefers-color-scheme:dark){.new-account .partner-mark{background:var(--paper);mix-blend-mode:normal;border-radius:10px;width:84px;height:59px}}
+@media(prefers-color-scheme:dark){.new-account .partner-mark img{width:94px;height:94px;left:-5px;top:-12px;filter:none}}
+@media(prefers-color-scheme:dark){.new-account .art-tags span{background:#232136;border-color:#816953;color:#ffe7c2}}
 .auth-form-panel{width:100%;max-width:510px;margin:auto;padding:clamp(13px,3vw,39px)}
 .new-account #auth-intro{color:var(--muted);font-size:.92rem;margin:0 0 8px}
 .new-account .auth-modes{margin:0 0 9px;padding:3px;background:var(--input);border:1px solid var(--line)}
@@ -95,9 +95,9 @@ html:has(.new-account.account-dark){background:#0b1425;color-scheme:dark}
  .paper-corners:before{width:132px;height:88px}.paper-corners:after{width:75px;height:33px}
  .partner-mark{width:70px;height:49px;right:9px;top:7px}
  .partner-mark img{width:77px;height:77px;left:-3px;top:-10px}
- .account-dark .partner-mark{width:66px;height:46px}
- .account-dark .partner-mark img{width:74px;height:74px;left:-4px;top:-9px}
- .art-middle,.account-dark .art-middle{display:flex;align-items:center;gap:9px;text-align:left}
+@media(prefers-color-scheme:dark){ .new-account .partner-mark{width:66px;height:46px}}
+@media(prefers-color-scheme:dark){ .new-account .partner-mark img{width:74px;height:74px;left:-4px;top:-9px}}
+@media(prefers-color-scheme:dark){ .art-middle,.new-account .art-middle{display:flex;align-items:center;gap:9px;text-align:left}}
  .art-middle p,.art-tags{display:none}
  .new-account .art-middle h1{font-size:clamp(23px,6vw,36px);margin:0}
  .art-logo{width:45px;height:45px;flex:0 0 45px;border-radius:11px}
@@ -136,3 +136,5 @@ html:has(.new-account.account-dark){background:#0b1425;color-scheme:dark}
  .new-account main{padding-bottom:4px}
  .new-account .auth-form-panel{padding-bottom:5px}
 }
+
+@media(max-width:700px){ .new-account .auth-card:has(#entry:not([hidden])){margin:0} }
