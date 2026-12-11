@@ -1,7 +1,18 @@
 import config from './edu-auth-config.js';
 import { checkAccountAccess } from './edu-account-access.mjs';
 import { LEARNER_COLLECTION, COURSES, STATES, normalizeLearner, readLearner } from './edu-profile.mjs';
-const el=id=>document.getElementById(id),status=text=>{el('status').textContent=text;};
+const el=id=>document.getElementById(id);
+const status=text=>{el('status').textContent=el('entry').hidden?text:'';el('auth-feedback').textContent=el('entry').hidden?'':text;};
+const fieldErrors={'auth-email':'email-error','auth-password':'password-error','confirm-password':'confirmation-error','otp-code':'otp-error'};
+function fieldError(id,message,focus=true){const box=el(fieldErrors[id]);box.textContent=message;box.hidden=!message;el(id).setAttribute('aria-invalid',String(!!message));if(message&&focus&&!el(id).disabled)el(id).focus()}
+function clearErrors(){for(const id of Object.keys(fieldErrors))fieldError(id,'',false)}
+const otpDigits=[...document.querySelectorAll('.code-digits span')];
+function paintCode(){const input=el('otp-code');input.value=input.value.replace(/[^0-9]/g,'').slice(0,6);otpDigits.forEach((box,i)=>box.textContent=input.value[i]||'')}
+for(const id of Object.keys(fieldErrors))el(id).addEventListener('input',()=>{fieldError(id,'',false);if(id==='auth-password')fieldError('confirm-password','',false);if(id==='otp-code'){paintCode();syncOtp(submitting);}});
+const theme=el('theme-toggle');
+function setTheme(dark){document.body.classList.toggle('account-dark',dark);theme.setAttribute('aria-pressed',String(dark));theme.textContent=dark?'Light':'Dark';theme.setAttribute('aria-label',dark?'Switch to light design':'Switch to dark design')}
+try{setTheme(localStorage.getItem('meduworld.account-dark')==='1')}catch{setTheme(false)}
+theme.onclick=()=>{const dark=!document.body.classList.contains('account-dark');setTheme(dark);try{localStorage.setItem('meduworld.account-dark',dark?'1':'0')}catch{}};
 let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
 let showProfile=entry.get('view')==='profile', awaitingCode=false, submitting=false;
@@ -47,12 +58,13 @@ function fillProfile(p){
 const otpKey=uid=>'meduworld.otp-sent.'+uid;
 const sentAt=uid=>{try{return Number(localStorage.getItem(otpKey(uid)))||0}catch{return 0}};
 const syncOtp=busy=>{
- const preparing=mode==='signup'||awaitingCode;
- const ready=awaitingCode&&verificationSentAt>0;
+ const preparing=mode==='signup'||awaitingCode, ready=awaitingCode&&verificationSentAt>0, complete=ready&&/^\d{6}$/.test(el('otp-code').value);
  el('otp-row').hidden=!preparing;
  el('otp-code').disabled=!!busy||!ready;el('otp-code').required=ready;
  el('verification-actions').hidden=!awaitingCode;el('resend').hidden=!ready;
- if(preparing)el('email-submit').textContent=ready?'Verify code':'Send OTP';
+ el('confirmation-row').hidden=mode!=='signup'||awaitingCode;el('confirm-password').disabled=el('confirmation-row').hidden;
+ el('send-code').disabled=!!busy;el('send-code').textContent=complete?'Verify code':ready?'Resend code':'Send email code';
+ if(preparing)el('email-submit').textContent='Submit';
 };
 const setBusy=b=>{for(const id of ['google','save','logout','email-submit','reset-mode','mode-login','mode-signup','resend','verify-logout'])el(id).disabled=b;syncOtp(b)};
 const errors=e=>({
@@ -87,7 +99,7 @@ async function render(user){
    el('auth-email').value=user.email||'';el('auth-password').value='';
    el('password-row').hidden=true;el('auth-password').required=false;
    el('alt-entry').hidden=true;el('reset-mode').hidden=true;
-   if(!wasAwaitingCode)el('otp-code').value='';
+   if(!wasAwaitingCode){el('otp-code').value='';paintCode();}
    status(verificationSentAt?'Check your inbox for the 6-digit code.':'Send a code to verify your email.');setBusy(submitting);return;
  }
  if(!user){if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status(entry.get('reason')==='session-ended'?'Your session ended or this account is temporarily unavailable.':'');setBusy(false);return}
@@ -118,13 +130,13 @@ function setMode(next){
  mode=next;const signup=mode==='signup',reset=mode==='reset';
  el('mode-login').setAttribute('aria-pressed',String(!signup));
  el('mode-signup').setAttribute('aria-pressed',String(signup));
- el('auth-title').textContent=reset?'Reset your password':signup?'Create your student account':'Welcome back';
- el('auth-intro').textContent=reset?'We’ll email a reset link if an account exists.':signup?'Sign up to keep your student profile across devices.':'Log in to your M-EDUWORLD account.';
+ el('auth-title').textContent=reset?'Reset your password':signup?'Join your study desk':'Welcome back';
+ el('auth-intro').textContent=reset?'We’ll email a reset link if an account exists.':signup?'Sign up with your email or Google.':'Log in to your M-EDUWORLD account.';
  el('password-row').hidden=reset;el('auth-password').required=!reset;el('auth-password').minLength=signup?8:0;
  el('auth-password').autocomplete=signup?'new-password':'current-password';el('auth-password').value='';
  el('password-label').textContent=signup?'Create password':'Password';
- el('email-submit').textContent=reset?'Send reset link':signup?'Send OTP':'Log in';
- el('otp-code').value='';syncOtp(false);
+ el('email-submit').textContent=reset?'Send reset link':signup?'Submit':'Log in';
+ el('otp-code').value='';el('confirm-password').value='';paintCode();clearErrors();syncOtp(false);
  el('alt-entry').hidden=reset;el('reset-mode').hidden=signup;el('reset-mode').textContent=reset?'Back to log in':'Forgot password?';status('');
 }
 el('mode-login').onclick=()=>setMode('login');
@@ -148,20 +160,41 @@ async function sendVerification(user){
  }
  return data;
 }
-el('email-form').onsubmit=async e=>{
- e.preventDefault();if(!auth||submitting)return;
- const email=el('auth-email').value.trim(),password=el('auth-password').value,op=mode;
- const pending=awaitingCode,userNow=identity;
+function checkFields(email,password,op){
+ if(!email){fieldError('auth-email','Enter your email address first.');return false}
+ if(!el('auth-email').validity.valid){fieldError('auth-email','Enter a valid email address.');return false}
+ if(op==='reset')return true;
+ if(!password){fieldError('auth-password',op==='signup'?'Create a password first.':'Enter your password first.');return false}
+ if(op==='signup'){
+  if(password.length<8){fieldError('auth-password','Use at least 8 characters.');return false}
+  if(password!==el('confirm-password').value){fieldError('confirm-password',el('confirm-password').value?'Passwords do not match.':'Re-enter your password.');return false}
+ }
+ return true;
+}
+function authError(e){const code=e?.code,text=errors(e);
+ if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/weak-password'].includes(code)){fieldError('auth-password',code==='auth/weak-password'?text:'Email or password is incorrect. If you use Google, choose Continue with Google.');return}
+ if(['auth/email-already-in-use','auth/invalid-email'].includes(code)){fieldError('auth-email',text);return}
+ if(['INVALID_CODE','INVALID_OR_EXPIRED_CODE'].includes(code)){fieldError('otp-code',text,false);return}
+ status(text);
+}
+async function emailAction(action){
+ if(!auth||submitting)return;
+ const email=el('auth-email').value.trim(),password=el('auth-password').value,op=mode,pending=awaitingCode,userNow=identity;
+ const code=el('otp-code').value;
+ clearErrors();status('');
+ if(!pending&&!checkFields(email,password,op))return;
+ if(pending&&action==='verify'&&!/^\d{6}$/.test(code)){fieldError('otp-code','Enter the six digits from your email.');return}
+ if(action==='submit'&&(pending?!verificationSentAt:op==='signup')){status('Choose Send email code first.');el('send-code').focus();return}
+ if(pending&&action==='submit'&&!/^\d{6}$/.test(code)){fieldError('otp-code','Enter the six digits from your email.');return}
+ if(pending&&action==='send'&&verificationSentAt&&Date.now()-verificationSentAt<60000){status('Please wait a minute before requesting another email.');return}
  let focusCode=false;
  submitting=true;setBusy(true);
  try{
   if(pending){
-   if(verificationSentAt){
-    const code=el('otp-code').value.trim();
-    if(!/^\d{6}$/.test(code)){status('Enter the six digits from your email.');return}
-    await otpRequest(userNow,'verify',{code});el('otp-code').value='';
+   if(action==='verify'||action==='submit'){
+    await otpRequest(userNow,'verify',{code});el('otp-code').value='';paintCode();
    }else if((await sendVerification(userNow)).sent){
-    status('Code sent. Check your inbox and spam folder.');focusCode=true;
+    el('otp-code').value='';paintCode();status('Code sent. Check your inbox and spam folder.');focusCode=true;
    }
   }else if(op==='reset'){
    try{await methods.sendPasswordResetEmail(auth,email,returnToAccount())}catch(e){if(e?.code!=='auth/user-not-found')throw e}
@@ -169,18 +202,17 @@ el('email-form').onsubmit=async e=>{
   }else if(op==='signup'){
    showProfile=false;const {user}=await methods.createUserWithEmailAndPassword(auth,email,password);
    if(identity?.uid!==user.uid)await render(user);
-   el('auth-password').value='';
+   el('auth-password').value='';el('confirm-password').value='';
    if((await sendVerification(user)).sent){status('Code sent. Check your inbox and spam folder.');focusCode=true;}
   }else{
    showProfile=false;await methods.signInWithEmailAndPassword(auth,email,password);el('auth-password').value='';
   }
- }catch(e){status(errors(e))}
- finally{submitting=false;setBusy(false);if(focusCode&&!el('otp-code').disabled)el('otp-code').focus();}
-};
-el('resend').onclick=async()=>{
- if(!identity||submitting||Date.now()-verificationSentAt<60000){status('Please wait a minute before requesting another email.');return}
- setBusy(true);try{await sendVerification(identity);status('Verification email sent.')}catch(e){status(errors(e))}finally{submitting=false;setBusy(false)}
-};
+ }catch(e){authError(e)}
+ finally{submitting=false;setBusy(false);if((focusCode||el('otp-error').textContent)&&!el('otp-code').disabled)el('otp-code').focus();}
+}
+el('email-form').onsubmit=e=>{e.preventDefault();void emailAction('submit')};
+el('send-code').onclick=()=>emailAction(awaitingCode&&verificationSentAt&&/^\d{6}$/.test(el('otp-code').value)?'verify':'send');
+el('resend').onclick=()=>emailAction('send');
 el('verify-logout').onclick=()=>el('logout').click();
 el('google').onclick=async()=>{showProfile=false;setBusy(true);status('Opening Google sign-in…');try{
  const provider=new methods.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});

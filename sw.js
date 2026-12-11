@@ -1,7 +1,7 @@
-const CACHE = 'm-eduworld-cache-v27';
+const CACHE = 'm-eduworld-cache-v28';
 const SHELL = [
     './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js', './vendor/pdfjs-5.6.205/pdf.min.js', './vendor/pdfjs-5.6.205/pdf.worker.min.js',
-    './account.html', './edu-auth.css', './edu-auth.js', './edu-profile.mjs', './edu-account-access.mjs', './edu-release-config.mjs', './edu-auth-config.js', './edu-entry.js', './edu-install.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
+    './account.html', './maruty-account-mark.png', './edu-auth.css', './edu-auth.js', './edu-profile.mjs', './edu-account-access.mjs', './edu-release-config.mjs', './edu-auth-config.js', './edu-entry.js', './edu-install.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
     './catalogue.html','./edu-catalogue.css','./edu-content.mjs','./edu-directory.mjs','./edu-home-content.mjs','./edu-browse.mjs','./edu-legacy-art.mjs',
     './edu-usage-settings.mjs','./edu-usage-settings.css','./edu-analytics-client.mjs',
     './icon-192.png', './icon-512.png', './My-pic.jpeg', './screenshot-desktop.jpg'
