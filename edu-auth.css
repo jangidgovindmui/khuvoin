@@ -321,3 +321,26 @@ html:has(.new-account){background:#e8effb;color-scheme:light}
 @media(max-width:700px) and (prefers-color-scheme:dark){
  .new-account .art-middle p{display:block;font-size:13px;line-height:1.28;margin:1px 0 0}
 }
+
+/* Accessible, responsive code action. */
+.new-account .code-action{
+ color:#fff;border-color:#1d64c8;background:linear-gradient(120deg,#1462cf,#2048b6);
+ box-shadow:0 4px 10px #174caa33;
+}
+@media(prefers-reduced-motion:no-preference){
+ .new-account .code-action{transition:transform .14s ease,box-shadow .14s ease,filter .14s ease}
+ .new-account .code-action:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 5px 13px #174caa53}
+ .new-account .code-action:not(:disabled):active{transform:scale(.97);filter:brightness(.95)}
+}
+@media(prefers-color-scheme:dark){
+ .new-account .auth-art::before{
+  content:"";position:absolute;z-index:1;right:0;top:0;width:min(44%,223px);height:186px;
+  border-radius:0 0 0 100%;background:#fef9ed;pointer-events:none;
+ }
+ .new-account .art-top>span:first-child{
+  -webkit-text-stroke:2px #172942;paint-order:stroke fill;
+ }
+}
+@media(max-width:700px) and (prefers-color-scheme:dark){
+ .new-account .auth-art::before{width:109px;height:108px}
+}
