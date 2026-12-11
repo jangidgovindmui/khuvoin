@@ -11,7 +11,7 @@
 <label>Title<input name="title" required maxlength="120"></label><label>Type<select name="kind"><option value="notes">Notes · PDF</option><option value="syllabus">Syllabus · PDF</option><option value="pyq">Previous Year Questions (PYQ) · PDF</option><option value="practicals">Practicals · PDF</option><option value="assignment">Assignments · PDF</option><option value="important-topics">Important Topics · PDF</option></select></label>
 <label>Semester<input name="semester" type="number" required min="1" max="8" value="1"></label><label>Price in ₹ (0 for free)<input name="price" type="number" required min="0" max="10000" step=".01" value="0"></label></div>
 <label>Description<textarea name="description" maxlength="1600" rows="3"></textarea></label><label>Private file<input name="file" id="file" type="file" accept="application/pdf,.pdf" required></label><small>PDFs only, up to 1.5 MB per file and 20 MB total. Uploading here never publishes the file or turns on payment.</small><button class="primary">Save draft</button></form></section><dialog id="admin-modal" aria-labelledby="admin-modal-title"><div id="admin-modal-body"></div></dialog></div></main></div></div><script type="module">import config from './edu-auth-config.js';
-import { makeConsole } from './edu-admin-console.mjs';
+import { makeConsole } from './edu-admin-console.mjs?v=users-profile-1';
 const ADMIN_ENDPOINT='https://meduworld-admin.marutytechs.workers.dev';
 import {getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';

@@ -223,7 +223,7 @@ export function makeConsole({api,auth,status,task,reauthenticate,onMaterials}){
   const headers=['Registered email','Registration device','Current session devices','Registered','Status','Actions'];
   const section=elem('section','','panel container-table'),table=elem('table','','admin-table'),head=elem('thead'),row=elem('tr');
   for(const h of headers)row.append(elem('th',h));head.append(row);
-  const listing=elem('tbody');table.append(head,listing);section.append(elem('h2','Registered accounts'),table);
+  const listing=elem('tbody');table.append(head,listing);section.append(elem('h2','Registered accounts'),elem('p','Open Full details beside an account to see its saved student profile.','muted'),table);
   const load=button('Load more',b=>void task(()=>pull(next),b));section.append(load);
   let next=null;
   async function pull(cursor){
@@ -236,7 +236,7 @@ export function makeConsole({api,auth,status,task,reauthenticate,onMaterials}){
     tds.forEach((v,i)=>{const td=elem('td',v);td.dataset.label=headers[i];line.append(td)});
     const action=elem('td');
     action.append(actions(
-     button('Full details',()=>void task(()=>userDetails(u.uid)),'mini'),
+     button('Full details',()=>void userDetails(u.uid,u.email),'mini primary'),
      button(u.status==='blocked'?'Unblock':'Temp block',()=>blockUser(u),'mini'),
      button('Sign out sessions',()=>revokeUser(u),'mini'),
      button('Delete user',()=>deleteUser(u),'mini danger')
@@ -247,15 +247,33 @@ export function makeConsole({api,auth,status,task,reauthenticate,onMaterials}){
   await pull();
   if(mark===index)area.replaceChildren(section);
  }
- async function userDetails(uid){
-  const {user:u}=await userApi(uid);
-  if(current!=='users')return;
-  const d=elem('dl','','detail-grid'),photo=safeUrl(u.photoUrl,['https://lh3.googleusercontent.com','https://lh4.googleusercontent.com','https://lh5.googleusercontent.com','https://lh6.googleusercontent.com']);
-  const children=[];
-  if(photo){const img=elem('img','','profile-pic');img.src=photo;img.referrerPolicy='no-referrer';img.alt='Account photo';children.push(img)}
-  for(const [k,label] of Object.entries(profileLabels))d.append(elem('dt',label),elem('dd',display(u.profile?.[k]||u[k])));
-  children.push(d,actions(...(u.profile?[button('Edit profile',()=>editUser(u),'primary')]:[]),button('Close',close)));
-  dialog(u.displayName||u.email||'Account details',u.email||'Email not recorded',children);
+ async function userDetails(uid,email){
+  const mark=index, actor=auth.currentUser;
+  const pending=elem('p','Loading saved profile…','muted');
+  pending.setAttribute('role','status');
+  dialog('Account details',display(email),[pending,actions(button('Close',close))]);
+  const stillOpen=()=>mark===index&&auth.currentUser===actor&&modal.open&&body.contains(pending);
+  try{
+   const {user:u}=await userApi(uid,'',{signal:AbortSignal.timeout(10000)});
+   if(!stillOpen())return;
+   if(!u||u.uid!==uid)throw Error('This account’s profile could not be loaded.');
+   const d=elem('dl','','detail-grid'),photo=safeUrl(u.photoUrl,['https://lh3.googleusercontent.com','https://lh4.googleusercontent.com','https://lh5.googleusercontent.com','https://lh6.googleusercontent.com']);
+   const children=[];
+   if(photo){const img=elem('img','','profile-pic');img.src=photo;img.referrerPolicy='no-referrer';img.alt='Account photo';children.push(img)}
+   const profileMessage={saved:'Saved student profile',legacy:'Older student profile. Only fields saved at the time are available.','not-saved':'This account has not saved a student profile yet.'}[u.profileStatus]||'Student profile';
+   children.push(elem('p',profileMessage,'muted'));
+   for(const [k,label] of Object.entries(profileLabels)){
+    const v=u.profile?.[k]??u[k];
+    d.append(elem('dt',label),elem('dd',v===null||v===undefined||v===''||v===0?'Not provided':String(v)));
+   }
+   children.push(d,actions(...((u.profileStatus==='saved'||(!u.profileStatus&&u.profile))?[button('Edit profile',()=>editUser(u),'primary')]:[]),button('Close',close)));
+   dialog(u.displayName||'Account details',u.email||'Email not recorded',children);
+  }catch{
+   if(stillOpen())dialog('Account details',display(email),[
+    elem('p','Saved profile could not be loaded. Try again.','muted'),
+    actions(button('Retry',()=>void userDetails(uid,email),'primary'),button('Close',close))
+   ]);
+  }
  }
  function editUser(u){
   const f=elem('form');
