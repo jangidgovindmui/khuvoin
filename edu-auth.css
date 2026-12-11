@@ -277,10 +277,7 @@ html:has(.new-account){background:#e8effb;color-scheme:light}
  .new-account .art-inner h1{max-width:none;text-shadow:none}
  .new-account .art-inner p{margin:0}
  .new-account .art-top .partner-mark{
-  background:transparent;box-shadow:none;border-radius:0;mix-blend-mode:screen;
- }
- .new-account .art-top .partner-mark img{
-  filter:grayscale(1) invert(1) brightness(1.25) contrast(1.25);
+  background:transparent;box-shadow:none;border-radius:0;mix-blend-mode:normal;
  }
  .new-account .art-lamp{
   left:var(--spot-x);top:0;width:91px;height:32px;
@@ -315,4 +312,11 @@ html:has(.new-account){background:#e8effb;color-scheme:light}
 }
 @media(max-width:700px) and (max-height:700px) and (prefers-color-scheme:dark){
  .new-account .auth-art{--spot-x:35.5px}
+}
+
+@media(prefers-color-scheme:dark){
+ .new-account .art-top>span:first-child{position:relative;left:50%;transform:translateX(-50%);white-space:nowrap}
+}
+@media(max-width:700px) and (prefers-color-scheme:dark){
+ .new-account .art-middle p{display:block;font-size:13px;line-height:1.28;margin:1px 0 0}
 }
