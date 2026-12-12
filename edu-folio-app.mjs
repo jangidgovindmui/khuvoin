@@ -80,13 +80,15 @@ function subjectTile(subject,href,customArt){
  label.append(elem('h3',name),elem('p',subject.count?subject.count+' '+(subject.count===1?'material':'materials'):'Open subject'));
  tile.append(art,label);return tile;
 }
-function classroomEnd(scroll){
+function reservedAd(){
  const ad=elem('aside','','box classroom-ad-reserved');ad.setAttribute('aria-label','Advertisement');
- ad.append(elem('p','ADVERTISEMENT','kicker'),elem('h2','Reserved for ads'));
- const credit=elem('footer','','classroom-credit');
- credit.append(elem('span','Developed by '),elem('strong','Maruty Techs','classroom-credit-brand'),elem('p','Made with care.','classroom-credit-note'));
- scroll.append(ad,credit);
+ ad.append(elem('p','ADVERTISEMENT','kicker'),elem('h2','Reserved for ads'));return ad;
 }
+function appCredit(){
+ const credit=elem('footer','','classroom-credit');
+ credit.append(elem('span','Developed by '),elem('strong','Maruty Techs','classroom-credit-brand'),elem('p','Made with care.','classroom-credit-note'));return credit;
+}
+function classroomEnd(scroll){scroll.append(reservedAd(),appCredit());}
 function classroom(path){
  const top=elem('header','','hero brand-card classroom-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png'),pencil=link('',edit,'classroom-hero-edit icon-btn');
  brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
@@ -173,12 +175,13 @@ function dashboard(path){
  room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Room','./study-room.html','btn'));
  games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),mark('Open Gaming Room','./gaming-room.html','btn'));
  learn.append(shortcutArtwork('classroom'));room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
- study.append(learn,room,games);main.append(hero,noticeBoard(),study);
+ study.append(learn,room,games);main.append(hero,noticeBoard(),study,reservedAd());
  const update=updatesBox();if(update)main.append(update);
  const shelf=elem('div','','grid');main.append(elem('h2','Explore study materials','section-head'),shelf);
  for(const [key,title,desc] of [['university','Universities','Browse programmes and semesters'],['board','Boards','Find your class materials'],['exam','Exam prep','Explore practice materials'],['book','Books','Visit the reference shelf']]){
   shelf.append(card(title,desc,catalogueHref(key),'library',content?artwork(content,keyFor('area',key)):''));
  }
+ main.append(appCredit());
 }
 function profilePage(){
  const session=window.eduFolioSession?.own();
