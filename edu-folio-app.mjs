@@ -181,7 +181,12 @@ function alerts(){
 }
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=()=>panel.close();
 $('page-back').onclick=()=>{location.hash='classroom';};
-panel.addEventListener('click',e=>{if(e.target.closest('a'))panel.close();});
+panel.addEventListener('click', e=>{
+ if(e.target.closest?.('a')){panel.close();return;}
+ if(e.target!==panel||panel.className!=='navigation-panel')return;
+ const {left,right,top,bottom}=panel.getBoundingClientRect();
+ if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)panel.close();
+});
 window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0);});
 let started=false;
 function start(data){
