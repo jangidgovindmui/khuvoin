@@ -2,6 +2,20 @@ import config from './edu-auth-config.js';
 import { checkAccountAccess } from './edu-account-access.mjs';
 import { LEARNER_COLLECTION, COURSES, STATES, normalizeLearner, readLearner } from './edu-profile.mjs';
 const el=id=>document.getElementById(id);
+const openLoader=text=>{
+ const loader=el('edu-loading'),label=el('edu-load-note');
+ if(label)label.textContent=text;
+ if(loader)loader.hidden=false;
+};
+const closeLoader=()=>{const loader=el('edu-loading');if(loader)loader.hidden=true;};
+function buttonProgress(id,label){
+ const button=el(id);
+ button.setAttribute('data-edu-progress','');
+ button.setAttribute('aria-busy','true');
+ status(label);
+ return ()=>{button.removeAttribute('data-edu-progress');button.removeAttribute('aria-busy');
+  for(const id of ['status','auth-feedback'])if(el(id).textContent===label)el(id).textContent='';};
+}
 const status=text=>{el('status').textContent=el('entry').hidden?text:'';el('auth-feedback').textContent=el('entry').hidden?'':text;};
 const fieldErrors={'auth-email':'email-error','auth-password':'password-error','confirm-password':'confirmation-error','otp-code':'otp-error'};
 function fieldError(id,message,focus=true){const box=el(fieldErrors[id]);box.textContent=message;box.hidden=!message;el(id).setAttribute('aria-invalid',String(!!message));if(message&&focus&&!el(id).disabled)el(id).focus()}
@@ -15,6 +29,7 @@ let showProfile=entry.get('view')==='profile', awaitingCode=false, submitting=fa
 const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
  if(!identity)return;
+ openLoader('Getting your study desk ready…');
  const path=new URL('./index.html',location.href);
  if(profile?.course==='B.Sc'&&Number.isInteger(profile.semester)&&profile.semester>=1&&profile.semester<=6)path.searchParams.set('sem',String(profile.semester));
  if(entry.get('next')==='subjects')path.hash='subjects';
@@ -90,6 +105,7 @@ async function render(user){
  el('auth-modes').hidden=awaitingCode;el('auth-email').readOnly=awaitingCode;
  el('email-submit').hidden=false;
  if(awaitingCode){
+   closeLoader();
    el('auth-title').textContent='Verify your email';
    el('auth-intro').textContent='One last step to create your student account.';
    el('auth-email').value=user.email||'';el('auth-password').value='';
@@ -98,25 +114,25 @@ async function render(user){
    if(!wasAwaitingCode){el('otp-code').value='';paintCode();}
    status(verificationSentAt?'Check your inbox for the 6-digit code.':'Send a code to verify your email.');setBusy(submitting);return;
  }
- if(!user){if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status(entry.get('reason')==='session-ended'?'Your session ended or this account is temporarily unavailable.':'');setBusy(false);return}
+ if(!user){closeLoader();if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status(entry.get('reason')==='session-ended'?'Your session ended or this account is temporarily unavailable.':'');setBusy(false);return}
  el('identity').textContent=user.email||'Account connected';
  el('profile-title').textContent='Set up your student profile';el('student').reset();toggleFields();el('displayName').value=(user.displayName||'').slice(0,60);
- status('Checking your saved profile…');setBusy(true);
+ openLoader('Getting your study desk ready…');setBusy(true);
  try{
    if(!await checkAccountAccess(user)){
-     await methods.signOut(auth);status('Your session ended or this account is temporarily unavailable.');return;
+     await methods.signOut(auth);closeLoader();status('Your session ended or this account is temporarily unavailable.');return;
    }
    const gate=await readLearner(methods,db,user.uid);if(mark!==revision)return;
    savedProfile=gate.profile;
    if(savedProfile&&!showProfile){finish(savedProfile,true);return}
-   el('account').hidden=false;
+   closeLoader();el('account').hidden=false;
    if(savedProfile){
       fillProfile(savedProfile);el('profile-title').textContent=gate.modern?'Your student profile':'Complete your student profile';el('open-home').hidden=false;
    }
    status('');
  }catch(e){
    if(mark===revision){
-    el('account').hidden=false;
+    closeLoader();el('account').hidden=false;
     status(errors(e)+' If the problem continues, sign out and try again.');
    }
  }finally{if(mark===revision)setBusy(false)}
@@ -173,7 +189,7 @@ function authError(e){const code=e?.code,text=errors(e);
  if(['INVALID_CODE','INVALID_OR_EXPIRED_CODE'].includes(code)){fieldError('otp-code',text,false);return}
  status(text);
 }
-async function emailAction(action){
+async function emailAction(action,progressTarget){
  if(!auth||submitting)return;
  const email=el('auth-email').value.trim(),password=el('auth-password').value,op=mode,pending=awaitingCode,userNow=identity;
  const code=el('otp-code').value;
@@ -185,6 +201,8 @@ async function emailAction(action){
  if(pending&&action==='send'&&verificationSentAt&&Date.now()-verificationSentAt<60000){status('Please wait a minute before requesting another email.');return}
  let focusCode=false;
  submitting=true;setBusy(true);
+ const label=action==='send'?'Sending email code…':(action==='verify'||pending)?'Verifying code…':op==='reset'?'Sending reset link…':'Signing in…';
+ const stopProgress=buttonProgress(progressTarget||(action==='submit'?'email-submit':'send-code'),label);
  try{
   if(pending){
    if(action==='verify'||action==='submit'){
@@ -203,35 +221,35 @@ async function emailAction(action){
   }else{
    showProfile=false;await methods.signInWithEmailAndPassword(auth,email,password);el('auth-password').value='';
   }
- }catch(e){authError(e)}
- finally{submitting=false;setBusy(false);if((focusCode||el('otp-error').textContent)&&!el('otp-code').disabled)el('otp-code').focus();}
+ }catch(e){status('');authError(e)}
+ finally{stopProgress();submitting=false;setBusy(false);if((focusCode||el('otp-error').textContent)&&!el('otp-code').disabled)el('otp-code').focus();}
 }
 el('email-form').onsubmit=e=>{e.preventDefault();void emailAction('submit')};
 el('send-code').onclick=()=>emailAction(awaitingCode&&verificationSentAt&&/^\d{6}$/.test(el('otp-code').value)?'verify':'send');
-el('resend').onclick=()=>emailAction('send');
+el('resend').onclick=()=>emailAction('send','resend');
 el('verify-logout').onclick=()=>el('logout').click();
-el('google').onclick=async()=>{showProfile=false;setBusy(true);status('Opening Google sign-in…');try{
+el('google').onclick=async()=>{showProfile=false;setBusy(true);const stopProgress=buttonProgress('google','Opening Google sign-in…');try{
  const provider=new methods.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
  await methods.signInWithPopup(auth,provider);
-}catch(e){status(errors(e));setBusy(false)}};
+}catch(e){status(errors(e));setBusy(false)}finally{stopProgress()}};
 el('student').onsubmit=async e=>{e.preventDefault();if(!identity)return;const uid=identity.uid,mark=revision;
  let fields;
  try{fields=normalizeLearner(Object.fromEntries(new FormData(el('student'))))}catch(e){status(e.message);return}
  const ref=methods.doc(db,LEARNER_COLLECTION,uid);
- setBusy(true);status('Saving…');
+ setBusy(true);const stopProgress=buttonProgress('save','Saving profile…');
  try{await methods.runTransaction(db,async tx=>{
     const last=await tx.get(ref);const createdAt=last.exists()?last.data().createdAt:methods.serverTimestamp();
     tx.set(ref,{...fields,createdAt,updatedAt:methods.serverTimestamp()},{merge:true});
  });if(mark===revision){savedProfile=fields;el('profile-title').textContent='Your student profile';el('open-home').hidden=false;status('Profile saved. Opening M-EDUWORLD…');finish(fields,true);}}
  catch(e){if(mark===revision)status(errors(e))}
- finally{if(mark===revision)setBusy(false)}
+ finally{stopProgress();if(mark===revision)setBusy(false)}
 };
 el('open-home').onclick=()=>finish(savedProfile);
 el('logout').onclick=async()=>{setBusy(true);try{await methods.signOut(auth);showProfile=false;}catch(e){status(errors(e));setBusy(false)}};
-if(!config){el('entry').hidden=false;el('google').disabled=true;el('email-submit').disabled=true;status('Google sign-in will be available once M-EDUWORLD account setup is complete.');}
+if(!config){closeLoader();el('entry').hidden=false;el('google').disabled=true;el('email-submit').disabled=true;status('Google sign-in will be available once M-EDUWORLD account setup is complete.');}
 else {
  try{
   const [app,a,f]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')]);
-  const client=app.initializeApp(config);auth=a.getAuth(client);db=f.getFirestore(client);methods={...a,...f};a.onAuthStateChanged(auth,render,e=>status(errors(e)));
- }catch {el('entry').hidden=false;el('google').disabled=true;el('email-submit').disabled=true;status('Could not load Google sign-in. Check your connection and reload.');}
+  const client=app.initializeApp(config);auth=a.getAuth(client);db=f.getFirestore(client);methods={...a,...f};a.onAuthStateChanged(auth,render,e=>{closeLoader();el('entry').hidden=false;status(errors(e));});
+ }catch {closeLoader();el('entry').hidden=false;el('google').disabled=true;el('email-submit').disabled=true;status('Could not load Google sign-in. Check your connection and reload.');}
 }

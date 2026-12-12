@@ -1,6 +1,11 @@
 (() => {
     const root=document.documentElement;
     root.style.visibility='hidden';
+    const reveal=()=>{
+        const loader=document.getElementById('edu-loading');
+        if(loader)loader.hidden=true;
+        root.style.visibility='';
+    };
     const account=new URL('./account.html',location.href);
     account.searchParams.set('from','home');
     if(location.hash==='#subjects')account.searchParams.set('next','subjects');
@@ -29,7 +34,7 @@
             if(!user||!(user.emailVerified||user.providerData.some(p=>p.providerId==='google.com'))){clearTimeout(timer);redirect();return}
             const offlineReader=location.pathname.endsWith('/downloads.html') ||
                 (location.pathname.endsWith('/materials.html')&&params.has('download'));
-            if(offlineReader&&!navigator.onLine){clearTimeout(timer);root.style.visibility='';return}
+            if(offlineReader&&!navigator.onLine){clearTimeout(timer);reveal();return}
             if(!await checkAccountAccess(user)){
                 clearTimeout(timer);await sdk.signOut(auth);account.searchParams.set('reason','session-ended');redirect();return;
             }
@@ -41,7 +46,7 @@
                 if(saved.profile[k]!=null)academic[k]=saved.profile[k];
             window.eduProfile=Object.freeze(academic);
             window.dispatchEvent(new CustomEvent('edu:profile',{detail:window.eduProfile}));
-            root.style.visibility='';
+            reveal();
             void import('./edu-usage-settings.mjs').then(m=>m.mountUsageSettings(user,window.eduProfile)).catch(()=>{});
             if(accountServiceAvailable){
                 let checking=false;
