@@ -209,3 +209,11 @@ body>.head .top-icon:focus-visible{outline:2px solid var(--focus);outline-offset
 
 @media(min-width:950px){.dashboard-shortcuts{grid-template-columns:1.25fr 1fr 1fr}}
 @media(min-width:721px) and (max-width:949px){.dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-shortcuts>article:first-child{grid-column:1/-1}}
+
+.dashboard-shortcuts>article{position:relative;isolation:isolate;overflow:hidden;padding-right:40%;min-height:132px}
+.dashboard-shortcuts .shortcut-art{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:min(34%,130px);pointer-events:none;z-index:-1;color:var(--shortcut-ink,var(--accent))}
+.dashboard-shortcuts .shortcut-art svg{display:block;width:100%;height:auto;stroke-width:2;overflow:visible}
+.dashboard-shortcuts .shortcut-art-disc{fill:currentColor;stroke:none;opacity:.12}
+.shortcut-art-classroom{--shortcut-ink:#3267ab}.shortcut-art-study{--shortcut-ink:#257876}.shortcut-art-gaming{--shortcut-ink:#6453b6}
+@media(prefers-color-scheme:dark){.shortcut-art-classroom{--shortcut-ink:#9cc7ff}.shortcut-art-study{--shortcut-ink:#87d9ca}.shortcut-art-gaming{--shortcut-ink:#c6b9f9}}
+@media(max-width:350px),(min-width:721px) and (max-width:1100px){.dashboard-shortcuts>article{padding-right:34%}.dashboard-shortcuts .shortcut-art{width:29%;right:7px}}

@@ -121,6 +121,18 @@ function legacyCount(name){
  if(!ord||typeof resourcesData==='undefined')return 0;
  return resourcesData.filter(r=>String(r.course).toLowerCase()==='b.sc'&&String(r.semester).toLowerCase()===ord+' sem'&&String(r.subject).toLowerCase()===name.toLowerCase()&&/^https:\/\//i.test(r.link||'')).length;
 }
+const dashboardArtwork={
+ classroom:['M23 11h94v46H23zM35 22h70v22H35zM47 30h28m-28 7h39M60 57v10m20-10v10M11 80h50v9H11zm5 9v9m40-9v9m23-18h50v9H79zm5 9v9m40-9v9'],
+ study:['M12 15h43v58H12zM12 44h43m-35-22v16m9-16v16m9-13v13m8-16v16m-26 14v15m10-13v13m9-15v15m6-14v14M64 70h65v7H64zm6 7v20m53-20v20M86 70l5-11h12l5 11M102 64V36l12-12m-6 0 10 8 7-8-10-9M83 87h25v10'],
+ gaming:['M30 38h80c10 0 17 8 21 19l5 20c3 13-9 21-19 12l-17-15H40L23 89C13 98 1 90 4 77l5-20c4-11 11-19 21-19zM29 58h22M40 47v22m62-13h1m13 11h1m4-14h1m-12-8h1m-52 9h8m7 0h8M70 38V26q0-9 10-9h15m-28 4-7-6m-10 7-3-8m62 10 8-8'],
+};
+function shortcutArtwork(key){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 140 105');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ const backdrop=document.createElementNS(ns,'circle');backdrop.setAttribute('cx','74');backdrop.setAttribute('cy','56');backdrop.setAttribute('r','49');backdrop.setAttribute('class','shortcut-art-disc');svg.append(backdrop);
+ for(const d of dashboardArtwork[key]){const shape=document.createElementNS(ns,'path');shape.setAttribute('d',d);svg.append(shape);}
+ const art=elem('span','','shortcut-art shortcut-art-'+key);art.append(svg);return art;
+}
 function dashboard(path){
  const hero=elem('section','','hero brand-card'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');brand.alt='MARUTY';brand.width=56;brand.height=56;
  corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Continue what you started, then see what’s next.'));
@@ -128,6 +140,7 @@ function dashboard(path){
  learn.append(elem('p','CONTINUE LEARNING','kicker'),elem('h2',path.valid?'Your Classroom':'Set up your Classroom'),elem('p',path.label||'Finish your student profile to see your subjects.'),mark('Open Classroom','#classroom','btn'));
  room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Room','./study-room.html','btn'));
  games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),mark('Open Gaming Room','./gaming-room.html','btn'));
+ learn.append(shortcutArtwork('classroom'));room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
  study.append(learn,room,games);main.append(hero,noticeBoard(),study);
  const update=updatesBox();if(update)main.append(update);
  const shelf=elem('div','','grid');main.append(elem('h2','Explore study materials','section-head'),shelf);
