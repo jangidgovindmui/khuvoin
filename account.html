@@ -20,7 +20,7 @@
 <label>Mobile number<input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" required aria-describedby="mobile-help"><small id="mobile-help">Visible only to you and authorized admins. No SMS or OTP is sent.</small></label>
 <label>How do you study?<select id="kind" name="kind" required><option value="">Choose one</option><option value="school">School</option><option value="college">College / University</option><option value="self">Self-study</option><option value="exam">Government exam</option></select></label>
 <label data-profile-for="school" hidden>Board<input id="board" name="board" maxlength="100" placeholder="e.g. RBSE or CBSE"></label>
-<label data-profile-for="college self" hidden>University<input id="university" name="university" maxlength="100" placeholder="e.g. University of Rajasthan"></label>
+<label data-profile-for="college self" hidden>University<select id="university" name="university"><option value="">Choose university</option><option value="University of Rajasthan">University of Rajasthan</option></select></label>
 <label data-profile-for="school college" hidden><span id="institution-label">School or college name</span><input id="institution" name="institution" maxlength="100" autocomplete="organization"></label>
 <label data-profile-for="school" hidden>Class<select id="grade" name="grade"><option value="">Choose class</option></select></label>
 <label data-profile-for="college self" hidden>Course<select id="course" name="course"><option value="">Choose course</option></select></label>
@@ -32,4 +32,4 @@
 <button id="save" class="primary" type="submit">Save profile</button></form>
 <nav aria-label="Account actions"><button id="open-home" class="secondary" type="button" hidden>Open M-EDUWORLD</button><button id="logout" type="button" class="secondary" hidden>Sign out</button></nav></div>
 <p id="status" aria-live="polite" role="status"></p>
-</section></main><script type="module" src="./edu-auth.js?v=folio-1"></script></body></html>
+</section></main><script type="module" src="./edu-auth.js?v=folio-2"></script></body></html>

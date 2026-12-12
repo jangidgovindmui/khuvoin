@@ -66,8 +66,24 @@ function toggleFields(){
 }
 for(const id of ['kind','course','period-mode'])el(id).addEventListener('change',toggleFields);
 toggleFields();
+function clearSavedUniversityChoice(){
+ for(const option of el('university').querySelectorAll('[data-saved-university]'))option.remove();
+}
+function fillSavedUniversity(value){
+ const field=el('university');
+ clearSavedUniversityChoice();
+ const clean=String(value??'').trim();
+ const aliases=['university of rajasthan','rajasthan university','university of rajasthan, jaipur','uniraj','uor'];
+ const next=aliases.includes(clean.toLowerCase())?'University of Rajasthan':clean;
+ if(next&&![...field.options].some(option=>option.value===next)){
+  const existing=new Option(next+' (saved)',next);
+  existing.dataset.savedUniversity='yes';field.add(existing);
+ }
+ field.value=next;
+}
 function fillProfile(p){
- for(const key of ['displayName','mobile','kind','board','university','institution','grade','course','semester','year','exam','district','state']){
+ fillSavedUniversity(p.university);
+ for(const key of ['displayName','mobile','kind','board','institution','grade','course','semester','year','exam','district','state']){
   const field=el(key), value=p[key];
   if(value!=null&&value!==' '&&(typeof value!=='number'||value>0))field.value=String(value);
  }
@@ -104,6 +120,7 @@ const errors=e=>({
 })[e?.code]||'Could not finish that action. Try again.';
 async function render(user){
  const mark=++revision, previous=identity?.uid;identity=user;savedProfile=null;
+ if(previous!==user?.uid){clearSavedUniversityChoice();el('university').value='';}
  if(!user||previous!==user.uid)verificationSentAt=user?sentAt(user.uid):0;
  const wasAwaitingCode=awaitingCode;
  awaitingCode=!!user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password');
