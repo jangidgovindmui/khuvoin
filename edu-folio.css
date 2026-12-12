@@ -175,7 +175,9 @@ dialog.notifications-panel{width:min(330px,calc(100vw - 22px));min-width:0;max-h
 .classroom-subject-card:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.classroom-subject-card,.classroom-subject-card svg{transition:none}.classroom-subject-card:hover,.classroom-subject-card:active,.classroom-subject-card:hover svg{transform:none}}
 
-body>.head{position:sticky;top:0;z-index:8;background:var(--paper)}
+body>.head{position:sticky;top:0;z-index:8;background:var(--maruty-paper);color:#172b49;border-color:#e0d9c8}
+body>.head .top-icon,body>.head .brand img{background:#fffdf7;border-color:#d9cfb9;color:#172b49}
+body>.head .top-icon:hover{background:#f3e8d4}
 .classroom-hero{padding-right:clamp(82px,16vw,142px)}
 .classroom-hero h1{overflow-wrap:anywhere}
 .classroom-hero .classroom-path{color:var(--muted);max-width:55ch;margin:0}
@@ -198,3 +200,5 @@ body>.head{position:sticky;top:0;z-index:8;background:var(--paper)}
 .classroom-subject-card .subject-card-label h3{font-size:clamp(1.1rem,3.6vw,1.3rem);line-height:1.16}
 
 .classroom-credit-brand{font:700 .96rem/1.2 ui-serif,Georgia,Cambria,serif;letter-spacing:.045em;color:var(--ink)}
+
+.classroom-credit-note{margin:3px 0 0;color:var(--muted);font-size:.73rem;font-weight:500}

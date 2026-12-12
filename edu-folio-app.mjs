@@ -84,7 +84,7 @@ function classroomEnd(scroll){
  const ad=elem('aside','','box classroom-ad-reserved');ad.setAttribute('aria-label','Advertisement');
  ad.append(elem('p','ADVERTISEMENT','kicker'),elem('h2','Reserved for ads'));
  const credit=elem('footer','','classroom-credit');
- credit.append(elem('span','Developed by '),elem('strong','Maruty Techs','classroom-credit-brand'));
+ credit.append(elem('span','Developed by '),elem('strong','Maruty Techs','classroom-credit-brand'),elem('p','Made with care.','classroom-credit-note'));
  scroll.append(ad,credit);
 }
 function classroom(path){
