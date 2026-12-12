@@ -219,3 +219,9 @@ body>.head .top-icon:focus-visible{outline:2px solid var(--focus);outline-offset
 @media(max-width:350px),(min-width:721px) and (max-width:1100px){.dashboard-shortcuts>article{padding-right:34%}.dashboard-shortcuts .shortcut-art{width:29%;right:7px}}
 
 .dashboard-shortcuts .shortcut-art-classroom svg,.dashboard-shortcuts .shortcut-art-study svg,.dashboard-shortcuts .shortcut-art-gaming svg{stroke-width:1.45}
+
+.folio-catalogue.edu-hub{--ink:var(--folio-ink);--muted:var(--folio-muted);--paper:var(--folio-paper);--line:var(--folio-line);--accent:var(--folio-accent)}
+body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper);--folio-line:var(--line);--folio-accent:var(--accent)}
+.folio-catalogue.edu-hub .edu-tile,.folio-catalogue.edu-hub .edu-material{background:var(--paper)}
+.folio-catalogue.edu-hub .edu-has-art::before{background:linear-gradient(0deg,var(--paper),transparent 100%)}
+.folio-catalogue .edu-kicker,.folio-catalogue .edu-crumbs a{color:var(--accent)}

@@ -1,11 +1,12 @@
 import {getContent,isUniRajBA,uniRajBASubjects,isUniRajBCA,uniRajBCASubjects,bcaSchemeNote,scoped} from './edu-content.mjs?v=programmes-1';
 import {courseKey,programmeTracks,selectedTrack,programmeId,programmeCatalogueCourse,matchesProgrammeMaterial} from './edu-uor-programmes.mjs?v=programmes-1';
 import {
-  artwork,catalogueHref,chapters,classFor,elem,keyFor,labels,legacyCompatible,legacyLink,link,
+  artwork,catalogueHref as externalCatalogueHref,chapters,classFor,elem,keyFor,labels,legacyCompatible,legacyLink,link,
   missing,normal,periodFor,renderMaterials,selection,strings,tile
 } from './edu-directory.mjs';
 
-const request=new URLSearchParams(location.search), main=document.getElementById('edu-catalog-main');
+export function renderCatalogue(main,search,content,{catalogueHref=externalCatalogueHref,navigate=url=>location.assign(url),libraryHome='./index.html#other-materials',inApp=false}={}){
+const request=new URLSearchParams(search);
 const allowed=Object.keys(labels);
 const area=allowed.includes(request.get('area'))?request.get('area'):'';
 const values={};
@@ -14,12 +15,7 @@ for(const k of ['university','course','board','grade','exam','stage','period','s
   if(v && v.length<=180)values[k]=v;
 }
 const href=(overrides={})=>catalogueHref(area,{...values,...overrides});
-const to=url=>location.assign(url);
-const pendingText=main.querySelector('.edu-route-loading .edu-load-note');
-if(pendingText)pendingText.textContent=values.subject?'Loading subject…':values.period?'Loading semester…':values.course?'Loading course…':values.university?'Loading university…':area==='university'?'Loading universities…':'Loading the library…';
-main.setAttribute('aria-busy','true');
-const content=await getContent();
-main.setAttribute('aria-busy','false');
+const to=navigate;
 const courseImages=new Set(['ba','bsc','bca','bcom','bba','bva','bdes','bpa','llb','ballb-hons','bed','ma','msc','mcom','mca','mba','llm','med','mped','mtech']);
 const programmeLevels={
   UG:new Set(['ba','bsc','bca','bcom','bba','bva','bdes','bpa','llb','ballb(hons)','bed']),
@@ -100,7 +96,7 @@ function drawDirectory() {
   const known=[...matching.values()].sort((a,b)=>a.localeCompare(b,'en-IN'));
   const selected=values[key];
   const crumbs=elem('nav','','edu-crumbs');crumbs.setAttribute('aria-label','Breadcrumbs');
-  crumbs.append(link('Other Materials','./index.html#other-materials'),elem('span','›'),link(labels[area],catalogueHref(area)));
+  crumbs.append(link('Library',libraryHome),elem('span','›'),link(labels[area],catalogueHref(area)));
   if(selected)crumbs.append(elem('span','›'),link(selected,catalogueHref(area,{[key]:selected})));
   if(area==='university'&&values.course)crumbs.append(elem('span','›'),link(values.course,catalogueHref(area,{university:selected,course:values.course})));
   const title=values.subject || (area==='university'&&values.course) || selected || labels[area];
@@ -231,11 +227,23 @@ function drawDirectory() {
   for(const subject of subjects) {
     const count=scoped(list,{subject,access:values.access}).length;
     const legacyCount=linkedLegacyCount(legacySemester,subject,values.access);
-    const destination=!count&&legacySemester&&legacyCount?legacyLink('subject',legacySemester,subject,values.access):href({subject});
+    const destination=!inApp&&!count&&legacySemester&&legacyCount?legacyLink('subject',legacySemester,subject,values.access):href({subject});
     const total=count+legacyCount;
     const description=total?total+' '+(total===1?'material':'materials'):(content.available?'No material yet':'Published materials unavailable');
     const background=artwork(content,keyFor('subject',selected,values.course,subject))||(legacySemester?artwork(content,keyFor('subject','b.sc',subject)):'');
     grid.append(tile(subject,description,destination,'subject',background));
   }
   main.append(grid);
+}
+
+}
+const directMain=document.getElementById('edu-catalog-main');
+if(directMain){
+ const search=location.search,params=new URLSearchParams(search);
+ const pendingText=directMain.querySelector('.edu-route-loading .edu-load-note');
+ if(pendingText)pendingText.textContent=params.has('subject')?'Loading subject…':params.has('period')?'Loading semester…':params.has('course')?'Loading course…':params.has('university')?'Loading university…':params.get('area')==='university'?'Loading universities…':'Loading the library…';
+ directMain.setAttribute('aria-busy','true');
+ getContent().then(content=>{
+  directMain.setAttribute('aria-busy','false');renderCatalogue(directMain,search,content);
+ });
 }

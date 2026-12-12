@@ -4,10 +4,13 @@ import {studyPath} from './edu-folio-data.mjs';
 const $=id=>document.getElementById(id);
 const main=$('content'),panel=$('panel');
 const paths={classroom:'M4 5h16v13H4zM8 20h8M8 9h8m-8 4h5',dashboard:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',library:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',downloads:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0',study:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v6l4 2',games:'M7 7h10q3 0 4 4l1 4q0 3-3 2l-3-3H8l-3 3q-3 1-3-2l1-4q1-4 4-4zm0 3v4m-2-2h4m7-2h1m2 3h1',edit:'M4 16.5V20h3.5L19 8.5 15.5 5zM13.5 7l3.5 3.5m-1.5-5 1.3-1.3a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8.5'};
-const nav=[['Classroom','#classroom','classroom'],['Dashboard','#dashboard','dashboard'],['Library','./catalogue.html','library'],['Downloads','./downloads.html','downloads'],['Profile','#profile','profile']];
+const nav=[['Classroom','#classroom','classroom'],['Dashboard','#dashboard','dashboard'],['Library','#library','library'],['Downloads','./downloads.html','downloads'],['Profile','#profile','profile']];
 const edit='./account.html?view=profile&return=folio-profile';
 let profile=null,content=null,seen=false,adIndex=0;
-const current=()=>['dashboard','profile'].includes(location.hash.slice(1))?location.hash.slice(1):'classroom';
+const current=()=>{const route=location.hash.slice(1).split('?')[0];return ['dashboard','profile','library'].includes(route)?route:'classroom';};
+const localCatalogueHref=(kind,fields)=>'#library'+catalogueHref(kind,fields).slice(catalogueHref(kind,fields).indexOf('?'));
+let catalogueRenderer=null,catalogueUnavailable=false;
+let libraryReturn='classroom';
 function icon(k){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',paths[k]||paths.library);svg.append(path);return svg;
@@ -107,7 +110,7 @@ function classroom(path){
   const shelf=elem('div','','grid');
   for(const s of path.subjects){
    const h=s.legacy&&s.count===legacyCount(s.name)?legacyLink('subject',profile.semester,s.name):
-      catalogueHref(path.area,{...path.fields,subject:s.name,variant:s.variant});
+      localCatalogueHref(path.area,{...path.fields,subject:s.name,variant:s.variant});
    shelf.append(subjectTile(s,h,content?artwork(content,keyFor('subject',path.fields.university||path.fields.board||path.fields.exam,path.fields.course,s.name)):''));
   }
   scroll.append(shelf);
@@ -167,6 +170,33 @@ function shortcutArtwork(key){
  }
  const art=elem('span','','shortcut-art shortcut-art-'+key);art.append(svg);return art;
 }
+const libraryAreas=[
+ ['university','Universities','Browse programmes and semesters'],
+ ['board','Boards','Find your class materials'],
+ ['exam','Exam prep','Explore practice materials'],
+ ['book','Books','Visit the reference shelf']
+];
+function libraryCards(){
+ const shelf=elem('div','','grid');
+ for(const [key,title,desc] of libraryAreas){
+  shelf.append(card(title,desc,localCatalogueHref(key),'library',content?artwork(content,keyFor('area',key)):''));
+ }
+ return shelf;
+}
+function libraryPage(){
+ const search=location.hash.split('?')[1]||'';
+ if(!search){
+  const head=elem('header','','heading');
+  head.append(elem('p','STUDY MATERIALS','kicker'),elem('h1','Library','title'),elem('p','Explore materials by university, board, exam or book.','lede'));
+  main.append(head,libraryCards());return;
+ }
+ const catalogue=elem('section','','edu-hub folio-catalogue');
+ main.append(catalogue);
+ if(!content||!catalogueRenderer){
+  catalogue.append(catalogueUnavailable?noContent('The catalogue could not be loaded. Try opening Library again.'):loading('Loading study materials…'));return;
+ }
+ catalogueRenderer(catalogue,search,content,{catalogueHref:localCatalogueHref,navigate:url=>{location.hash=url},libraryHome:'#library',inApp:true});
+}
 function dashboard(path){
  const hero=elem('section','','hero brand-card'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');brand.alt='MARUTY';brand.width=56;brand.height=56;
  corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Continue what you started, then see what’s next.'));
@@ -177,11 +207,7 @@ function dashboard(path){
  learn.append(shortcutArtwork('classroom'));room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
  study.append(learn,room,games);main.append(hero,noticeBoard(),study,reservedAd());
  const update=updatesBox();if(update)main.append(update);
- const shelf=elem('div','','grid');main.append(elem('h2','Explore study materials','section-head'),shelf);
- for(const [key,title,desc] of [['university','Universities','Browse programmes and semesters'],['board','Boards','Find your class materials'],['exam','Exam prep','Explore practice materials'],['book','Books','Visit the reference shelf']]){
-  shelf.append(card(title,desc,catalogueHref(key),'library',content?artwork(content,keyFor('area',key)):''));
- }
- main.append(appCredit());
+ main.append(elem('h2','Explore study materials','section-head'),libraryCards(),appCredit());
 }
 function profilePage(){
  const session=window.eduFolioSession?.own();
@@ -203,11 +229,13 @@ function profilePage(){
 }
 function render(){
  if(!profile)return;const view=current();
+ if(typeof document.title==='string')document.title=(view==='library'?'Library · ':'')+'M EDUWORLD';
+ if(view!=='library')libraryReturn=view;
  main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  $('page-back').hidden=view==='classroom';$('profile-top-title').hidden=view!=='profile';
  $('notification-dot').hidden=seen||!content?.notices.length;
  const path=studyPath(profile,content?.catalog||[],typeof resourcesData==='undefined'?[]:resourcesData,typeof uorBscSubjects==='undefined'?[]:uorBscSubjects);
- if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else classroom(path);
+ if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else if(view==='library')libraryPage();else classroom(path);
 }
 function menu(){
  $('panel-title').textContent='Menu';panel.className='navigation-panel';
@@ -229,7 +257,7 @@ function alerts(){
  $('panel-content').replaceChildren(footer,list);panel.showModal();
 }
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=()=>panel.close();
-$('page-back').onclick=()=>{location.hash='classroom';};
+$('page-back').onclick=()=>{location.hash=current()==='library'?(location.hash.includes('?')?'library':libraryReturn):'classroom';};
 panel.addEventListener('click', e=>{
  if(e.target.closest?.('a')){panel.close();return;}
  if(e.target!==panel||panel.className!=='navigation-panel')return;
@@ -241,6 +269,7 @@ let started=false;
 function start(data){
  if(started||!data)return;started=true;profile=data;render();
  getContent().then(c=>{content=c;render();});
+ import('./edu-browse.mjs?v=folio-1').then(m=>{catalogueRenderer=m.renderCatalogue;if(current()==='library'&&location.hash.includes('?'))render();}).catch(()=>{catalogueUnavailable=true;if(current()==='library'&&location.hash.includes('?'))render();});
 }
 window.addEventListener('edu:profile',e=>start(e.detail));
 start(window.eduProfile);
