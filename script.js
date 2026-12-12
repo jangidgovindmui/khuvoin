@@ -19,7 +19,7 @@
     const visibleIn = item => paidItem(item) ? !fromRoom && access !== 'free' && item.status==='published' : access !== 'paid';
     const listable = item => paidItem(item) ? item.status==='published' : hasLink(item);
     function subjectNames() {
-        const names = access==='paid' ? [] : [...baseSubjects];
+        const names = access==='paid' ? [] : [...(!fromRoom && typeof uorBscSubjects!=='undefined' ? uorBscSubjects : baseSubjects)];
         if (semester === 3 && access!=='paid') names.push('MDC');
         for (const item of resourcesData.filter(item=>inSemester(item)&&visibleIn(item)&&listable(item))) {
             if (!names.some(name => normal(name) === normal(item.subject))) names.push(item.subject);
@@ -81,11 +81,11 @@
         for (const name of names) {
             const count = resourcesData.filter(item => visibleIn(item) && listable(item) && inSemester(item) && normal(item.subject) === normal(name)).length;
             const book = element('a', undefined, 'book');
-            book.href = route('subject', {subject:name});
+            book.href = !fromRoom && !baseSubjects.includes(name) && typeof uorBscSubjects!=='undefined' && uorBscSubjects.includes(name) ? 'catalogue.html?' + new URLSearchParams({area:'university',university:'University of Rajasthan',course:'B.Sc',period:'Semester '+semester,subject:name,...(access?{access}:{})}) : route('subject', {subject:name});
             const symbols = {Physics:'Φ', Mathematics:'∑', Chemistry:'χ', Botany:'❧', Zoology:'ζ', MDC:'⊕'};
             const symbol = element('span', symbols[name] || 'Aa', 'monogram');
             symbol.setAttribute('aria-hidden','true');
-            book.append(symbol,element('strong',name),element('small',quantity(count)));
+            book.append(symbol,element('strong',name),element('small',!fromRoom&&count===0&&typeof uorBscSubjects!=='undefined'&&uorBscSubjects.includes(name)?'Browse subject':quantity(count)));
             shelf.append(book);
         }
     }

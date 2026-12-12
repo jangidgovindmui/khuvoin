@@ -1,3 +1,10 @@
+// UOR B.Sc. Semester I–VI subject directory (Maths + Bio groups).
+// This is navigation metadata, not a list of published learning materials.
+const uorBscSubjects = Object.freeze([
+    'Physics', 'Mathematics', 'Chemistry', 'Botany', 'Zoology',
+    'Economics', 'Geography', 'Geology', 'Psychology', 'Statistics'
+]);
+
 // database of all my data
 const resourcesData = [
     // ==================== 12th Standard Mathematics ====================

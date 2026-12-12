@@ -17,7 +17,8 @@ const to=url=>location.assign(url);
 const content=await getContent();
 const legacyRows=typeof resourcesData==='undefined'?[]:resourcesData;
 const legacySubjectsFor=(sem,access)=>{
- const names=access==='paid'?[]:['Physics','Mathematics','Chemistry','Botany','Zoology'];
+ const base=typeof uorBscSubjects!=='undefined'?uorBscSubjects:['Physics','Mathematics','Chemistry','Botany','Zoology'];
+ const names=access==='paid'?[]:[...base];
  if(sem===3&&access!=='paid')names.push('MDC');
  const ordinal=['1st','2nd','3rd','4th','5th','6th'][sem-1];
  for(const r of legacyRows) {
@@ -27,6 +28,11 @@ const legacySubjectsFor=(sem,access)=>{
   if(!names.some(name=>normal(name)===normal(r.subject)))names.push(r.subject);
  }
  return names;
+};
+const linkedLegacyCount=(sem,subject,access)=>{
+ if(!sem||access==='paid')return 0;
+ const ordinal=['1st','2nd','3rd','4th','5th','6th'][sem-1];
+ return legacyRows.filter(r=>normal(r.course)==='b.sc'&&normal(r.semester)===ordinal+' sem'&&normal(r.subject)===normal(subject)&&r.access!=='paid'&&typeof r.link==='string'&&/^(?:https:\/\/|\.\/|\/[^/])/i.test(r.link.trim())).length;
 };
 main.replaceChildren();
 
@@ -100,7 +106,7 @@ function drawDirectory() {
     list=list.filter(row=>periodFor(row)===values.period);
     if(canLegacy&&legacyCompatible(values.course,selected)&&/^Semester [1-6]$/.test(values.period)) {
       legacySemester=Number(values.period.split(' ')[1]);
-      if(values.subject && legacySubjectsFor(legacySemester,values.access).some(name=>normal(name)===normal(values.subject))) {
+      if(values.subject && linkedLegacyCount(legacySemester,values.subject,values.access)>0) {
         main.append(link('View original B.Sc. materials',legacyLink('subject',legacySemester,values.subject,values.access),'edu-control'));
       }
     }
@@ -136,8 +142,10 @@ function drawDirectory() {
   const grid=elem('div','','edu-grid');
   for(const subject of subjects) {
     const count=scoped(list,{subject,access:values.access}).length;
-    const destination=!count&&legacySemester?legacyLink('subject',legacySemester,subject,values.access):href({subject});
-    const description=count?count+' '+(count===1?'material':'materials'):'Original B.Sc. bookshelf';
+    const legacyCount=linkedLegacyCount(legacySemester,subject,values.access);
+    const destination=!count&&legacySemester&&legacyCount?legacyLink('subject',legacySemester,subject,values.access):href({subject});
+    const total=count+legacyCount;
+    const description=total?total+' '+(total===1?'material':'materials'):(content.available?'No material yet':'Published materials unavailable');
     const background=artwork(content,keyFor('subject',selected,values.course,subject))||(legacySemester?artwork(content,keyFor('subject','b.sc',subject)):'');
     grid.append(tile(subject,description,destination,'subject',background));
   }

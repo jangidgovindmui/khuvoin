@@ -1,4 +1,4 @@
-const CACHE = 'm-eduworld-cache-v36';
+const CACHE = 'm-eduworld-cache-v37';
 const SHELL = [
     './', './index.html', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js', './vendor/pdfjs-5.6.205/pdf.min.js', './vendor/pdfjs-5.6.205/pdf.worker.min.js',
     './account.html', './maruty-account-mark.png', './edu-auth.css', './edu-loading.css', './edu-auth.js', './edu-profile.mjs', './edu-account-access.mjs', './edu-release-config.mjs', './edu-auth-config.js', './edu-entry.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
@@ -10,7 +10,7 @@ const DEPENDENCIES='meduworld-reader-dependencies-v1';
 const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
 const firebaseBase='https://www.gstatic.com/firebasejs/11.10.0/';
 const deps=[firebaseBase+'firebase-app.js',firebaseBase+'firebase-auth.js',firebaseBase+'firebase-firestore.js'];
-const versioned=/\/(?:edu-(?:auth|entry|dashboard-session)\.js|edu-loading\.css|edu-(?:profile|account-access|release-config|usage-settings|analytics-client|content|directory|home-content|browse|legacy-art)\.mjs|study\.js|battle\.js|script\.js|rooms\.css|material-reader\.(?:js|css)|material-sources\.js|manifest\.json)$/;
+const versioned=/\/(?:edu-(?:auth|entry|dashboard-session)\.js|edu-loading\.css|edu-(?:profile|account-access|release-config|usage-settings|analytics-client|content|directory|home-content|browse|legacy-art)\.mjs|study\.js|battle\.js|script\.js|data\.js|rooms\.css|material-reader\.(?:js|css)|material-sources\.js|manifest\.json)$/;
 const shellURLs = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', event => {
