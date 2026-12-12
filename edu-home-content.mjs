@@ -1,4 +1,4 @@
-import {getContent,isUniRajBA,uniRajBASubjects,scoped} from './edu-content.mjs?v=ba-1';
+import {getContent,isUniRajBA,uniRajBASubjects,isUniRajBCA,uniRajBCASubjects,bcaSchemeNote,scoped} from './edu-content.mjs?v=bca-1';
 import {
   artwork,catalogueHref,classFor,elem,external,image,keyFor,labels,legacyCompatible,legacyLink,
   link,missing,normal,periodFor,selection,strings,tile
@@ -112,8 +112,8 @@ function drawProfile(){
     if(choices.length)controls.append(selection('Exam stage',[['~','All stages'],...choices.map(v=>[v,v])],stage||'~',v=>{chosen=v;drawProfile()}));
     urlFields.stage=stage==='~'?'':stage;
   } else if(!compatible) {
-    const baPeriods=isUniRajBA(course,where)?Array.from({length:6},(_,i)=>'Semester '+(i+1)):[];
-    const periods=[...new Set([period,...baPeriods,...all.map(periodFor)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en-IN',{numeric:true}));
+    const schemePeriods=(isUniRajBA(course,where)||isUniRajBCA(course,where))?Array.from({length:6},(_,i)=>'Semester '+(i+1)):[];
+    const periods=[...new Set([period,...schemePeriods,...all.map(periodFor)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en-IN',{numeric:true}));
     const actual=chosen||period||periods[0]||'';
     if(periods.length)controls.append(selection('Semester or year',periods.map(x=>[x,x]),actual,v=>{chosen=v;drawProfile()}));
     urlFields.period=actual;
@@ -157,7 +157,7 @@ function drawProfile(){
   for(const institution of groups){
    const group=area==='university'?scoped(displayed,{university:institution}):displayed;
    const subjects=strings(group,'subject');
-   if(area==='university')for(const name of uniRajBASubjects(course,institution,urlFields.period,access))if(!subjects.some(s=>normal(s)===normal(name)))subjects.push(name);
+   if(area==='university')for(const name of [...uniRajBASubjects(course,institution,urlFields.period,access),...uniRajBCASubjects(course,institution,urlFields.period,access)])if(!subjects.some(s=>normal(s)===normal(name)))subjects.push(name);
    for(const subject of subjects){
     const count=scoped(group,{subject}).length;
     const href=catalogueHref(area,{...urlFields,subject,...(area==='university'?{university:institution}:{})});
@@ -172,6 +172,7 @@ function drawProfile(){
   if(!compatible && intro) intro.textContent='Open a subject from your study path or explore the complete library below.';
   personal.replaceChildren(elem('span','Your study path','edu-kicker'),title,tags,controls);
   if(area==='university'&&isUniRajBA(course,where))personal.append(elem('p','Subject reference: UniRaj 2025–26. Options may vary by college and batch.','edu-subtitle'));
+  if(area==='university'&&isUniRajBCA(course,where))personal.append(elem('p',bcaSchemeNote,'edu-subtitle'));
   if(shelf.childElementCount) {
     if(compatible)personal.append(elem('p','More published materials','edu-subtitle'));
     personal.append(shelf);

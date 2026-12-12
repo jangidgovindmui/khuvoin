@@ -126,6 +126,7 @@ export function scoped(rows, fields) {
   return rows.filter(row=>Object.entries(fields).every(([key,value])=>!value ||
     (key==='course' && isBSc(value) && isBSc(row.course)) ||
     (key==='course' && isBA(value) && isBA(row.course)) ||
+    (key==='course' && isBCA(value) && isBCA(row.course)) ||
     (key==='university' && isUniRaj(value) && isUniRaj(row.university)) ||
     (key==='board' && normalizedBoard(value)===normalizedBoard(row.board)) ||
     normal(row[key])===normal(value)));
@@ -141,6 +142,23 @@ export function uniRajBASubjects(course,university,period,access){
   if(!n||!isUniRajBA(course,university)||normal(access)==='paid')return [];
   return [...BA_FULL,...(+n[1]<=4?BA_EARLY:[])].sort((a,b)=>a.localeCompare(b,'en-IN'));
 }
+const isBCA=v=>normal(v).replace(/[. ]/g,'')==='bca'||normal(v)==='bachelor of computer applications';
+export const isUniRajBCA=(course,university)=>isBCA(course)&&isUniRaj(university);
+// UniRaj UG0801 paper tables (syllabus 2025, pp. 6–8).
+// Condensed navigation labels. AEC/SEC/VAC/MDC slots retain their published identifiers.
+const BCA_TERMS=[
+ ['C Programming','C Programming Lab','Web App Development','Web App Development Lab','Computer Basics and Office Tools','Office Tools Lab','AEC 1','SEC 1','VAC 1'],
+ ['Operating Systems','Operating Systems Lab','Databases (DBMS)','Database Lab','Computer Architecture and Organization','AEC 2','SEC 2 Lab','VAC 2'],
+ ['Data Structures & Algorithms','Data Structures in C Lab','Object-Oriented C++','Object-Oriented Programming Lab','Software Engineering','MDC 1','SEC 3 Lab','VAC 3'],
+ ['PHP Programming','PHP Lab','Object-Oriented Java','Java Lab','Maths and Statistics','MDC 2','SEC 4','VAC 4'],
+ ['AI and Machine Learning','Machine Learning Lab','Python Programming','Python Lab','Computer Networks and Data Communication','MDC 3'],
+ ['C# and .NET','C# and .NET Lab','Data Science Foundations','Data Science Lab','Cloud Computing','SEC 5']
+];
+export function uniRajBCASubjects(course,university,period,access){
+ const n=/^Semester ([1-6])$/.exec(period||'');
+ return n&&isUniRajBCA(course,university)&&normal(access)!=='paid'?[...BCA_TERMS[+n[1]-1]]:[];
+}
+export const bcaSchemeNote='UniRaj UG0801, syllabus 2025. Schedules by entry cohort: I–II from 2025–26, III–IV from 2026–27, V–VI from 2027–28.';
 export function strings(rows,key) {
   const values = new Map();
   for (const row of rows) if (row[key] && !values.has(normal(row[key]))) values.set(normal(row[key]),row[key]);
