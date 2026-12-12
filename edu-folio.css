@@ -185,11 +185,14 @@ body>.head{position:sticky;top:0;z-index:8;background:var(--paper)}
 @media(max-height:520px){.classroom-hero{padding-block:13px}.classroom-hero h1{font-size:clamp(1.5rem,5vh,2.2rem)}}
 
 
-.brand-card{padding-right:42%}
-.brand-card .maruty-corner{width:42%;height:100%;background:#fff;border-radius:clamp(35px,7.5vw,96px) 0 0 clamp(35px,7.5vw,96px);z-index:-1}
-.brand-card .maruty-corner img{mix-blend-mode:normal}
-.brand-card h1{overflow-wrap:anywhere}
-.classroom-hero .classroom-hero-edit{background:#edf4ff;color:#224473}
-.classroom-hero .classroom-hero-edit:hover{background:#dce9fb}
+.brand-card::before{content:"";position:absolute;left:0;bottom:0;width:clamp(76px,13vw,132px);height:clamp(70px,11vw,110px);border-radius:0 100% 0 0;background:var(--maruty-paper);pointer-events:none;z-index:-1}
+.brand-card{padding-bottom:calc(clamp(19px,4vw,47px) + 12px)}
+@media(prefers-color-scheme:dark){.brand-card::before{opacity:.22}}
 .classroom-period{font-size:.85rem;font-weight:750;color:var(--ink);margin:5px 0 0;white-space:nowrap}
 .classroom-scroll{padding-inline:2px}
+.classroom-ad-reserved{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:92px;margin:24px 0 12px;text-align:center;border-style:dashed;background:var(--paper)}
+.classroom-ad-reserved .kicker{color:var(--muted);font-size:.68rem;margin:0 0 2px}
+.classroom-ad-reserved h2{font-size:.95rem;font-weight:650;color:var(--muted)}
+.classroom-credit{text-align:center;color:var(--muted);font-size:.79rem;padding:9px 0 14px}
+
+.classroom-subject-card .subject-card-label h3{font-size:clamp(1.1rem,3.6vw,1.3rem);line-height:1.16}

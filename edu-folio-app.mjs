@@ -80,6 +80,11 @@ function subjectTile(subject,href,customArt){
  label.append(elem('h3',name),elem('p',subject.count?subject.count+' '+(subject.count===1?'material':'materials'):'Open subject'));
  tile.append(art,label);return tile;
 }
+function classroomEnd(scroll){
+ const ad=elem('aside','','box classroom-ad-reserved');ad.setAttribute('aria-label','Advertisement');
+ ad.append(elem('p','ADVERTISEMENT','kicker'),elem('h2','Reserved for ads'));
+ scroll.append(ad,elem('footer','Developed by Maruti Techs','classroom-credit'));
+}
 function classroom(path){
  const top=elem('header','','hero brand-card classroom-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png'),pencil=link('',edit,'classroom-hero-edit icon-btn');
  brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
@@ -93,7 +98,7 @@ function classroom(path){
  top.append(pencil);
  const scroll=elem('section','','classroom-scroll');scroll.setAttribute('aria-label','Classroom materials');scroll.tabIndex=0;
  main.append(top,scroll);scroll.append(elem('h2','My subjects','section-head'));
- if(!path.valid){scroll.append(noContent('Complete your student profile to see materials for your exact study path.'),mark('Edit study path',edit));return;}
+ if(!path.valid){scroll.append(noContent('Complete your student profile to see materials for your exact study path.'),mark('Edit study path',edit));classroomEnd(scroll);return;}
  if(path.subjects.length){
   const shelf=elem('div','','grid');
   for(const s of path.subjects){
@@ -107,6 +112,7 @@ function classroom(path){
   if(path.area==='university')scroll.append(mark('Browse course options',catalogueHref(path.area,path.fields)));
  }
  if(!content)scroll.append(loading('Loading your materials…'));
+ classroomEnd(scroll);
 }
 function legacyCount(name){
  const ord=['1st','2nd','3rd','4th','5th','6th'][Number(profile?.semester)-1];
