@@ -217,3 +217,5 @@ body>.head .top-icon:focus-visible{outline:2px solid var(--focus);outline-offset
 .shortcut-art-classroom{--shortcut-ink:#3267ab}.shortcut-art-study{--shortcut-ink:#257876}.shortcut-art-gaming{--shortcut-ink:#6453b6}
 @media(prefers-color-scheme:dark){.shortcut-art-classroom{--shortcut-ink:#9cc7ff}.shortcut-art-study{--shortcut-ink:#87d9ca}.shortcut-art-gaming{--shortcut-ink:#c6b9f9}}
 @media(max-width:350px),(min-width:721px) and (max-width:1100px){.dashboard-shortcuts>article{padding-right:34%}.dashboard-shortcuts .shortcut-art{width:29%;right:7px}}
+
+.dashboard-shortcuts .shortcut-art-classroom svg,.dashboard-shortcuts .shortcut-art-study svg{stroke-width:1.45}

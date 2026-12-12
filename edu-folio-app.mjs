@@ -130,7 +130,35 @@ function shortcutArtwork(key){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  svg.setAttribute('viewBox','0 0 140 105');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
  const backdrop=document.createElementNS(ns,'circle');backdrop.setAttribute('cx','74');backdrop.setAttribute('cy','56');backdrop.setAttribute('r','49');backdrop.setAttribute('class','shortcut-art-disc');svg.append(backdrop);
- for(const d of dashboardArtwork[key]){const shape=document.createElementNS(ns,'path');shape.setAttribute('d',d);svg.append(shape);}
+ const draw=(tag,attrs,copy)=>{const layer=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))layer.setAttribute(k,v);if(copy)layer.textContent=copy;svg.append(layer);};
+ const rect=(x,y,width,height,rx,fill,stroke='none')=>draw('rect',{x,y,width,height,rx,fill,stroke});
+ const line=(d,stroke,fill='none')=>draw('path',{d,stroke,fill});
+ if(key==='classroom'){
+  draw('ellipse',{cx:70,cy:94,rx:63,ry:7,fill:'#34649a',opacity:.18,stroke:'none'});
+  rect(21,10,98,43,5,'#174a50','#224960');rect(25,14,90,34,2,'#266568');
+  draw('text',{x:70,y:36,'text-anchor':'middle','font-size':16,'font-family':'system-ui,sans-serif','font-weight':700,fill:'#fff2c2',stroke:'none'},'A B C');
+  line('M46 43h48','#a0d3c7');rect(48,51,44,3,1.5,'#d6a35f');rect(78,49,9,2,1,'#ffffff');
+  for(const x of [10,77]){
+   rect(x+7,61,40,13,3,'#eab77a','#7d593f');
+   line('M'+(x+12)+' 73v17m30-17v17','#48678a');
+   line('M'+x+' 77h55l-5 9H'+(x+5)+'z','#70543c','#bc804e');
+   line('M'+(x+6)+' 86v9m43-9v9','#425979');
+  }
+ }else if(key==='study'){
+  draw('ellipse',{cx:70,cy:95,rx:63,ry:7,fill:'#34649a',opacity:.17,stroke:'none'});
+  rect(9,13,45,69,5,'#f4d0a5','#a56d45');
+  line('M12 37h39m-39 22h39','#a56d45');
+  for(const [x,y,h,c] of [[16,19,16,'#4866a8'],[24,21,14,'#b35160'],[32,18,17,'#448b83'],[40,22,13,'#c18443'],[17,42,15,'#be6a53'],[26,44,13,'#627cba'],[35,41,16,'#438779'],[43,45,12,'#99578a'],[18,65,15,'#5d82aa'],[27,64,16,'#ce9b55'],[36,66,14,'#b95f63']])rect(x,y,6,h,1.2,c);
+  line('M58 79V28h69v51','#a87355','#f4dfc7');
+  rect(58,34,69,36,4,'#e6bca0');
+  line('M112 66V48l-8-13-9 3','#3c656b');line('M89 38l12-4 3 10-17 4z','#466c70','#f3d184');
+  rect(106,66,12,3,1,'#3c656b');
+  line('M59 70h70v8H59z','#88624f','#cc8d62');line('M64 78v17m58-17v17','#725f5c');
+  line('M72 69l10-4 10 4 10-4 9 4','#62718c','#fff6dc');
+  rect(84,82,27,11,3,'#50908d','#2e676c');line('M90 93v5m15-5v5','#2e676c');
+ }else{
+  for(const d of dashboardArtwork[key]){const shape=document.createElementNS(ns,'path');shape.setAttribute('d',d);svg.append(shape);}
+ }
  const art=elem('span','','shortcut-art shortcut-art-'+key);art.append(svg);return art;
 }
 function dashboard(path){
