@@ -83,7 +83,9 @@ function subjectTile(subject,href,customArt){
 function classroomEnd(scroll){
  const ad=elem('aside','','box classroom-ad-reserved');ad.setAttribute('aria-label','Advertisement');
  ad.append(elem('p','ADVERTISEMENT','kicker'),elem('h2','Reserved for ads'));
- scroll.append(ad,elem('footer','Developed by Maruti Techs','classroom-credit'));
+ const credit=elem('footer','','classroom-credit');
+ credit.append(elem('span','Developed by '),elem('strong','Maruty Techs','classroom-credit-brand'));
+ scroll.append(ad,credit);
 }
 function classroom(path){
  const top=elem('header','','hero brand-card classroom-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png'),pencil=link('',edit,'classroom-hero-edit icon-btn');
@@ -94,7 +96,7 @@ function classroom(path){
  const period=path.fields?.period||'';
  const scope=period&&path.label?.endsWith(' · '+period)?path.label.slice(0,-(' · '+period).length):path.label;
  top.append(corner,elem('p','YOUR CLASSROOM','kicker'),elem('h1',title),elem('p',scope||'Set your study path to show relevant subjects.','classroom-path'));
- if(period)top.append(elem('p',period,'classroom-period'));
+ if(period)top.append(elem('p',period,'classroom-path classroom-period'));
  top.append(pencil);
  const scroll=elem('section','','classroom-scroll');scroll.setAttribute('aria-label','Classroom materials');scroll.tabIndex=0;
  main.append(top,scroll);scroll.append(elem('h2','My subjects','section-head'));
