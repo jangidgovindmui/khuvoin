@@ -95,19 +95,3 @@ export function renderAnalytics(container, data) {
     segment(doc,'Most viewed materials',data.segments.popular,r=>r.title));
   container.append(groups,el(doc,'p','Usage figures cover verified users who allowed analytics. Small groups are hidden; times and activity are estimates. Earlier installs are not backfilled.','ea-muted'));
 }
-
-export async function loadAnalytics(container,{endpoint, token, days=7, fetcher=fetch}) {
-  const url=new URL(endpoint,container.ownerDocument.location.href);
-  if (url.protocol!=='https:'&&url.hostname!=='localhost') throw new TypeError('HTTPS analytics endpoint required.');
-  url.searchParams.set('days',days===30?'30':'7');
-  container.setAttribute('aria-busy','true');
-  try {
-    const bearer=await token();
-    if(!bearer) throw new Error();
-    const response=await fetcher(url,{headers:{Authorization:'Bearer '+bearer},credentials:'omit',cache:'no-store'});
-    if(!response.ok) throw new Error();
-    renderAnalytics(container,await response.json());
-  } catch {
-    container.replaceChildren(el(container.ownerDocument,'p','Live analytics could not be loaded. Try again.','ea-notice'));
-  } finally { container.removeAttribute('aria-busy'); }
-}
