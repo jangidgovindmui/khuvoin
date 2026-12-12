@@ -1,8 +1,13 @@
-import {getContent} from './edu-content.mjs';
+import {getContent,normal} from './edu-content.mjs';
 import {elem,link,external,image,catalogueHref,artwork,keyFor,legacyLink,renderMaterials} from './edu-directory.mjs';
 import {studyPath} from './edu-folio-data.mjs';
 const $=id=>document.getElementById(id);
 const main=$('content'),panel=$('panel');
+const topNav=document.querySelector?.('body > .head');
+if(topNav&&typeof ResizeObserver==='function'){
+ const syncTop=()=>document.documentElement.style.setProperty('--folio-top-height',topNav.getBoundingClientRect().height+'px');
+ syncTop();new ResizeObserver(syncTop).observe(topNav);
+}
 const paths={classroom:'M4 5h16v13H4zM8 20h8M8 9h8m-8 4h5',dashboard:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',library:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',downloads:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0',study:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v6l4 2',games:'M7 7h10q3 0 4 4l1 4q0 3-3 2l-3-3H8l-3 3q-3 1-3-2l1-4q1-4 4-4zm0 3v4m-2-2h4m7-2h1m2 3h1',edit:'M4 16.5V20h3.5L19 8.5 15.5 5zM13.5 7l3.5 3.5m-1.5-5 1.3-1.3a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8.5'};
 const nav=[['Classroom','#classroom','classroom'],['Dashboard','#dashboard','dashboard'],['Library','./catalogue.html','library'],['Downloads','./downloads.html','downloads'],['Profile','#profile','profile']];
 const edit='./account.html?view=profile&return=folio-profile';
@@ -54,28 +59,74 @@ function updatesBox(){
  }
  return card;
 }
+const subjectArt=[
+ [/mathematics|maths?|statistics|quantitative/i,'#79c9ff','M12 78h105M35 89V12m9 54 14-11 15 5 24-29m-1 0h9m-5-5v10M56 23h18m-9-9v18m20 42h15'],
+ [/physics|mechanics|optics|electronic/i,'#a7a0ff','M22 54c0-25 87-25 87 0s-87 25-87 0zm24-33c22-12 63 58 41 70s-63-58-41-70zm41 0c22 12-19 82-41 70s19-82 41-70zM65 51h3v5h-3z'],
+ [/chemistry|biochemistry/i,'#f0a9c5','M57 15h23m-19 0v26l-26 40q-4 9 7 9h54q11 0 7-9L76 41V15M46 66h46M61 77h2m20 4h2m9-51h2m-46 6h2'],
+ [/botany|plant|environment/i,'#7ee8ae','M59 91q3-37 40-64M59 64q-31-3-32-38 31 0 38 27m3 1q-3-32 42-38 0 38-42 48M44 44l16 17m17-17 20-14'],
+ [/zoology|biology|life science/i,'#f1c389','M17 51q23-20 42 0t42 0l13-12v25l-13-13m-84 0q23 21 42 0t42 0M34 47h1m38 29q8-7 16 0m-63-49q8-7 16 0'],
+ [/geology|geography|earth/i,'#edb787','M16 80l38-56 18 27 13-19 31 48zM43 40l11 5 9-7m15 4 7 5 6-5M15 88h102m-84-8 19-17 13 17'],
+ [/comput|program|coding|software|web tech|data science/i,'#7fe1d5','M17 26h100v62H17zM17 40h100M26 33h2m7 0h2m20 16-15 12 15 12m26-24 15 12-15 12m-12-27-7 30'],
+ [/business|commerce|accounts?|accounting|finance|economics|management/i,'#ffd279','M16 87h105M23 86V57h19v29m12 0V45h19v41m12 0V32h19v54M23 47l31-16 20 2 33-17m-11 0h11v11'],
+ [/history|politic|civic|law|sociology|psychology/i,'#c3b3ff','M20 36l46-23 46 23zm3 50h86M15 94h103M31 45v32m23-32v32m24-32v32m23-32v32'],
+ [/english|hindi|sanskrit|language|literature/i,'#ebacd1','M18 28q29-12 48 8 20-20 48-8v51q-28-10-48 7-19-17-48-7zm48 8v50M28 42q13-5 27 5m-27 7q13-5 27 5m21-12q14-10 27-5m-27 17q14-10 27-5']
+];
+function subjectTile(subject,href,customArt){
+ const name=subject.name;
+ const match=subjectArt.find(([pattern])=>pattern.test(name));
+ const [,tone,d]=match||[null,'#8dbded','M22 82h87M27 71l19-11 19 12 21-15 16 9M29 27h70v15H29zM42 42v17m44-17v15'];
+ const tile=link('',href,'card classroom-subject-card');
+ tile.style.setProperty('--subject-ink',tone);
+ const art=elem('span','','subject-card-art');art.setAttribute('aria-hidden','true');
+ if(customArt){const cover=image(customArt,'subject-card-photo');cover.alt='';art.append(cover);}
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),shape=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 128 104');shape.setAttribute('d',d);svg.append(shape);art.append(svg);
+ const label=elem('div','','subject-card-label');
+ label.append(elem('h3',name),elem('p',subject.count?subject.count+' '+(subject.count===1?'material':'materials'):'Open subject'));
+ tile.append(art,label);return tile;
+}
 function classroom(path){
- const top=elem('header','','classroom-context'),sym=elem('span','','classroom-emblem'),info=elem('div','','classroom-meta'),pencil=link('',edit,'context-edit');
- sym.append(icon('classroom'));pencil.setAttribute('aria-label','Edit study path');pencil.title='Edit study path';pencil.append(icon('edit'));
- info.append(elem('p','YOUR STUDY SPACE','classroom-tag'),elem('h1','Classroom'),elem('p',path.label||'Set your study path to show relevant subjects.','classroom-path'));top.append(sym,info,pencil);
- main.append(top,elem('h2','My subjects','section-head'));
- if(!path.valid){main.append(noContent('Complete your student profile to see materials for your exact study path.'),mark('Edit study path',edit));return;}
+ const top=elem('header','','hero brand-card classroom-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png'),pencil=link('',edit,'classroom-hero-edit icon-btn');
+ brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
+ pencil.setAttribute('aria-label','Edit study path');pencil.title='Edit study path';pencil.append(icon('edit'));
+ const name=String(window.eduFolioSession?.own()?.profile?.displayName||'').trim().split(/\s+/u)[0];
+ const title=name?name+'’s Classroom':'Your Classroom';
+ top.append(corner,elem('p','YOUR CLASSROOM','kicker'),elem('h1',title),elem('p',path.label||'Set your study path to show relevant subjects.','classroom-path'),pencil);
+ const scroll=elem('section','','classroom-scroll');scroll.setAttribute('aria-label','Classroom materials');scroll.tabIndex=0;
+ main.append(top,scroll);scroll.append(elem('h2','My subjects','section-head'));
+ if(!path.valid){scroll.append(noContent('Complete your student profile to see materials for your exact study path.'),mark('Edit study path',edit));return;}
  if(path.subjects.length){
   const shelf=elem('div','','grid');
   for(const s of path.subjects){
    const h=s.legacy&&s.count===legacyCount(s.name)?legacyLink('subject',profile.semester,s.name):
       catalogueHref(path.area,{...path.fields,subject:s.name,variant:s.variant});
-   shelf.append(card(s.name,s.count?s.count+' '+(s.count===1?'material':'materials'):'Open subject',h,'library',content?artwork(content,keyFor('subject',path.fields.university||path.fields.board||path.fields.exam,path.fields.course,s.name)):''));
+   shelf.append(subjectTile(s,h,content?artwork(content,keyFor('subject',path.fields.university||path.fields.board||path.fields.exam,path.fields.course,s.name)):''));
   }
-  main.append(shelf);
+  scroll.append(shelf);
  }else if(content){
-  main.append(noContent(content.available?'No subjects match your study selection yet.':'The catalogue is temporarily unavailable.'));
-  if(path.area==='university')main.append(mark('Browse course options',catalogueHref(path.area,path.fields)));
+  scroll.append(noContent(content.available?'No subjects match your study selection yet.':'The catalogue is temporarily unavailable.'));
+  if(path.area==='university')scroll.append(mark('Browse course options',catalogueHref(path.area,path.fields)));
  }
- if(!content){main.append(loading('Loading your materials…'));return;}
- if(path.books.length){
-  const shelf=elem('div','','folio-materials');main.append(elem('h2','My books','section-head'),shelf);renderMaterials(shelf,path.books,content);
+ scroll.append(elem('h2','My Books','section-head'));
+ const books=elem('div','','profile-book-groups');scroll.append(books);
+ const grouped=new Map(),subjects=new Map();
+ for(const s of path.subjects)subjects.set(normal(s.name),s.name);
+ for(const b of path.books){
+  const k=normal(b.subject||'');
+  if(!grouped.has(k))grouped.set(k,[]);
+  grouped.get(k).push(b);
  }
+ if(grouped.has(''))subjects.set('','General books');
+ for(const [k,name] of subjects){
+  const group=elem('details','','box classroom-book-group'),head=elem('summary',name);
+  head.append(elem('small',content?(grouped.get(k)?.length||0)+' books':'Loading…'));
+  const list=elem('div','','folio-materials');
+  group.append(head,list);books.append(group);
+  if(!content)list.append(loading('Checking for books…'));
+  else if(grouped.has(k))renderMaterials(list,grouped.get(k),content);
+  else list.append(elem('p',content.available?'No books uploaded yet.':'Books are temporarily unavailable.','muted'));
+ }
+ if(!subjects.size)books.append(content?noContent('No books are listed for this study path yet.'):loading('Checking for books…'));
 }
 function legacyCount(name){
  const ord=['1st','2nd','3rd','4th','5th','6th'][Number(profile?.semester)-1];
@@ -115,11 +166,12 @@ function profilePage(){
 }
 function render(){
  if(!profile)return;const view=current();
+ const savedScroll=view==='classroom'?main.querySelector?.('.classroom-scroll')?.scrollTop||0:0;
  main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  $('page-back').hidden=view==='classroom';$('profile-top-title').hidden=view!=='profile';
  $('notification-dot').hidden=seen||!content?.notices.length;
  const path=studyPath(profile,content?.catalog||[],typeof resourcesData==='undefined'?[]:resourcesData,typeof uorBscSubjects==='undefined'?[]:uorBscSubjects);
- if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else classroom(path);
+ if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else {classroom(path);const scroll=main.querySelector?.('.classroom-scroll');if(scroll)scroll.scrollTop=savedScroll;}
 }
 function menu(){
  $('panel-title').textContent='Menu';panel.className='navigation-panel';

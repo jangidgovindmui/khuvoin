@@ -26,6 +26,8 @@ function paintCode(){const input=el('otp-code');input.value=input.value.replace(
 for(const id of Object.keys(fieldErrors))el(id).addEventListener('input',()=>{fieldError(id,'',false);if(id==='auth-password')fieldError('confirm-password','',false);if(id==='otp-code'){paintCode();syncOtp(submitting);}});
 let auth,db,methods,identity=null,revision=0,savedProfile=null,mode='login',verificationSentAt=0;
 const entry=new URLSearchParams(location.search);
+const profileEditBack=entry.get('view')==='profile'&&entry.get('return')==='folio-profile'&&standalone()?el('profile-edit-back'):null;
+if(profileEditBack)profileEditBack.onclick=()=>finish(savedProfile,true);
 let showProfile=entry.get('view')==='profile', awaitingCode=false, submitting=false;
 const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
@@ -124,7 +126,7 @@ async function render(user){
  if(!user||previous!==user.uid)verificationSentAt=user?sentAt(user.uid):0;
  const wasAwaitingCode=awaitingCode;
  awaitingCode=!!user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password');
- el('open-home').hidden=true;el('entry').hidden=!!user&&!awaitingCode;
+ el('open-home').hidden=true;if(profileEditBack)profileEditBack.hidden=true;el('entry').hidden=!!user&&!awaitingCode;
  syncOtp(submitting);el('account').hidden=true;
  el('auth-modes').hidden=awaitingCode;el('auth-email').readOnly=awaitingCode;
  el('email-submit').hidden=false;
@@ -151,7 +153,8 @@ async function render(user){
    if(savedProfile&&!showProfile){finish(savedProfile,true);return}
    closeLoader();el('account').hidden=false;
    if(savedProfile){
-      fillProfile(savedProfile);el('profile-title').textContent=gate.modern?'Your student profile':'Complete your student profile';el('open-home').hidden=false;
+      if(profileEditBack)profileEditBack.hidden=false;
+      fillProfile(savedProfile);el('profile-title').textContent=gate.modern?'Your student profile':'Complete your student profile';el('open-home').hidden=!!profileEditBack;
    }
    status('');
  }catch(e){
@@ -264,7 +267,7 @@ el('student').onsubmit=async e=>{e.preventDefault();if(!identity)return;const ui
  try{await methods.runTransaction(db,async tx=>{
     const last=await tx.get(ref);const createdAt=last.exists()?last.data().createdAt:methods.serverTimestamp();
     tx.set(ref,{...fields,createdAt,updatedAt:methods.serverTimestamp()},{merge:true});
- });if(mark===revision){savedProfile=fields;el('profile-title').textContent='Your student profile';el('open-home').hidden=false;status('Profile saved. Opening M-EDUWORLD…');finish(fields,true);}}
+ });if(mark===revision){savedProfile=fields;el('profile-title').textContent='Your student profile';el('open-home').hidden=!!profileEditBack;status('Profile saved. Opening M-EDUWORLD…');finish(fields,true);}}
  catch(e){if(mark===revision)status(errors(e))}
  finally{stopProgress();if(mark===revision)setBusy(false)}
 };
