@@ -15,7 +15,49 @@ for(const k of ['university','course','board','grade','exam','stage','period','s
 }
 const href=(overrides={})=>catalogueHref(area,{...values,...overrides});
 const to=url=>location.assign(url);
+const pendingText=main.querySelector('.edu-route-loading .edu-load-note');
+if(pendingText)pendingText.textContent=values.subject?'Loading subject…':values.period?'Loading semester…':values.course?'Loading course…':values.university?'Loading university…':area==='university'?'Loading universities…':'Loading the library…';
+main.setAttribute('aria-busy','true');
 const content=await getContent();
+main.setAttribute('aria-busy','false');
+const courseImages=new Set(['ba','bsc','bca','bcom','bba','bva','bdes','bpa','llb','ballb-hons','bed','ma','msc','mcom','mca','mba','llm','med','mped','mtech']);
+const programmeLevels={
+  UG:new Set(['ba','bsc','bca','bcom','bba','bva','bdes','bpa','llb','ballb(hons)','bed']),
+  PG:new Set(['ma','msc','mcom','mca','mba','llm','med','mped','mtech']),
+};
+function addDegreeFilters(grid,cards){
+  const group=elem('div','','edu-degree-filters');
+  group.setAttribute('role','group');group.setAttribute('aria-label','Filter courses by degree level');
+  const status=elem('p','','edu-degree-status');status.setAttribute('role','status');
+  const empty=elem('p','No courses in this category.','edu-empty');empty.hidden=true;
+  const filters=['All','UG','PG'];
+  const buttons=filters.map(label=>{
+    const b=elem('button',label);b.type='button';
+    if(label!=='All')b.setAttribute('aria-label',label==='UG'?'UG, Undergraduate':'PG, Postgraduate');
+    group.append(b);
+    return b;
+  });
+  const show=label=>{
+    let count=0;
+    cards.forEach(({name,card})=>{
+      const visible=label==='All'||programmeLevels[label].has(courseKey(name));
+      card.hidden=!visible;if(visible)count++;
+    });
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(filters[i]===label)));
+    status.textContent=count+' '+(count===1?'course':'courses')+' shown';
+    empty.hidden=count>0;
+  };
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>show(filters[i])));
+  main.append(group,status,grid,empty);show('All');
+}
+function courseTile(title,subtitle,url,university,course,artKey){
+  const suppliedArt=artwork(content,artKey);
+  const slug=courseKey(course).replace('(hons)','-hons');
+  const useIllustration=!suppliedArt&&normal(university)==='university of rajasthan'&&courseImages.has(slug);
+  const card=tile(title,subtitle,url,'course',suppliedArt||(useIllustration?'./assets/courses/'+slug+'.svg':''));
+  if(useIllustration)card.classList.add('edu-course-illustration');
+  return card;
+}
 const legacyRows=typeof resourcesData==='undefined'?[]:resourcesData;
 const legacySubjectsFor=(sem,access)=>{
  const base=typeof uorBscSubjects!=='undefined'?uorBscSubjects:['Physics','Mathematics','Chemistry','Botany','Zoology'];
@@ -74,9 +116,20 @@ function drawDirectory() {
     const carry=area==='board'&&legacyRows.some(row=>normal(row.course)==='12th');
     if(!known.length) main.append(missing(content.available?'No entries have been published yet.':'This catalogue could not be loaded.'));
     const grid=elem('div','','edu-grid');
-    for(const name of known)grid.append(tile(name,'Browse materials',catalogueHref(area,{[key]:name}),area,artwork(content,keyFor(area,name))));
+    for(const name of known){
+      const suppliedArt=artwork(content,keyFor(area,name));
+      const useGate=area==='university'&&normal(name)==='university of rajasthan'&&!suppliedArt;
+      const card=tile(name,'Browse materials',catalogueHref(area,{[key]:name}),area,suppliedArt||(useGate?'./assets/uniraj-gate.webp':''));
+      if(useGate)card.classList.add('edu-uniraj-gate');
+      grid.append(card);
+    }
     if(carry)grid.append(tile('Existing Class 12 materials','Board not specified','./materials.html?course=other','board'));
     if(grid.childElementCount)main.append(grid);
+    if(grid.querySelector('.edu-uniraj-gate')){
+      const credit=elem('p','','edu-photo-credit');
+      credit.append('Entrance photo: ',link('Arjuncm3','https://commons.wikimedia.org/wiki/File:Rajasthan_University_Gate.JPG'),' · ',link('CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'),' · resized and displayed cropped');
+      main.append(credit);
+    }
     return;
   }
 
@@ -94,15 +147,18 @@ function drawDirectory() {
       if(!courses.length){main.append(missing());return;}
       main.append(elem('h2','Courses'));
       const grid=elem('div','','edu-grid');
-      for(const course of courses)grid.append(tile(course,'Choose a semester or year',href({course}), 'course',artwork(content,keyFor('course',selected,course))));
-      main.append(grid);return;
+      const cards=courses.map(name=>({name,card:courseTile(name,'Choose a semester or year',href({course:name}),selected,name,keyFor('course',selected,name))}));
+      cards.forEach(({card})=>grid.append(card));
+      if(normal(selected)==='university of rajasthan')addDegreeFilters(grid,cards);
+      else main.append(grid);
+      return;
     }
     const tracks=programmeTracks(selected,values.course);
     track=selectedTrack(tracks,values.variant);
     if(tracks.length&&!track){
       main.append(elem('h2','Choose your programme or specialisation'),elem('p','Verified tracks are listed here. Check the syllabus year for your batch.','edu-subtitle'));
       const grid=elem('div','','edu-grid');
-      for(const record of tracks)grid.append(tile(record.variant||record.course,record.scheme,href({variant:programmeId(record),period:'',subject:''}),'course',artwork(content,keyFor('course',selected,programmeCatalogueCourse(record)))));
+      for(const record of tracks)grid.append(courseTile(record.variant||record.course,record.scheme,href({variant:programmeId(record),period:'',subject:''}),selected,record.course,keyFor('course',selected,programmeCatalogueCourse(record))));
       main.append(grid);return;
     }
     if(track){

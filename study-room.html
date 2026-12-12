@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Room · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css"><link rel="stylesheet" href="rooms.css?v=3"><script async src="https://www.googletagmanager.com/gtag/js?id=G-N0YKP54FRQ"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Room · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css?v=nav-1"><link rel="stylesheet" href="rooms.css?v=3"><script async src="https://www.googletagmanager.com/gtag/js?id=G-N0YKP54FRQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -24,8 +24,10 @@
       });
     }
   });
-</script><script src="./edu-entry.js?v=13"></script></head>
-<body class="library-page study-room-page"><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar study-room-bar"><nav aria-label="Room navigation"><a class="home-return" href="./index.html"><span aria-hidden="true">←</span> Home</a></nav><a class="study-brand" href="./index.html">M-EDUWORLD</a></header><main>
+</script><script src="./edu-entry.js?v=13"></script><link rel="stylesheet" href="./edu-loading.css?v=2">
+</head>
+<body class="library-page study-room-page">
+<div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Opening Study Room…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar study-room-bar"><nav aria-label="Room navigation"><a class="home-return" href="./index.html"><span aria-hidden="true">←</span> Home</a></nav><a class="study-brand" href="./index.html">M-EDUWORLD</a></header><main>
 <section class="room-hero"><div><h1>Study Room</h1><p id="greeting"></p></div><button id="editProfile" type="button">Edit Profile</button></section>
 <dialog id="profile"><form method="dialog" id="profileForm"><h2>Your study profile</h2><label>Name<input id="studentName" maxlength="60" placeholder="Your name"></label><label>College<input id="studentCollege" maxlength="120"></label><label>Course<select id="course"></select></label><div class="actions"><button value="save">Save profile</button><button type="button" id="cancelProfile">Cancel</button></div></form></dialog>
 <section id="subjects"><div class="course-box"><h2>B.Sc. bookshelf</h2><label>Semester<select id="semester"></select></label></div><p id="semester-caption"></p><div id="books" class="book-grid"></div></section>

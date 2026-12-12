@@ -59,3 +59,24 @@
 #profile-subjects .edu-subtitle{margin-top:12px}
 #subjects .edu-legacy-header{margin:0 0 5px;text-transform:uppercase;font-weight:700;letter-spacing:.09em;font-size:.75rem}
 .edu-catalog-main>.edu-control{margin-top:10px}
+
+.edu-tile.edu-uniraj-gate.edu-has-art{min-height:172px;color:#fff;background:#202a3a}
+.edu-tile.edu-uniraj-gate.edu-has-art .edu-art{opacity:1;object-position:50% 43%}
+.edu-tile.edu-uniraj-gate.edu-has-art::before{background:linear-gradient(to top,#151e2cf2 1%,#151e2ca8 35%,transparent 78%)}
+.edu-tile.edu-uniraj-gate.edu-has-art small{color:#fff}
+.edu-photo-credit{margin:8px 0;font-size:.72rem;line-height:1.4;color:var(--muted)}
+
+.edu-tile.edu-uniraj-gate .edu-symbol{display:none}
+
+.edu-tile.edu-course-illustration.edu-has-art{min-height:146px;color:#fff;background:#18283f;text-shadow:0 1px 3px #101725}
+.edu-tile.edu-course-illustration.edu-has-art .edu-art{opacity:1;object-position:75% center}
+.edu-tile.edu-course-illustration.edu-has-art::before{background:linear-gradient(0deg,#101928f0 1%,#10192856 56%,transparent 91%)}
+.edu-tile.edu-course-illustration.edu-has-art small{color:#eef3fb}
+.edu-tile.edu-course-illustration.edu-has-art .edu-symbol{display:none}
+
+.edu-degree-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.edu-degree-filters button{background:#fff9ef;color:#432b1e;border:1px solid #c6ad96;font:700 .88rem/1.2 system-ui,sans-serif;min-height:42px;padding:8px 14px;border-radius:999px;cursor:pointer}
+.edu-degree-filters button[aria-pressed="true"]{background:#65452f;color:#fff;border-color:#65452f}
+.edu-degree-filters button:focus-visible{outline:2px solid #955420;outline-offset:2px}
+.edu-degree-status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.edu-catalog-main [hidden]{display:none!important}

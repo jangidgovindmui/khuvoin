@@ -6,14 +6,16 @@
 <meta name="theme-color" content="#f7f4ee">
 <link rel="icon" href="./icon-192.png">
 <title>Library · M EDUWORLD</title>
-<link rel="stylesheet" href="./edu-catalogue.css">
+<link rel="stylesheet" href="./edu-catalogue.css?v=nav-4">
 <link rel="stylesheet" href="./material-reader.css?v=5">
 <script src="./edu-entry.js?v=13"></script>
+<link rel="stylesheet" href="./edu-loading.css?v=2">
 </head>
 <body class="edu-hub edu-catalogue">
+<div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Loading study materials…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div>
 <noscript><p>Enable JavaScript to use the library.</p></noscript>
 <header class="edu-top"><a href="./index.html"><img src="./icon-192.png" alt="">M-EDUWORLD</a><a href="./index.html#other-materials">← Dashboard</a></header>
-<main id="edu-catalog-main" class="edu-catalog-main edu-box"><p role="status">Loading the library…</p></main>
+<main id="edu-catalog-main" class="edu-catalog-main edu-box"><div class="edu-route-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Loading the library…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div></main>
 <dialog id="material-reader" aria-labelledby="material-name">
 <header class="reader-header">
 <div class="reader-top"><button id="reader-close" type="button" autofocus>← Back</button><h2 id="material-name">PDF reader</h2><button id="reader-download" type="button">Download</button></div>
@@ -26,6 +28,6 @@
 </dialog>
 <script src="./data.js?v=subjects-1"></script>
 <script type="module" src="./material-reader.js?v=7"></script>
-<script type="module" src="./edu-browse.mjs?v=programmes-1"></script>
+<script type="module" src="./edu-browse.mjs?v=nav-4"></script>
 </body>
 </html>

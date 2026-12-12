@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Battle · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css"><link rel="stylesheet" href="rooms.css"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Battle · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css?v=nav-1"><link rel="stylesheet" href="rooms.css"><style>
         .math-lobby-profile{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0 0 12px}
         .math-lobby-profile p{margin:0;min-width:0;overflow-wrap:anywhere}
         .math-lobby-profile a{text-underline-offset:3px}
@@ -8,8 +8,10 @@
         .friend-join{margin-top:14px}.friend-join input{box-sizing:border-box;width:100%;letter-spacing:.12em;text-transform:uppercase}
         .friend-room-status{min-height:1.4em;color:#603e2d}
         .friend-lobby-actions{display:flex;gap:8px;flex-wrap:wrap}
-    </style><script src="./edu-entry.js?v=13"></script></head>
-<body class="library-page"><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar"><a href="index.html">M-EDUWORLD</a><nav aria-label="Room navigation"><a class="home-return" href="./gaming-room.html"><span aria-hidden="true">←</span> Gaming Room</a></nav></header><main><h1>Math Battle</h1>
+    </style><script src="./edu-entry.js?v=13"></script><link rel="stylesheet" href="./edu-loading.css?v=2">
+</head>
+<body class="library-page">
+<div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Opening Math Battle…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar"><a href="index.html">M-EDUWORLD</a><nav aria-label="Room navigation"><a class="home-return" href="./gaming-room.html"><span aria-hidden="true">←</span> Gaming Room</a></nav></header><main><h1>Math Battle</h1>
 <section class="panel" id="lobby"><div class="math-lobby-profile"><p role="status">Playing as <strong id="battle-profile-name">Loading profile…</strong></p><a href="./account.html?view=profile">Edit profile</a></div><div class="actions"><button id="online">Play online</button><button class="quiet" id="offline">Play offline</button><button class="quiet" id="friends-open" type="button">Play with Friend</button></div></section>
 <section class="panel" id="friends" aria-labelledby="friend-title" hidden>
 <h2 id="friend-title">Play with Friend</h2><p>Create a room and share the code, or enter your friend's code.</p>

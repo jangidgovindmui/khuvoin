@@ -12,3 +12,8 @@ button[data-edu-progress]::after{content:"";display:inline-block;width:.85em;hei
 @keyframes edu-spin{to{transform:rotate(360deg)}}
 @media(prefers-color-scheme:dark){.edu-loading{color:#edf5ff;background:radial-gradient(ellipse at 50% 27%,#253e6a,#0d182d 66%)}.edu-load-icon{background:#223858}.edu-load-note{color:#b1c6e7}.edu-load-track{background:#345076}}
 @media(prefers-reduced-motion:reduce){.edu-load-track span,button[data-edu-progress]::after{animation:none}.edu-load-track span{width:100%}}
+
+/* Catalogue fetch in progress, after the dashboard session gate has finished. */
+.edu-route-loading{display:grid;place-items:center;min-height:clamp(230px,50vh,390px);border-radius:15px;padding:22px;color:#142444;background:radial-gradient(ellipse at 50% 27%,#dceaff,#f7faff 72%);font:500 1rem/1.45 system-ui,sans-serif}
+.edu-route-loading .edu-load-icon{width:62px;height:62px;border-radius:18px}.edu-route-loading .edu-load-icon img{width:50px;height:50px;border-radius:12px}.edu-route-loading .edu-load-brand{font-size:1.24rem}
+@media(prefers-color-scheme:dark){.edu-route-loading{color:#edf5ff;background:radial-gradient(ellipse at 50% 27%,#253e6a,#0d182d 72%)}}

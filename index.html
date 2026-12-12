@@ -491,7 +491,7 @@
         .profile-link { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
         .mobile-profile-link { display:none; }
         .nav-sheet[open] { display:flex; flex-direction:column; }
-        .drawer-account-actions { margin-top:auto; padding-top:20px; }
+        .drawer-account-actions { margin-top:6px; padding-top:6px; }
         .drawer-sign-out {
             display:inline-flex; align-items:center; gap:8px; min-height:44px;
             padding:9px 14px; border:1px solid #d7b8a4; border-radius:9px;
@@ -514,7 +514,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="bookshelf.css">
+    <link rel="stylesheet" href="bookshelf.css?v=nav-1">
     <link rel="stylesheet" href="./edu-catalogue.css">
 <link rel="stylesheet" href="./edu-loading.css?v=1"><script src="./edu-entry.js?v=14"></script></head>
 <body><div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><div class="edu-load-track" aria-hidden="true"><span></span></div><span id="edu-load-note" class="edu-load-note">Getting your study desk ready…</span></div></div><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript>
@@ -700,7 +700,9 @@
             else menu.close();
         }
         menu.addEventListener('click', event => {
-            if (event.target === menu && event.clientX >= menu.getBoundingClientRect().right) menu.close();
+            if (event.target !== menu) return;
+            const {left,right,top,bottom} = menu.getBoundingClientRect();
+            if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) menu.close();
         });
         function openContentPopup(popupId) {
             const panel = document.getElementById('popup-' + popupId);
