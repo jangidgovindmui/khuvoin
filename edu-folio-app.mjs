@@ -124,10 +124,11 @@ function legacyCount(name){
 function dashboard(path){
  const hero=elem('section','','hero brand-card'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');brand.alt='MARUTY';brand.width=56;brand.height=56;
  corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Continue what you started, then see what’s next.'));
- const study=elem('div','','split'),learn=elem('article','','box'),room=elem('article','','box');
+ const study=elem('div','','split dashboard-shortcuts'),learn=elem('article','','box'),room=elem('article','','box'),games=elem('article','','box');
  learn.append(elem('p','CONTINUE LEARNING','kicker'),elem('h2',path.valid?'Your Classroom':'Set up your Classroom'),elem('p',path.label||'Finish your student profile to see your subjects.'),mark('Open Classroom','#classroom','btn'));
- room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Room','./study-room.html'));
- study.append(learn,room);main.append(hero,noticeBoard(),study);
+ room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Room','./study-room.html','btn'));
+ games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),mark('Open Gaming Room','./gaming-room.html','btn'));
+ study.append(learn,room,games);main.append(hero,noticeBoard(),study);
  const update=updatesBox();if(update)main.append(update);
  const shelf=elem('div','','grid');main.append(elem('h2','Explore study materials','section-head'),shelf);
  for(const [key,title,desc] of [['university','Universities','Browse programmes and semesters'],['board','Boards','Find your class materials'],['exam','Exam prep','Explore practice materials'],['book','Books','Visit the reference shelf']]){

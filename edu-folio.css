@@ -206,3 +206,6 @@ body>.head .top-icon:focus-visible{outline:2px solid var(--focus);outline-offset
 .classroom-credit-brand{font:700 .96rem/1.2 ui-serif,Georgia,Cambria,serif;letter-spacing:.045em;color:var(--ink)}
 
 .classroom-credit-note{margin:3px 0 0;color:var(--muted);font-size:.73rem;font-weight:500}
+
+@media(min-width:950px){.dashboard-shortcuts{grid-template-columns:1.25fr 1fr 1fr}}
+@media(min-width:721px) and (max-width:949px){.dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-shortcuts>article:first-child{grid-column:1/-1}}
