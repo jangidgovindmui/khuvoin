@@ -1,0 +1,30 @@
+#folio-inner-bar{box-sizing:border-box;display:flex;align-items:center;gap:9px;min-height:52px;background:#f3f7ff;color:#132747;border-bottom:1px solid #b6c9e7;padding:6px 12px;font:700 .84rem/1.2 system-ui,sans-serif}
+#folio-inner-bar a{color:inherit;text-decoration:none;min-height:34px;display:inline-flex;align-items:center;gap:7px}
+#folio-inner-bar a:first-child{width:34px;justify-content:center;border-radius:9px;background:#dce9ff;font-size:1.18rem}
+#folio-inner-bar a:last-child{margin-inline-start:auto}
+#folio-inner-bar img{width:30px;height:30px;border-radius:8px}
+.folio-present .edu-top{display:none}
+.folio-present .edu-hub{--paper:#e8effb;--ink:#132747;--muted:#425c82;--line:#b6c9e7;background:#e8effb;color:#132747}
+.folio-present .edu-catalog-main,.folio-present .edu-controls select,.folio-present .edu-material{background:#f3f7ff}
+.folio-present .edu-tile:not(.edu-has-art){background:#eaf2ff}
+@media(prefers-color-scheme:dark){
+ #folio-inner-bar{background:#101e35;color:#f5f7ff;border-color:#52709c}
+ #folio-inner-bar a:first-child{background:#233958}
+ .folio-present .edu-hub{--paper:#0b1425;--ink:#f5f7ff;--muted:#b9cbe9;--line:#52709c;background:#0b1425;color:#f5f7ff;color-scheme:dark}
+ .folio-present .edu-catalog-main,.folio-present .edu-controls select,.folio-present .edu-material{background:#101e35}
+ .folio-present .edu-tile:not(.edu-has-art){background:#162743}
+}
+.folio-present .download-page,.folio-present .library-page{background:#e8effb;color:#132747}
+.folio-present .library-page>.library-bar{display:none}
+.folio-present .room-hero{background:linear-gradient(143deg,#f0f6ff,#bcd5fa);color:#132747;border-color:#b6c9e7}
+.folio-present .library-page .panel,.folio-present .library-page .course-box,.folio-present .library-page .downloads-empty,.folio-present .library-page .download-item{background:#f3f7ff;color:#132747;border-color:#b6c9e7}
+.folio-present .library-page .cta,.folio-present .library-page .download-btn-primary{background:#104eb5;color:#fff;border-color:#104eb5}
+.folio-present .edu-hub .edu-kicker{color:#284a76}
+.folio-present .folio-profile-link{color:inherit;background:#f3f7ff;border:1px solid #b6c9e7;border-radius:9px;padding:8px;text-decoration:none;font-weight:720;white-space:nowrap}
+@media(prefers-color-scheme:dark){
+ .folio-present .library-page,.folio-present .download-page{background:#0b1425;color:#f5f7ff;color-scheme:dark}
+ .folio-present .room-hero{background:linear-gradient(150deg,#142e58,#081b36);color:#f5f7ff;border-color:#52709c}
+ .folio-present .library-page .panel,.folio-present .library-page .course-box,.folio-present .library-page .downloads-empty,.folio-present .library-page .download-item{background:#101e35;color:#f5f7ff;border-color:#52709c}
+ .folio-present .edu-hub .edu-kicker{color:#a7caff}
+ .folio-present .folio-profile-link{background:#162743;border-color:#52709c}
+}

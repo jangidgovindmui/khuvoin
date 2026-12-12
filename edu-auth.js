@@ -1,3 +1,4 @@
+import {standalone,afterAccount} from './edu-folio-mode.mjs';
 import config from './edu-auth-config.js';
 import { checkAccountAccess } from './edu-account-access.mjs';
 import { LEARNER_COLLECTION, COURSES, STATES, normalizeLearner, readLearner } from './edu-profile.mjs';
@@ -30,6 +31,12 @@ const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
  if(!identity)return;
  openLoader('Getting your study desk ready…');
+ const appRoute=afterAccount(location.href,standalone());
+ if(appRoute){
+  const target=new URL(appRoute,location.href);
+  if(replace)location.replace(target.href);else location.assign(target.href);
+  return;
+ }
  const path=new URL('./index.html',location.href);
  if(profile?.course==='B.Sc'&&Number.isInteger(profile.semester)&&profile.semester>=1&&profile.semester<=6)path.searchParams.set('sem',String(profile.semester));
  if(entry.get('next')==='subjects')path.hash='subjects';

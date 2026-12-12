@@ -41,9 +41,23 @@
             const saved=await readLearner(firestore,firestore.getFirestore(client),user.uid);
             clearTimeout(timer);
             if(!saved.profile){account.searchParams.set('view','profile');redirect();return}
+            const isFolio=location.pathname.endsWith('/folio-app.html');
+            const inStandalone=window.matchMedia?.('(display-mode: standalone)')?.matches===true||navigator.standalone===true;
+            if(isFolio&&!inStandalone){location.replace(new URL('./index.html',location.href).href);return;}
+            if(inStandalone&&!isFolio&&(location.pathname==='/'||location.pathname==='/index.html')&&
+                (await import('./edu-folio-mode.mjs')).useFolioAtRoot(location.href,true)){
+                location.replace(new URL('./folio-app.html',location.href).href);return;
+            }
             const academic={};
             for(const k of ['kind','board','university','institution','grade','course','semester','year','exam'])
                 if(saved.profile[k]!=null)academic[k]=saved.profile[k];
+            if(isFolio){
+                const command={
+                    own:()=>auth.currentUser?.uid===user.uid?{profile:saved.profile,email:user.email||'',photoURL:user.photoURL||''}:null,
+                    signOut:async()=>{await sdk.signOut(auth);}
+                };
+                window.eduFolioSession=Object.freeze(command);
+            }
             window.eduProfile=Object.freeze(academic);
             window.dispatchEvent(new CustomEvent('edu:profile',{detail:window.eduProfile}));
             reveal();
