@@ -125,9 +125,21 @@ export function catalogueHref(kind, fields={}) {
 export function scoped(rows, fields) {
   return rows.filter(row=>Object.entries(fields).every(([key,value])=>!value ||
     (key==='course' && isBSc(value) && isBSc(row.course)) ||
+    (key==='course' && isBA(value) && isBA(row.course)) ||
     (key==='university' && isUniRaj(value) && isUniRaj(row.university)) ||
     (key==='board' && normalizedBoard(value)===normalizedBoard(row.board)) ||
     normal(row[key])===normal(value)));
+}
+// UniRaj's published 2025–26 BA syllabi: https://uniraj.ac.in/index.php?mid=3125
+// Navigation for documented disciplines, not a promise of college combinations or uploaded PDFs.
+const BA_FULL=['Dramatics','Drawing and Painting','Economics','English Literature','Geography','GPEM','Hindi Literature','History','Home Science','Indian Music (Sitar)','Indian Music (Vocal)','Mathematics','Philosophy','Physical Education','Political Science','Psychology','Public Administration','Sanskrit','Sociology','Textile Craft','Urdu'];
+const BA_EARLY=['Anthropology','Rajasthani']; // I–IV in the referenced indexed rows.
+const isBA=course=>/^b\.?\s*a\.?$/i.test(String(course??'').trim());
+export const isUniRajBA=(course,university)=>isBA(course) && isUniRaj(university);
+export function uniRajBASubjects(course,university,period,access){
+  const n=/^Semester ([1-6])$/.exec(period||'');
+  if(!n||!isUniRajBA(course,university)||normal(access)==='paid')return [];
+  return [...BA_FULL,...(+n[1]<=4?BA_EARLY:[])].sort((a,b)=>a.localeCompare(b,'en-IN'));
 }
 export function strings(rows,key) {
   const values = new Map();

@@ -1,7 +1,7 @@
-import {getContent} from './edu-content.mjs';
+import {getContent,isUniRajBA,uniRajBASubjects,scoped} from './edu-content.mjs?v=ba-1';
 import {
   artwork,catalogueHref,chapters,classFor,elem,keyFor,labels,legacyCompatible,legacyLink,link,
-  missing,normal,periodFor,renderMaterials,scoped,selection,strings,tile
+  missing,normal,periodFor,renderMaterials,selection,strings,tile
 } from './edu-directory.mjs';
 
 const request=new URLSearchParams(location.search), main=document.getElementById('edu-catalog-main');
@@ -84,6 +84,7 @@ function drawDirectory() {
   if(area==='university') {
     const canLegacy=legacyCompatible('B.Sc',selected);
     const courses=strings(list,'course');
+    if(isUniRajBA('B.A',selected)&&!courses.some(c=>isUniRajBA(c,selected)))courses.push('B.A');
     if(canLegacy&&!courses.some(course=>legacyCompatible(course,selected)))courses.unshift('B.Sc');
     if(!values.course) {
       if(!courses.length){main.append(missing());return;}
@@ -93,8 +94,9 @@ function drawDirectory() {
       main.append(grid);return;
     }
     list=scoped(list,{course:values.course});
+    if(isUniRajBA(values.course,selected))main.append(elem('p','Subject reference: UniRaj 2025–26. Options may vary by college and batch.','edu-subtitle'));
     const periods=[...new Set(list.map(periodFor).filter(Boolean))];
-    if(canLegacy&&legacyCompatible(values.course,selected)) for(let i=1;i<=6;i++)if(!periods.includes('Semester '+i))periods.push('Semester '+i);
+    if((canLegacy&&legacyCompatible(values.course,selected))||isUniRajBA(values.course,selected)) for(let i=1;i<=6;i++)if(!periods.includes('Semester '+i))periods.push('Semester '+i);
     periods.sort((a,b)=>a.localeCompare(b,'en-IN',{numeric:true}));
     const period=selection('Semester or year',[['','Choose one'],...periods.map(v=>[v,v])],values.period||'',v=>to(href({period:v,subject:''})));
     if(periods.length)controls.append(period);
@@ -131,6 +133,7 @@ function drawDirectory() {
     return;
   }
   const subjects=strings(scoped(list,{access:values.access}),'subject');
+  if(area==='university') for(const name of uniRajBASubjects(values.course,selected,values.period,values.access))if(!subjects.some(s=>normal(s)===normal(name)))subjects.push(name);
   if(legacySemester) for(const name of legacySubjectsFor(legacySemester,values.access)){
     if(!subjects.some(subject=>normal(subject)===normal(name)))subjects.push(name);
   }
