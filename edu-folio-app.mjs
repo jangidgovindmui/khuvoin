@@ -183,12 +183,34 @@ function libraryCards(){
  }
  return shelf;
 }
+const libraryFeatureData=[
+ ['university','Universities','Browse courses, semesters and subjects.','#245eaa','#bed8fb','M21 45 76 16l55 29zM29 51h94v49H29zM39 93V58h12v35m13 0V58h12v35m13 0V58h12v35m10-35h6v35M21 100h110m-117 8h123M71 34h10m-5-5v10'],
+ ['board','School Boards','Find materials for your board and class.','#2b7468','#b8e6d9','M19 53 49 27l30 26zm8 7h45v43H27zm16 43V74h13v29m32 0V38h34v65M88 39l17-18 17 18m-17 11v9m-6-4h12m-11 48V73h11v30M17 103h117M32 67h8m19 0h8'],
+ ['exam','Government Exams','Explore practice resources by exam and stage.','#835213','#f2d49b','M42 23h70v83H42zM63 18h28v13H63zm-9 29 6 6 11-13m-17 29 6 6 11-13m-17 30 6 6 11-13m7-34h24m-24 22h24m-24 23h24M110 92l19-42 8 4-18 42-9 4z'],
+ ['book','Books','Browse the published book collection.','#6945a0','#dacaf2','M20 83h102v16H20zm7-20h95v15H27zm-10-20h97v15H17zM24 49h80m-71 20h76m-81 21h80M116 36l12-3 16 56-12 4zM28 54h10m7 17h10m-13 20h10']
+];
+function libraryFeatureCards(){
+ const list=elem('section','','library-feature-list');list.setAttribute('aria-label','Library categories');
+ const ns='http://www.w3.org/2000/svg';
+ for(const [key,title,description,ink,pale,outline] of libraryFeatureData){
+  const tile=elem('article','','box library-feature'),art=elem('span','','library-feature-art'),copy=elem('div','','library-feature-copy');
+  tile.style.setProperty('--library-art-ink',ink);tile.style.setProperty('--library-art-pale',pale);
+  art.setAttribute('aria-hidden','true');
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 152 122');
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',outline);svg.append(path);art.append(svg);
+  const action=mark('Explore',localCatalogueHref(key),'btn');action.setAttribute('aria-label','Explore '+title);
+  copy.append(elem('h2',title),elem('p',description),action);
+  tile.append(art,copy);list.append(tile);
+ }
+ return list;
+}
 function libraryPage(){
  const search=location.hash.split('?')[1]||'';
  if(!search){
-  const head=elem('header','','heading');
-  head.append(elem('p','STUDY MATERIALS','kicker'),elem('h1','Library','title'),elem('p','Explore materials by university, board, exam or book.','lede'));
-  main.append(head,libraryCards());return;
+  const head=elem('header','','hero brand-card library-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
+  brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
+  head.append(corner,elem('p','LIBRARY','kicker'),elem('h1','Explore Study Materials'),elem('p','Browse by university, school board, government exam or book.'));
+  main.append(head,libraryFeatureCards());return;
  }
  const catalogue=elem('section','','edu-hub folio-catalogue');
  main.append(catalogue);
