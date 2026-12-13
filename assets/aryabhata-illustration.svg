@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 144" role="img" aria-labelledby="title">
+<title>Artistic depiction inspired by Aryabhata</title>
+<defs><linearGradient id="b" x1="0" x2="1" y2="1"><stop stop-color="#343071"/><stop offset="1" stop-color="#1b1946"/></linearGradient><linearGradient id="h" x1="0" x2=".8" y2="1"><stop stop-color="#f4d893"/><stop offset="1" stop-color="#9d7fcc"/></linearGradient></defs>
+<circle cx="63" cy="69" r="59" fill="url(#b)"/><circle cx="65" cy="62" r="44" fill="none" stroke="#c1b5fb" stroke-opacity=".35"/>
+<path d="M31 56c-7-21 9-40 34-40 25 0 40 19 34 44l-5 13H36z" fill="#312455"/>
+<path d="M23 137c4-24 18-32 39-39 20 7 36 15 43 39z" fill="#997cc5"/>
+<path d="M45 110l16-11 12 5-10 25z" fill="#e6c694"/>
+<path d="M44 50c4-10 17-14 33-7 10 5 13 11 13 24l-3 15c-4 15-13 23-23 22-14-1-23-17-23-32 0-9 0-16 3-22z" fill="url(#h)"/>
+<path d="M40 69c-4-16-1-21 5-30 13-12 28-12 40-3 6 6 7 12 6 17-16-6-24-8-39-3z" fill="#473667"/>
+<path d="M51 65l10-3m12 2l10 2m-14 3-3 11 4 1m-12 9c8 3 15 2 20-2" fill="none" stroke="#493a70" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M37 88c8 18 19 24 35 23m7-6c9-6 13-13 14-21" fill="none" stroke="#3b2957" stroke-width="4" stroke-linecap="round"/>
+<path d="M23 35l5 4-5 4-4-4zm77 66 4 4-4 4-4-4z" fill="#e8caf4" opacity=".65"/>
+</svg>

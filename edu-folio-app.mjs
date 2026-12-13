@@ -147,16 +147,34 @@ function subjectIdentity(subject){
  const art=elem('div','','subject-banner-art');art.setAttribute('aria-hidden','true');
  if(/physics/i.test(subject)){
   art.classList.add('physics-banner-art');
-  art.append(makeLineIcon('M12 26c0-24 60-24 60 0s-60 24-60 0zm8-16c18-18 47 24 42 30s-57-12-42-30zm42 0c18 18-27 34-40 30S42-6 62 10zm-20 17h.1','0 0 84 52'),image('./assets/einstein-loc-1947.jpg','subject-einstein'));
+  const newton=image('./assets/newton-kneller-1689.jpg','subject-newton'),einstein=image('./assets/einstein-loc-1947.jpg','subject-einstein');
+  newton.alt='';einstein.alt='';
+  const orbit=makeLineIcon('M9 34c0-15 66-15 66 0S9 49 9 34Zm10-18c15-13 53 16 46 34S3 33 19 16Zm45 0C79 29 32 63 20 50S51 4 64 16Zm-22 18h.1','0 0 84 67');
+  const wave=makeLineIcon('M3 29h62M8 29c8-12 12-12 20 0s12 12 20 0 12-12 20 0','0 0 70 58');wave.classList.add('physics-cover-wave');
+  art.append(newton,einstein,orbit,wave,elem('span','F = ma','physics-cover-formula physics-cover-force'),elem('span','E = mc²','physics-cover-formula physics-cover-energy'));
  }else if(/math|statistic/i.test(subject)){
   art.classList.add('math-banner-art');
-  art.append(makeLineIcon('M9 44h71M20 5v42M8 35C20 35 22 12 35 12s13 21 25 21c7 0 13-6 20-15M22 33h43m-40 8h40','0 0 88 52'),elem('span','∑','subject-banner-symbol'));
+  const aryabhata=image('./assets/aryabhata-illustration.svg','subject-cover-portrait');aryabhata.alt='';
+  art.append(aryabhata,makeLineIcon('M9 44h71M20 5v42M8 35C20 35 22 12 35 12s13 21 25 21c7 0 13-6 20-15M22 33h43m-40 8h40','0 0 88 52'),elem('span','π ≈ 3.1416','subject-cover-symbol'));
  }else if(/chemistry/i.test(subject)){
   art.classList.add('chem-banner-art');
-  art.append(makeLineIcon('M20 8h17m-14 0v16L10 43c-2 4 1 6 4 6h31c3 0 6-2 4-6L34 24V8M15 36h29m12-17 8-5 9 5v10l-9 5-8-5zm8-5v-7m9 12 8-4','0 0 86 54'));
+  const curie=image('./assets/curie-1920.jpg','subject-cover-portrait');curie.alt='';
+  art.append(curie,makeLineIcon('M20 8h17m-14 0v16L10 43c-2 4 1 6 4 6h31c3 0 6-2 4-6L34 24V8M15 36h29m12-17 8-5 9 5v10l-9 5-8-5zm8-5v-7m9 12 8-4','0 0 86 54'),elem('span','Ra · Po','subject-cover-symbol'));
  }else{
-  const match=subjectArt.find(([re])=>re.test(subject));
-  art.append(makeLineIcon(match?.[2]||'M25 25c14 0 30 5 35 15v48c-9-9-20-14-35-14zm70 0c-14 0-30 5-35 15v48c9-9 20-14 35-14z','0 0 120 106'));
+  const subjectThemes=[
+   [/botany|zoology|biolog|life science|biotech|ecolog/i,'M14 79C5 49 45 42 47 7c32 34 29 57-4 72M26 92c1-17 10-31 27-52M72 23c22 7 30 22 35 37m-27-16 16-2m-9 14 15-2','BIO'],
+   [/geograph|geolog|earth|environment/i,'M12 76l28-31 13 15 18-32 34 48M18 85h81M37 83c0-28 46-28 46 0M59 58c-8 8-11 18-9 24m8-25c10 9 13 17 12 25','EARTH'],
+   [/computer|programming|informatics|coding|network|data|software/i,'M17 21h74v59H17zM26 32h57M38 42l-10 11 10 10m30-21 10 11-10 10m-8-24-14 28','{ }'],
+   [/economic|commerce|business|account|market/i,'M18 18v67h82M32 69V53m18 16V44m18 25V51m18 18V31M30 43l19-12 18 8 20-22','↗'],
+   [/law|legal|constitution/i,'M56 17v63m-14 0h28M19 33h74m-61 0-12 24h24zm48 0L68 57h24zM18 57q14 13 28 0m20 0q14 13 28 0','LAW'],
+   [/music|vocal|sitar|dance/i,'M23 28h80m-80 13h80m-80 13h80m-80 13h80M62 19v50m0-50 26 8v46m-26-4c-4-9-23-5-21 4 1 7 16 6 21-4zm26 4c-4-9-23-5-21 4 1 7 16 6 21-4z','♪'],
+   [/english|hindi|language|literature|history|sanskrit/i,'M21 23c13-2 27 1 39 9v53c-13-9-24-11-39-9zm78 0c-13-2-27 1-39 9v53c13-9 24-11 39-9zM30 38l20 7m-20 4 20 7m20-10 20-7m-20 18 20-7','Aa']
+  ];
+  const theme=subjectThemes.find(([re])=>re.test(subject)),match=subjectArt.find(([re])=>re.test(subject));
+  art.classList.add('general-cover-art');
+  art.append(makeLineIcon(theme?.[1]||match?.[2]||'M25 25c14 0 30 5 35 15v48c-9-9-20-14-35-14zm70 0c-14 0-30 5-35 15v48c9-9 20-14 35-14z','0 0 120 106'));
+  if(theme)art.append(elem('span',theme[2],'subject-cover-symbol'));
+
  }
  return art;
 }
@@ -196,6 +214,7 @@ function classroomSubject(path,subject){
  document.title=(type?type+' · ':'')+subject.name+' · M EDUWORLD';
  const hero=elem('header','','subject-compact-banner'),copy=elem('div','','subject-banner-copy');
  copy.append(elem('h1',type||subject.name),elem('p',type?subject.name+' · '+path.label:path.label,'subject-banner-context'));
+ if(!type){hero.classList.add('subject-book-cover');if(/^physics$/i.test(subject.name))hero.classList.add('physics-book-cover');else if(/math|statistic/i.test(subject.name))hero.classList.add('math-book-cover');else if(/chemistry/i.test(subject.name))hero.classList.add('chem-book-cover');}
  hero.append(copy,subjectIdentity(subject.name));wrap.append(hero);
  if(chooseTrack){wrap.append(link('Choose programme or specialisation',localCatalogueHref(path.area,{...path.fields,subject:subject.name}),'btn'));main.append(wrap);return;}
  if(!type){

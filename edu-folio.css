@@ -380,3 +380,34 @@ body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper
 .head #classroom-subject-back:hover{background:transparent;color:var(--accent)}
 .head #classroom-subject-back svg{width:23px;height:23px;stroke-width:2.45}
 .subject-tile-art{height:55px;width:68px;top:7px;right:5px}
+
+.subject-banner-art .subject-newton,.subject-banner-art .physics-cover-formula,.subject-banner-art .physics-cover-wave{display:none}
+.physics-book-cover{min-height:126px;padding:12px 13px 12px 17px;align-items:flex-end;border-color:#2a4a7b;background:radial-gradient(ellipse at 77% 32%,#224c81 0%,#172f57 44%,#101c38 91%);color:#f4f8ff}
+.physics-book-cover::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-left:5px solid #5e89bd;background:linear-gradient(96deg,#0e1c35 3%,transparent 55%),linear-gradient(0deg,#0d1b37ee,transparent 65%)}
+.physics-book-cover .subject-banner-copy{z-index:2;width:min(91%,345px)}
+.physics-book-cover .subject-banner-copy h1{font:750 clamp(1.4rem,6.8vw,2.1rem)/1.06 system-ui,sans-serif;letter-spacing:.01em;color:#f4f8ff}
+.physics-book-cover .subject-banner-context{color:#c1d6f6;margin-top:5px;max-width:100%}
+.physics-book-cover .physics-banner-art{inset:0;width:100%;height:100%;color:#a8d9ff;filter:none}
+.physics-book-cover .physics-banner-art .subject-newton,.physics-book-cover .physics-banner-art .subject-einstein{display:block;position:absolute;inset:auto auto 0 50%;width:24%;height:94%;object-fit:cover;object-position:50% 20%;opacity:.34;filter:grayscale(1) contrast(1.06);mix-blend-mode:luminosity;mask-image:radial-gradient(ellipse 68% 65% at 54% 40%,#000 38%,transparent 84%)}
+.physics-book-cover .physics-banner-art .subject-einstein{left:71%;height:100%;width:24%;object-position:52% 20%;opacity:.42}
+.physics-book-cover .physics-banner-art svg{position:absolute;width:24%;height:64%;left:37%;top:0;margin:0;opacity:.39}
+.physics-book-cover .physics-banner-art .physics-cover-wave{display:block;width:23%;height:45%;left:auto;right:2%;top:auto;bottom:0;opacity:.23}
+.physics-book-cover .physics-banner-art .physics-cover-formula{display:block;position:absolute;color:#c5e6ff;font:500 .81rem Georgia,serif;opacity:.54;letter-spacing:.02em}
+.physics-book-cover .physics-cover-force{top:11%;left:34%}
+.physics-book-cover .physics-cover-energy{top:16%;right:5%}
+
+.subject-banner-art .subject-cover-portrait,.subject-banner-art .subject-cover-symbol{display:none}
+.subject-book-cover:not(.physics-book-cover){min-height:126px;align-items:flex-end;padding:12px 14px 12px 17px;--cover-base:#101e39;--cover-accent:#2e597e;--cover-line:#7392c4;background:radial-gradient(ellipse at 78% 28%,var(--cover-accent),var(--cover-base) 72%);border-color:var(--cover-line)}
+.subject-book-cover.math-book-cover{--cover-base:#1b1b43;--cover-accent:#4f3b80;--cover-line:#8977c9}
+.subject-book-cover.chem-book-cover{--cover-base:#0e2932;--cover-accent:#146459;--cover-line:#559c91}
+.subject-book-cover:not(.physics-book-cover)::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-left:5px solid var(--cover-line);background:linear-gradient(0deg,var(--cover-base),transparent 66%)}
+.subject-book-cover:not(.physics-book-cover) .subject-banner-copy{z-index:2;width:93%}
+.subject-book-cover:not(.physics-book-cover) .subject-banner-copy h1{font:750 clamp(1.4rem,6.8vw,2.1rem)/1.06 system-ui,sans-serif;letter-spacing:.01em;color:#f4f8ff}
+.subject-book-cover:not(.physics-book-cover) .subject-banner-context{color:#cbdaf1}
+.subject-book-cover:not(.physics-book-cover) .subject-banner-art{inset:0;width:100%;height:100%;color:#c8deff;filter:none}
+.subject-book-cover .subject-banner-art .subject-cover-portrait{display:block;position:absolute;right:5%;bottom:0;width:32%;height:102%;object-fit:cover;object-position:50% 24%;opacity:.56;mix-blend-mode:luminosity;mask-image:radial-gradient(ellipse 67% 66% at 53% 39%,#000 40%,transparent 87%)}
+.subject-book-cover .math-banner-art .subject-cover-portrait{object-fit:contain;opacity:.75}
+.subject-book-cover:not(.physics-book-cover) .subject-banner-art svg{position:absolute;width:26%;height:63%;left:43%;top:1%;margin:0;opacity:.40}
+.subject-book-cover:not(.physics-book-cover) .general-cover-art svg{width:29%;left:auto;right:7%;height:80%;top:0;opacity:.52}
+.subject-book-cover .subject-banner-art .subject-cover-symbol{display:block;position:absolute;top:10px;left:39%;font:.75rem Georgia,serif;opacity:.56;letter-spacing:.04em}
+.subject-book-cover .general-cover-art .subject-cover-symbol{left:auto;right:6%;top:11px}
