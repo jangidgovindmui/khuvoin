@@ -232,6 +232,12 @@ function dashboard(path){
  main.append(elem('h2','Explore study materials','section-head'),libraryCards(),appCredit());
 }
 function profilePage(){
+ const hero=elem('section','','hero brand-card profile-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
+ brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
+ const title=elem('h1','Profile');title.id='profile-hero-title';
+ hero.setAttribute('aria-labelledby',title.id);
+ hero.append(corner,elem('p','STUDENT ACCOUNT','kicker'),title,elem('p','Your personal and study details.','profile-hero-note'));
+ main.append(hero);
  const session=window.eduFolioSession?.own();
  if(!session){main.append(noContent('Your profile is currently unavailable.'));return;}
  const p=session.profile,box=elem('section','','box profile-summary'),top=elem('header'),identity=elem('div'),fields=elem('dl','','profile-fields');
@@ -254,7 +260,10 @@ function render(){
  if(typeof document.title==='string')document.title=(view==='library'?'Library · ':'')+'M EDUWORLD';
  if(view!=='library')libraryReturn=view;
  main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
- $('page-back').hidden=view==='classroom';$('profile-top-title').hidden=view!=='profile';
+ const isProfile=view==='profile';
+ $('page-back').hidden=view==='classroom'||isProfile;
+ $('primary-top-actions').hidden=isProfile;
+ $('profile-settings').hidden=!isProfile;
  $('notification-dot').hidden=seen||!content?.notices.length;
  const path=studyPath(profile,content?.catalog||[],typeof resourcesData==='undefined'?[]:resourcesData,typeof uorBscSubjects==='undefined'?[]:uorBscSubjects);
  if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else if(view==='library')libraryPage();else classroom(path);
@@ -278,6 +287,14 @@ function alerts(){
  }
  $('panel-content').replaceChildren(footer,list);panel.showModal();
 }
+$('profile-settings').addEventListener('click',()=>{
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  $('profile-settings').querySelector('svg').animate?.([{transform:'rotate(0deg)'},{transform:'rotate(42deg)'},{transform:'rotate(0deg)'}],{duration:260,easing:'ease-out'});
+ $('panel-title').textContent='Settings';
+ panel.className='profile-settings-panel';
+ $('panel-content').replaceChildren(navLink(['Edit Profile',edit,'edit']));
+ panel.showModal();
+});
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=()=>panel.close();
 $('page-back').onclick=()=>{location.hash=current()==='library'?(location.hash.includes('?')?'library':libraryReturn):'classroom';};
 panel.addEventListener('click', e=>{

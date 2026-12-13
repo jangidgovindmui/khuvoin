@@ -234,3 +234,18 @@ body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper
 .library-feature-art{position:absolute;inset:0 0 0 auto;width:52%;display:grid;align-items:center;justify-items:end;padding-right:clamp(10px,5vw,30px);pointer-events:none;z-index:-1;color:var(--library-art-ink);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--library-art-pale) 50%,transparent))}
 .library-feature-art svg{stroke-width:2.5;width:clamp(83px,24vw,145px);height:auto;opacity:.83}
 @media(prefers-color-scheme:dark){.library-feature-art{color:var(--library-art-pale);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--library-art-ink) 46%,transparent))}}
+
+
+/* Profile keeps the heading in its own branded card. */
+.head #primary-top-actions[hidden]{display:none}
+.profile-hero{padding-right:clamp(90px,18vw,150px);margin-bottom:14px}
+.profile-hero .profile-hero-note{color:var(--muted)}
+
+
+
+.head #profile-settings{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;padding:0;margin-inline-start:auto;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--accent)}
+.head #profile-settings[hidden]{display:none}
+.head #profile-settings:hover,.head #profile-settings:active{background:transparent;color:var(--ink)}
+.head #profile-settings:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:9px}
+.head #profile-settings .settings-gear{display:grid;place-items:center}
+.head #profile-settings svg{width:25px;height:25px;transform-origin:center;stroke-width:1.9}
