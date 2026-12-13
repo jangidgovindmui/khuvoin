@@ -299,7 +299,7 @@ $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-pane
 $('page-back').onclick=()=>{location.hash=current()==='library'?(location.hash.includes('?')?'library':libraryReturn):'classroom';};
 panel.addEventListener('click', e=>{
  if(e.target.closest?.('a')){panel.close();return;}
- if(e.target!==panel||panel.className!=='navigation-panel')return;
+ if(e.target!==panel||!panel.open)return;
  const {left,right,top,bottom}=panel.getBoundingClientRect();
  if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)panel.close();
 });

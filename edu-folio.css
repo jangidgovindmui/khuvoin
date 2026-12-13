@@ -96,7 +96,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 
 [hidden]{display:none!important}
 .layout:has(#rail[hidden]){grid-template-columns:minmax(0,1fr)}
-dialog.navigation-panel{width:min(225px,73vw);min-width:0;max-width:none;height:min(493px,calc(100dvh - 118px));max-height:calc(100dvh - 118px);padding:11px;overflow:auto}
+dialog.navigation-panel,dialog.notifications-panel,dialog.profile-settings-panel{--compact-panel-width:min(225px,73vw)}
+dialog.navigation-panel{width:var(--compact-panel-width);min-width:0;max-width:none;height:min(493px,calc(100dvh - 118px));max-height:calc(100dvh - 118px);padding:11px;overflow:auto}
 dialog.navigation-panel[open]{display:flex;flex-direction:column}
 .navigation-panel>header{flex:none}
 .navigation-panel #panel-content{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -115,8 +116,8 @@ dialog.navigation-panel[open]{display:flex;flex-direction:column}
 .app-workspace{min-width:0}.inner-nav{width:min(100%,1170px);padding:12px clamp(13px,3.8vw,40px) 0;margin:auto}
 .inner-nav:has([hidden]){display:none}.inner-nav:not(:has([hidden]))+main{padding-top:9px}
 aside:not([hidden]){display:flex;flex-direction:column}.layout #rail a[href="#profile"]{margin-top:auto}
-dialog.navigation-panel,dialog.notifications-panel{inset:94px 11px auto auto}
-dialog.notifications-panel{width:min(330px,calc(100vw - 22px));min-width:0;max-height:calc(100dvh - 118px);overflow:auto}
+dialog.navigation-panel{inset:94px 11px auto auto}
+dialog.notifications-panel,dialog.profile-settings-panel{inset:94px auto auto 11px;width:var(--compact-panel-width);min-width:0;max-width:none;max-height:calc(100dvh - 118px);padding:11px;overflow:auto}
 .notifications-intro p{color:var(--muted);font-size:.76rem;margin:5px 0}
 .notifications-intro button{margin:3px 0 8px;min-height:34px;padding:5px 7px;font-size:.76rem}
 .alert-item{display:grid;grid-template-columns:14px 1fr;gap:6px;padding:9px 5px;border-top:1px solid var(--line);font-size:.86rem}
