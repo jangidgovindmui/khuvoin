@@ -1,5 +1,5 @@
 import {normal,scoped,periodFor,classFor,uniRajBASubjects,uniRajBCASubjects,isUniRaj,isBSc} from './edu-content.mjs';
-import {courseKey,programmeTracks,programmeId} from './edu-uor-programmes.mjs';
+import {courseKey,programmeTracks,programmeId,matchesProgrammeMaterial} from './edu-uor-programmes.mjs';
 const ord=['1st','2nd','3rd','4th','5th','6th'];
 const val=v=>typeof v==='string'?v.trim():'';
 export function studyPath(profile={},catalog=[],legacy=[],uorSubjects=[]){
@@ -40,4 +40,38 @@ export function studyPath(profile={},catalog=[],legacy=[],uorSubjects=[]){
   }
  }
  return {area,fields,label,subjects:[...groups.values()],books:exact.filter(r=>/^(book|books|textbook)$/i.test(val(r.type))),valid};
+}
+
+export const legacyTermFor=path=>path.area==='university'&&isUniRaj(path.fields.university)&&isBSc(path.fields.course)
+ ?ord[Number(/^Semester ([1-6])$/.exec(path.fields.period||'')?.[1])-1]||'':'';
+
+const rowKey=row=>normal(row.title)+'|'+String(row.downloadUrl||row.link||'').trim();
+export function mergeLegacyRows(...lists){
+ const rows=new Map();
+ for(const list of lists)for(const row of list)if(row?.title&&row?.subject){
+  const key=[normal(row.course),normal(String(row.semester||row.year||'')),normal(row.subject),rowKey(row)].join('|');
+  if(!rows.has(key))rows.set(key,row);
+ }
+ return [...rows.values()];
+}
+export function classroomMaterials(path,subject,catalog,legacy,supportsLink){
+ const f=path.fields,term=legacyTermFor(path);
+ let rows=scoped(catalog,path.area==='university'?{kind:path.area,university:f.university,subject:subject.name}:
+   path.area==='board'?{kind:path.area,board:f.board,subject:subject.name}:{kind:path.area,exam:f.exam,subject:subject.name});
+ if(path.area==='university'){
+  const tracks=programmeTracks(f.university,f.course);
+  const track=tracks.find(x=>programmeId(x)===subject.variant)||(tracks.length===1?tracks[0]:null);
+  if(tracks.length>1&&!track)return {chooseTrack:true,rows:[]};
+  rows=rows.filter(r=>periodFor(r)===f.period&&(track?matchesProgrammeMaterial(r,track):courseKey(r.course)===courseKey(f.course)));
+ }else if(path.area==='board'){
+  rows=rows.filter(r=>normal(classFor(r.grade))===normal(classFor(f.grade)));
+ }
+ const old=term?legacy.filter(r=>normal(r.subject)===normal(subject.name)&&isBSc(r.course)&&normal(r.semester)===term+' sem'&&
+    (normal(r.access)==='paid'?r.status==='published':supportsLink(r.link))).map(r=>{
+  const key=normal(r.type),type=['paper','pyq','previous year questions'].includes(key)?'Previous year questions':key.includes('practical')?'Practicals':key.replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase())||'Other';
+  const paid=normal(r.access)==='paid';
+  return {...r,semester:Number(f.period.split(' ')[1]),type,access:paid?'paid':'free',pricePaise:paid?r.price_paise||0:0,downloadUrl:paid?'':r.link};
+ }):[];
+ const unique=new Map();for(const row of [...rows,...old])if(!unique.has(rowKey(row)))unique.set(rowKey(row),row);
+ return {chooseTrack:false,rows:[...unique.values()]};
 }

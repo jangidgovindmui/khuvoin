@@ -308,3 +308,22 @@ body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper
 .study-timer-strip strong{font-variant-numeric:tabular-nums}
 .study-live-dot{width:7px;height:7px;background:var(--accent);border-radius:50%}
 @media(max-width:400px){.head .study-back span{display:none}}
+
+.study-focus-subject{max-width:min(56vw,235px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.classroom-subject-view .hero{padding-right:clamp(85px,17vw,145px);margin-bottom:15px}
+
+/* The existing bookshelf subject/type cards, scoped to the installed subject view. */
+.classroom-subject-view .subject-class-context{margin:16px 0 1px;color:var(--muted)}
+.classroom-subject-view .subject-class-title{margin:0 0 16px;font:500 clamp(1.85rem,6vw,2.75rem)/1.2 Georgia,serif}
+.classroom-subject-view .type-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr))}
+.classroom-subject-view .type-card{--ink:#69503b;--wash:#f2e7d7;position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:20px;text-decoration:none;background:linear-gradient(128deg,var(--wash),#fffdf8 82%);color:var(--ink);border:1px solid var(--wash);border-top:3px solid var(--ink);border-radius:14px}
+.classroom-subject-view .type-card[data-theme=notes]{--ink:#2e6053;--wash:#ddede3}.classroom-subject-view .type-card[data-theme=syllabus]{--ink:#3b567c;--wash:#e2eaf5}.classroom-subject-view .type-card[data-theme=papers]{--ink:#73455c;--wash:#f1e1e9}.classroom-subject-view .type-card[data-theme=lab]{--ink:#644783;--wash:#ebe2f6}.classroom-subject-view .type-card[data-theme=assignment]{--ink:#875023;--wash:#f4e4ce}.classroom-subject-view .type-card[data-theme=topics]{--ink:#70591c;--wash:#f4edce}
+.classroom-subject-view .type-card strong{font:500 1.4rem Georgia,serif;overflow-wrap:anywhere}
+.classroom-subject-view .type-card:not(.edu-legacy-card) small{color:#6f5a48}
+.classroom-subject-view .type-card::after{content:'↗';position:absolute;top:15px;right:17px;color:var(--ink)}
+.classroom-subject-view .material-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--ink);color:white;box-shadow:0 2px 0 #ffffffa8 inset}
+.classroom-subject-view .material-icon span{display:block;font:normal 30px/1 Georgia,serif}
+.classroom-subject-view .subject-material-search{display:grid;gap:5px;margin-bottom:12px;font-weight:650}
+.classroom-subject-view .subject-material-search input{min-height:44px;border-radius:9px;padding:6px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.classroom-subject-view .edu-hub{padding-inline:0}
+@media(max-width:500px){.classroom-subject-view .type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.classroom-subject-view .type-card{padding:15px}.classroom-subject-view .type-card strong{font-size:1.22rem}}

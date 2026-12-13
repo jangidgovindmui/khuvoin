@@ -13,7 +13,10 @@ function drawIndicator(){
  if(!indicator)return;
  const running=activeState?.started!=null;
  indicator.hidden=!running;
- if(running)indicator.querySelector('[data-focus-elapsed]').textContent=timeCode(elapsed(activeState));
+ if(running){
+  const label=indicator.querySelector('[data-focus-label]');if(label)label.textContent=activeState.label||'Focus';
+  indicator.querySelector('[data-focus-elapsed]').textContent=timeCode(elapsed(activeState));
+ }
 }
 export function connectStudyIndicator(el){indicator=el;drawIndicator();}
 function pulseIndicator(){
@@ -71,6 +74,7 @@ export function mountStudyRoom(main,{demo=false}={}){
  const duration=seconds=>seconds<60?seconds+' sec':seconds<3600?Math.floor(seconds/60)+' min':Math.floor(seconds/3600)+' hr '+Math.floor(seconds/60)%60+' min';
  function drawTimer(){
   clock.value=timeCode(s?elapsed(s):0);
+  label.disabled=s?.started!=null;
   startBtn.textContent=s?.started!=null?'Pause':s?.ms>0?'Resume':'Start studying';
   finishBtn.disabled=!s||elapsed(s)<1000;
  }
