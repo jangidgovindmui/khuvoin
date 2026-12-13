@@ -10,7 +10,7 @@ let profile=null,content=null,seen=false,adIndex=0;
 const current=()=>{const route=location.hash.slice(1).split('?')[0];return ['dashboard','profile','library'].includes(route)?route:'classroom';};
 const localCatalogueHref=(kind,fields)=>'#library'+catalogueHref(kind,fields).slice(catalogueHref(kind,fields).indexOf('?'));
 let catalogueRenderer=null,catalogueUnavailable=false;
-let libraryReturn='classroom';
+const librarySearch=()=>location.hash.split('?')[1]||'';
 function icon(k){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',paths[k]||paths.library);svg.append(path);return svg;
@@ -205,7 +205,7 @@ function libraryFeatureCards(){
  return list;
 }
 function libraryPage(){
- const search=location.hash.split('?')[1]||'';
+ const search=librarySearch();
  if(!search){
   const head=elem('header','','hero brand-card library-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
   brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
@@ -258,10 +258,9 @@ function profilePage(){
 function render(){
  if(!profile)return;const view=current();
  if(typeof document.title==='string')document.title=(view==='library'?'Library · ':'')+'M EDUWORLD';
- if(view!=='library')libraryReturn=view;
  main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  const isProfile=view==='profile';
- $('page-back').hidden=view==='classroom'||isProfile;
+ $('page-back').hidden=view!=='library'||!librarySearch();
  $('primary-top-actions').hidden=isProfile;
  $('profile-settings').hidden=!isProfile;
  $('notification-dot').hidden=seen||!content?.notices.length;
@@ -296,7 +295,7 @@ $('profile-settings').addEventListener('click',()=>{
  panel.showModal();
 });
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=()=>panel.close();
-$('page-back').onclick=()=>{location.hash=current()==='library'?(location.hash.includes('?')?'library':libraryReturn):'classroom';};
+$('page-back').onclick=()=>{location.hash='library';};
 panel.addEventListener('click', e=>{
  if(e.target.closest?.('a')){panel.close();return;}
  if(e.target!==panel||!panel.open)return;
