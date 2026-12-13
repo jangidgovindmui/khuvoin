@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 82">
+ <defs><pattern id="diagonal" width="29" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path fill="#192332" d="M0 0h14v26H0z"/></pattern><linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffda6a"/><stop offset="1" stop-color="#ed9d32"/></linearGradient></defs>
+ <ellipse cx="80" cy="73" rx="66" ry="5" fill="#081525" opacity=".65"/>
+ <path d="M36 42 27 70M124 42l9 28" stroke="#172335" stroke-width="15" stroke-linecap="round"/>
+ <path d="M36 42 27 70M124 42l9 28" stroke="#d58b3b" stroke-width="8" stroke-linecap="round"/>
+ <path d="M16 70h23m82 0h23" stroke="#899bad" stroke-width="5" stroke-linecap="round"/>
+ <path d="M31 17V9m98 8V9" stroke="#536780" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="31" cy="8" r="5" fill="#ffdc83"/><circle cx="129" cy="8" r="5" fill="#ffdc83"/>
+ <rect x="15" y="18" width="130" height="32" rx="6" fill="url(#amber)" stroke="#f4bc63" stroke-width="2"/>
+ <rect x="19" y="22" width="122" height="24" rx="3" fill="url(#diagonal)"/>
+ <circle cx="25" cy="34" r="2" fill="#f8d59a"/><circle cx="135" cy="34" r="2" fill="#f8d59a"/>
+</svg>
