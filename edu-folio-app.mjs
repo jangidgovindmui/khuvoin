@@ -117,7 +117,7 @@ function classroom(path){
  if(path.subjects.length){
   const shelf=elem('div','','grid');
   for(const s of path.subjects){
-   const h=legacyTermFor(path)?classroomSubjectHref(s):localCatalogueHref(path.area,{...path.fields,subject:s.name,variant:s.variant});
+   const h=classroomSubjectHref(s);
    shelf.append(subjectTile(s,h,content?artwork(content,keyFor('subject',path.fields.university||path.fields.board||path.fields.exam,path.fields.course,s.name)):''));
   }
   scroll.append(shelf);
@@ -129,27 +129,84 @@ function classroom(path){
  classroomEnd(scroll);
 }
 const classroomSubjectHref=(s,type='')=>'#classroom?'+new URLSearchParams({subject:s.name,...(s.variant?{variant:s.variant}:{}),...(type?{type}:{})});
-const standardClassroomTypes=['Notes','Syllabus','Previous year questions','Practicals'];
-const classroomTypeIcons={Notes:['notes','✎'],Syllabus:['syllabus','☷'],'Previous year questions':['papers','?'],Practicals:['lab','⚗'],Assignment:['assignment','✓'],'Important topics':['topics','★'],Books:['general','▤']};
+const standardClassroomTypes=['Notes','Syllabus','Practicals','Previous Year Questions','Assignments','Books'];
+const classroomTypeIcons={Notes:['notes','M4 4h12v16H4zM7 9h6m-6 4h6'],Syllabus:['syllabus','M6 5h12v15H6zM9 8h6m-6 4h6m-6 4h4'],Practicals:['lab','M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8'],'Previous Year Questions':['papers','M14 3H6v18h12V7zM14 3v5h4M9 11h6m-6 4h6'],Assignments:['assignment','M8 5H5v16h14V5h-3M9 3h6v4H9zM8 14l3 3 5-6'],Books:['books','M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1m0-15c3-2 7-2 9-1v15c-3-1-6-1-9 1m0-15v15']};
+function typeHeading(v){
+ const t=String(v||'').trim().toLowerCase().replace(/[_-]/g,' ');
+ if(/^(?:book|books|textbook|textbooks)$/.test(t))return 'Books';
+ if(/^(?:assignment|assignments)$/.test(t))return 'Assignments';
+ if(/^(?:paper|papers|pyq|pyqs|previous year question(?:s| papers?)?)$/.test(t))return 'Previous Year Questions';
+ if(t.includes('practical'))return 'Practicals';
+ return standardClassroomTypes.find(n=>n.toLowerCase()===t)||String(v||'Other');
+}
+function makeLineIcon(path,view='0 0 24 24'){
+ const ns='http://www.w3.org/2000/svg',i=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+ i.setAttribute('viewBox',view);i.setAttribute('aria-hidden','true');p.setAttribute('d',path);i.append(p);return i;
+}
+function subjectIdentity(subject){
+ const art=elem('div','','subject-banner-art');art.setAttribute('aria-hidden','true');
+ if(/physics/i.test(subject)){
+  art.classList.add('physics-banner-art');
+  art.append(makeLineIcon('M12 26c0-24 60-24 60 0s-60 24-60 0zm8-16c18-18 47 24 42 30s-57-12-42-30zm42 0c18 18-27 34-40 30S42-6 62 10zm-20 17h.1','0 0 84 52'),image('./assets/einstein-loc-1947.jpg','subject-einstein'));
+ }else if(/math|statistic/i.test(subject)){
+  art.classList.add('math-banner-art');
+  art.append(makeLineIcon('M9 44h71M20 5v42M8 35C20 35 22 12 35 12s13 21 25 21c7 0 13-6 20-15M22 33h43m-40 8h40','0 0 88 52'),elem('span','∑','subject-banner-symbol'));
+ }else if(/chemistry/i.test(subject)){
+  art.classList.add('chem-banner-art');
+  art.append(makeLineIcon('M20 8h17m-14 0v16L10 43c-2 4 1 6 4 6h31c3 0 6-2 4-6L34 24V8M15 36h29m12-17 8-5 9 5v10l-9 5-8-5zm8-5v-7m9 12 8-4','0 0 86 54'));
+ }else{
+  const match=subjectArt.find(([re])=>re.test(subject));
+  art.append(makeLineIcon(match?.[2]||'M25 25c14 0 30 5 35 15v48c-9-9-20-14-35-14zm70 0c-14 0-30 5-35 15v48c9-9 20-14 35-14z','0 0 120 106'));
+ }
+ return art;
+}
+function materialTileIllustration(theme){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 102 83');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','subject-tile-art');
+ const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);};
+ const rect=(x,y,w,h,rx,cls='art-paper')=>add('rect',{x,y,width:w,height:h,rx,class:cls});
+ const line=(path,cls='art-stroke')=>add('path',{d:path,class:cls});
+ const dot=(cx,cy,r,cls='art-fill')=>add('circle',{cx,cy,r,class:cls});
+ dot(53,44,34,'art-disc'); dot(84,16,2.6); dot(92,28,1.8);
+ if(theme==='notes'){
+  rect(27,14,42,53,5);line('M35 23h26m-26 9h21m-21 9h25m-25 9h12');line('M24 24h8m-8 11h8m-8 11h8m-8 11h8');
+  line('M64 61l17-24 5 4-17 24-7 3z','art-fill');
+ }else if(theme==='syllabus'){
+  rect(24,14,51,55,6);line('M34 24h30m-21 13h20m-20 11h20m-20 11h16M31 36l3 3 5-6m-8 15l3 3 5-6m-8 15l3 3 5-6');
+ }else if(theme==='lab'){
+  line('M31 18h24m-19 0v19L21 60c-4 6-1 11 5 11h34c6 0 9-5 5-11L50 37V18z','art-paper');
+  line('M26 57h34v7c0 2-2 3-4 3H31c-4 0-5-2-5-5z','art-fill');
+  dot(39,49,2.3);dot(48,55,2);dot(64,27,3);dot(71,19,2);line('M74 43h7m-3-3v6');
+ }else if(theme==='papers'){
+  rect(22,23,43,49,4,'art-fill');rect(30,14,44,53,4);line('M41 26h22m-22 28h22m-15-16c0-7 14-8 14-1 0 5-6 5-6 9');dot(56,50,1.8);
+ }else if(theme==='assignment'){
+  rect(27,20,48,51,5);rect(39,13,23,12,3,'art-fill');
+  line('M39 37l6 6 13-13m-20 23h25m-25 8h18');
+ }else{
+  rect(23,30,12,40,3,'art-fill');rect(38,22,13,48,3);rect(54,15,14,55,3,'art-fill');
+  line('M71 27l10-3 13 44-10 3z','art-paper');line('M25 62h8m7 0h9m7-2h9');
+ }
+ return svg;
+}
 function classroomSubject(path,subject){
  const wrap=elem('section','','classroom-subject-view');
- const ordinal=legacyTermFor(path),context=ordinal?'B.Sc. · '+ordinal+' semester':path.label;
- const {chooseTrack,rows}=classroomMaterials(path,subject,content?.catalog||[],mergedLegacy(),url=>!!materialSources(url));
+ const {chooseTrack,rows:materials}=classroomMaterials(path,subject,content?.catalog||[],mergedLegacy(),url=>!!materialSources(url));
+ const rows=materials.map(r=>({...r,type:typeHeading(r.type)}));
  const types=[...new Set([...standardClassroomTypes,...rows.map(r=>r.type)])];
  const requested=classroomSearch().get('type'),type=types.includes(requested)?requested:'';
  document.title=(type?type+' · ':'')+subject.name+' · M EDUWORLD';
- wrap.append(elem('p',type?context+' · '+subject.name:context,'subject-class-context'),elem('h1',type||subject.name,'subject-class-title'));
+ const hero=elem('header','','subject-compact-banner'),copy=elem('div','','subject-banner-copy');
+ copy.append(elem('h1',type||subject.name),elem('p',type?subject.name+' · '+path.label:path.label,'subject-banner-context'));
+ hero.append(copy,subjectIdentity(subject.name));wrap.append(hero);
  if(chooseTrack){wrap.append(link('Choose programme or specialisation',localCatalogueHref(path.area,{...path.fields,subject:subject.name}),'btn'));main.append(wrap);return;}
  if(!type){
-  const grid=elem('div','','type-grid');
+  const grid=elem('div','','subject-material-tiles');
   for(const name of types){
-   const [theme,symbol]=classroomTypeIcons[name]||['general','▤'];
-   const card=link('',classroomSubjectHref(subject,name),'type-card'),badge=elem('span','','material-icon');
-   card.dataset.theme=theme;badge.setAttribute('aria-hidden','true');badge.append(elem('span',symbol));
-   const art=content&&artwork(content,keyFor('type','b.sc',subject.name,name));
-   if(art){const backdrop=elem('span','','edu-legacy-art');backdrop.setAttribute('aria-hidden','true');const pic=image(art);pic.alt='';pic.addEventListener('error',()=>{backdrop.remove();card.classList.remove('edu-legacy-card');},{once:true});backdrop.append(pic);card.append(backdrop);card.classList.add('edu-legacy-card');}
-   const count=rows.filter(r=>r.type===name).length;
-   card.append(badge,elem('strong',name),elem('small',count+(count===1?' material':' materials')));grid.append(card);
+   const [theme,symbol]=classroomTypeIcons[name]||['books',classroomTypeIcons.Books[1]];
+   const card=link('',classroomSubjectHref(subject,name),'subject-material-tile'),badge=elem('span','','subject-material-icon');
+   card.dataset.theme=theme;badge.append(makeLineIcon(symbol));
+   const count=rows.filter(r=>r.type===name).length,words=elem('div','','subject-tile-copy');
+   words.append(elem('strong',name),elem('small',count?(count+(count===1?' material':' materials')):(!content||legacyPending?'Checking…':'No materials yet')));
+   card.append(badge,words,materialTileIllustration(theme));grid.append(card);
   }
   wrap.append(grid);
  }else{
@@ -299,11 +356,12 @@ function render(){
  if(!keepDownloads&&!keepStudy)main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  const isProfile=view==='profile';
  const isSubject=view==='classroom'&&classroomSearch().has('subject');
- $('page-back').hidden=!(view==='library'&&librarySearch())&&!isSubject;
+ $('page-back').hidden=!(view==='library'&&librarySearch());
+ $('classroom-subject-back').hidden=!isSubject;
  $('primary-top-actions').hidden=isProfile||view==='downloads';
  $('profile-settings').hidden=!isProfile;
  $('study-back').hidden=view!=='study';
- $('open-notifications').hidden=view==='study';$('open-menu').hidden=view==='study';
+ $('open-notifications').hidden=view==='study'||isSubject;$('open-menu').hidden=view==='study'||isSubject;
  $('notification-dot').hidden=seen||!content?.notices.length;
  if(view==='study'){if(!keepStudy)mountStudyRoom(main);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
@@ -342,7 +400,7 @@ $('profile-settings').addEventListener('click',()=>{
  panel.showModal();
 });
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=()=>panel.close();
-$('page-back').onclick=()=>{
+$('classroom-subject-back').onclick=$('page-back').onclick=()=>{
  if(current()!=='classroom'){location.hash='library';return;}
  const q=classroomSearch();if(q.has('type')){q.delete('type');location.hash='classroom?'+q;}else location.hash='classroom';
 };

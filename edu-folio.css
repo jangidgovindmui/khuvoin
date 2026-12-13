@@ -327,3 +327,56 @@ body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper
 .classroom-subject-view .subject-material-search input{min-height:44px;border-radius:9px;padding:6px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
 .classroom-subject-view .edu-hub{padding-inline:0}
 @media(max-width:500px){.classroom-subject-view .type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.classroom-subject-view .type-card{padding:15px}.classroom-subject-view .type-card strong{font-size:1.22rem}}
+
+.subject-compact-banner{position:relative;isolation:isolate;overflow:hidden;min-height:96px;display:flex;align-items:center;padding:13px 14px;margin:0 0 13px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(115deg,var(--paper),var(--tint));color:var(--ink)}
+.subject-banner-copy{position:relative;z-index:1;width:68%;min-width:0}
+.subject-banner-copy .kicker{margin:0 0 2px;font-size:.63rem}
+.subject-banner-copy h1{font:750 clamp(1.18rem,5.7vw,1.9rem)/1.12 system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
+.subject-banner-context{font-size:.72rem;color:var(--muted);margin:4px 0 0}
+.subject-banner-art{position:absolute;inset:0 0 0 auto;width:34%;color:var(--accent);pointer-events:none;display:flex;align-items:center;justify-content:center;filter:saturate(.82)}
+.subject-banner-art svg{height:72%;width:82%;opacity:.4;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.subject-banner-art .subject-einstein{position:absolute;right:7%;bottom:0;height:92%;width:auto;opacity:.55;mix-blend-mode:luminosity;mask-image:linear-gradient(to right,transparent,#000 24%);object-fit:contain}
+.physics-banner-art svg{width:58%;margin-right:42%;opacity:.33}
+.math-banner-art svg{width:67%;margin-right:20%}
+.math-banner-art .subject-banner-symbol{font:700 clamp(1.4rem,6vw,2.6rem) Georgia,serif;opacity:.38;position:absolute;right:10%;top:8px}
+@media(prefers-reduced-motion:no-preference){.subject-banner-art svg{animation:subject-art-settle .56s ease-out both}@keyframes subject-art-settle{from{transform:translateY(5px);opacity:.15}to{transform:translateY(0)}}}
+.subject-material-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:780px){.subject-material-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.subject-material-tile{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:100px;padding:10px;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink)}
+.subject-material-tile:hover{border-color:var(--accent);background:var(--hover)}
+.subject-material-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;color:var(--accent);background:var(--tint)}
+.subject-material-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.subject-tile-copy strong{display:block;overflow-wrap:anywhere;font-size:.88rem;line-height:1.18}
+.subject-tile-copy small{display:block;margin-top:3px;font-size:.71rem;color:var(--muted)}
+.head #classroom-subject-back{width:44px;height:44px;flex:0 0 44px}
+
+.subject-compact-banner{min-height:99px}
+.subject-banner-copy h1{font-size:clamp(1.28rem,5.8vw,1.95rem);letter-spacing:-.028em}
+.subject-banner-context{margin-top:5px;line-height:1.3}
+.subject-material-tiles{gap:10px}
+.subject-material-tile{position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:12px;gap:9px;justify-content:space-between;
+ --tile-tint:#e2edff;--tile-color:#356dc9;
+ background:linear-gradient(125deg,var(--paper) 48%,color-mix(in srgb,var(--paper) 38%,var(--tile-tint)));
+ border-color:color-mix(in srgb,var(--line) 72%,var(--tile-color));box-shadow:0 3px 9px color-mix(in srgb,var(--tile-color) 11%,transparent)}
+.subject-material-tile[data-theme=notes]{--tile-tint:#d9eeff;--tile-color:#226acc}
+.subject-material-tile[data-theme=syllabus]{--tile-tint:#e7eaff;--tile-color:#495bcc}
+.subject-material-tile[data-theme=lab]{--tile-tint:#dbf6ee;--tile-color:#147f69}
+.subject-material-tile[data-theme=papers]{--tile-tint:#f0e7ff;--tile-color:#7549ba}
+.subject-material-tile[data-theme=assignment]{--tile-tint:#fff0d7;--tile-color:#a86022}
+.subject-material-tile[data-theme=books]{--tile-tint:#fde8f1;--tile-color:#a94c7e}
+@media(prefers-color-scheme:dark){.subject-material-tile{background:linear-gradient(125deg,var(--paper) 45%,color-mix(in srgb,var(--paper) 85%,var(--tile-color)))}.subject-material-icon{background:color-mix(in srgb,var(--paper) 62%,var(--tile-color))!important;color:var(--ink)!important}}
+.subject-material-tile:hover{border-color:var(--tile-color);background:linear-gradient(125deg,var(--paper) 38%,color-mix(in srgb,var(--paper) 82%,var(--tile-color)))}
+.subject-material-icon{position:relative;z-index:1;width:32px;height:32px;background:var(--tile-tint);color:var(--tile-color);border-radius:10px}
+.subject-tile-copy{position:relative;z-index:1;width:79%}
+.subject-tile-copy strong{font-size:.92rem;line-height:1.15}
+.subject-tile-copy small{margin-top:5px}
+.subject-tile-art{position:absolute;width:47%;height:69%;top:7px;right:1px;color:var(--tile-color);opacity:.66;pointer-events:none;transform-origin:65% 60%;filter:drop-shadow(0 2px 2px #16233315)}
+.subject-tile-art .art-disc{fill:currentColor;opacity:.12}
+.subject-tile-art .art-paper{fill:var(--paper);stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.subject-tile-art .art-stroke{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.subject-tile-art .art-fill{fill:currentColor;opacity:.78}
+@media(prefers-reduced-motion:no-preference){.subject-tile-art{transition:transform .32s ease}.subject-material-tile:hover .subject-tile-art,.subject-material-tile:focus-visible .subject-tile-art{transform:translateY(-3px) rotate(4deg)}.subject-material-tile:active .subject-tile-art{transform:scale(.97) rotate(-3deg)}}
+.head #classroom-subject-back{border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.head #classroom-subject-back:hover{background:transparent;color:var(--accent)}
+.head #classroom-subject-back svg{width:23px;height:23px;stroke-width:2.45}
+.subject-tile-art{height:55px;width:68px;top:7px;right:5px}
