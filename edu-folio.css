@@ -250,3 +250,18 @@ body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper
 .head #profile-settings:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:9px}
 .head #profile-settings .settings-gear{display:grid;place-items:center}
 .head #profile-settings svg{width:25px;height:25px;transform-origin:center;stroke-width:1.9}
+
+.folio-downloads .downloads-hero{padding-right:clamp(88px,17vw,150px);margin-bottom:14px}
+.folio-downloads .download-status{color:var(--muted);font-size:.86rem;margin:8px 0}
+.folio-downloads .download-status:empty{display:none}
+.folio-downloads .download-list{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.folio-downloads .download-file{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+.folio-downloads .download-badge{display:grid;place-items:center;width:42px;height:44px;border-radius:10px;background:var(--tint);color:var(--accent);font-weight:850;font-size:.75rem}
+.folio-downloads .download-info h2{overflow-wrap:anywhere;font-size:1rem}
+.folio-downloads .download-info p{font-size:.78rem}
+.folio-downloads .download-actions{display:flex;flex-wrap:wrap;gap:7px}
+.folio-downloads .download-actions .btn{min-height:44px;margin:0}
+.folio-downloads .download-empty{text-align:center;border-style:dashed;padding:clamp(18px,5vw,36px)}
+.folio-downloads .download-confirm{inset:0;margin:auto;width:min(92vw,390px);min-width:0;max-width:none;max-height:90dvh}
+.folio-downloads .download-remove{background:#8e342d;color:#fff;border-color:#8e342d}
+@media(max-width:560px){.folio-downloads .download-file{grid-template-columns:auto minmax(0,1fr)}.folio-downloads .download-file .download-actions{grid-column:2}}

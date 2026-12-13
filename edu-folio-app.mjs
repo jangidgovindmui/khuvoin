@@ -1,13 +1,14 @@
+import {mountDownloads} from './edu-folio-downloads.mjs';
 import {getContent} from './edu-content.mjs';
 import {elem,link,external,image,catalogueHref,artwork,keyFor,legacyLink,renderMaterials} from './edu-directory.mjs';
 import {studyPath} from './edu-folio-data.mjs';
 const $=id=>document.getElementById(id);
 const main=$('content'),panel=$('panel');
 const paths={classroom:'M4 5h16v13H4zM8 20h8M8 9h8m-8 4h5',dashboard:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',library:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',downloads:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0',study:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v6l4 2',games:'M7 7h10q3 0 4 4l1 4q0 3-3 2l-3-3H8l-3 3q-3 1-3-2l1-4q1-4 4-4zm0 3v4m-2-2h4m7-2h1m2 3h1',edit:'M4 16.5V20h3.5L19 8.5 15.5 5zM13.5 7l3.5 3.5m-1.5-5 1.3-1.3a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8.5'};
-const nav=[['Classroom','#classroom','classroom'],['Dashboard','#dashboard','dashboard'],['Library','#library','library'],['Downloads','./downloads.html','downloads'],['Profile','#profile','profile']];
+const nav=[['Classroom','#classroom','classroom'],['Dashboard','#dashboard','dashboard'],['Library','#library','library'],['Downloads','#downloads','downloads'],['Profile','#profile','profile']];
 const edit='./account.html?view=profile&return=folio-profile';
 let profile=null,content=null,seen=false,adIndex=0;
-const current=()=>{const route=location.hash.slice(1).split('?')[0];return ['dashboard','profile','library'].includes(route)?route:'classroom';};
+const current=()=>{const route=location.hash.slice(1).split('?')[0];return ['dashboard','profile','library','downloads'].includes(route)?route:'classroom';};
 const localCatalogueHref=(kind,fields)=>'#library'+catalogueHref(kind,fields).slice(catalogueHref(kind,fields).indexOf('?'));
 let catalogueRenderer=null,catalogueUnavailable=false;
 const librarySearch=()=>location.hash.split('?')[1]||'';
@@ -257,13 +258,15 @@ function profilePage(){
 }
 function render(){
  if(!profile)return;const view=current();
- if(typeof document.title==='string')document.title=(view==='library'?'Library · ':'')+'M EDUWORLD';
- main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
+ if(typeof document.title==='string')document.title=(view==='library'?'Library · ':view==='downloads'?'Downloads · ':'')+'M EDUWORLD';
+ const keepDownloads=view==='downloads'&&main.querySelector('.folio-downloads');
+ if(!keepDownloads)main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  const isProfile=view==='profile';
  $('page-back').hidden=view!=='library'||!librarySearch();
- $('primary-top-actions').hidden=isProfile;
+ $('primary-top-actions').hidden=isProfile||view==='downloads';
  $('profile-settings').hidden=!isProfile;
  $('notification-dot').hidden=seen||!content?.notices.length;
+ if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
  const path=studyPath(profile,content?.catalog||[],typeof resourcesData==='undefined'?[]:resourcesData,typeof uorBscSubjects==='undefined'?[]:uorBscSubjects);
  if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else if(view==='library')libraryPage();else classroom(path);
 }
