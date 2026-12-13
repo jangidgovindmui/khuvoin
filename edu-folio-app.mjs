@@ -266,6 +266,7 @@ function render(){
  $('primary-top-actions').hidden=isProfile||view==='downloads';
  $('profile-settings').hidden=!isProfile;
  $('study-back').hidden=view!=='study';
+ $('open-notifications').hidden=view==='study';$('open-menu').hidden=view==='study';
  $('notification-dot').hidden=seen||!content?.notices.length;
  if(view==='study'){if(!keepStudy)mountStudyRoom(main);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
