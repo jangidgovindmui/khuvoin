@@ -130,9 +130,27 @@ html.reader-open{overflow:hidden;overscroll-behavior:none}
 /* Single position indicator: the custom scrubber owns the live page label. */
 #material-reader .reader-viewport{scrollbar-width:none}
 #material-reader .reader-viewport::-webkit-scrollbar{display:none}
-#material-reader .reader-position{position:absolute;inset:50% calc(100% + 3px) auto auto;transform:translateY(-50%);border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:4px 6px;opacity:0;pointer-events:none}
+#material-reader .reader-position{position:absolute;inset:auto calc(100% + 3px) 4px auto;transform:none;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:4px 6px;opacity:0;pointer-events:none}
 #material-reader .reader-scroll-rail.is-position-visible .reader-position,#material-reader .reader-scroll-rail:focus-within .reader-position{opacity:1}
 #material-reader.reader-swipe-pages .reader-position{inset:auto 0 calc(100% + 3px) auto;transform:none}
 #material-reader .reader-extra-tools{display:flex;justify-content:space-around;align-items:center;width:fit-content}
 #material-reader .reader-extra-tools button,#material-reader #reader-show-controls{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0}
 #material-reader .reader-extra-tools svg,#material-reader #reader-show-controls svg{width:21px;height:21px}
+
+/* Pencil replaces the regular toolbar; color and thickness stay in an independent scrollable right panel. */
+#material-reader .reader-mark-tools{grid-template-columns:minmax(0,1fr) 40px;gap:2px;padding-inline:3px}
+#material-reader .reader-mark-options{justify-content:safe flex-start}
+#material-reader .reader-mark-options>button{min-width:31px;padding:0;height:40px}
+#material-reader #reader-mark-done{width:40px;min-width:40px;padding:0}
+#material-reader #reader-mark-done svg{width:20px;height:20px}
+#material-reader #reader-palette{position:absolute;z-index:5;inset:auto 6px calc(100% + 6px) auto;width:min(170px,calc(100vw - 12px));max-height:min(48dvh,280px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 7px 24px #09172d44;padding:4px 6px 7px;color:var(--ink)}
+#material-reader .ink-palette-head,#material-reader .ink-settings-row{display:flex;align-items:center;justify-content:space-between;gap:2px}
+#material-reader .ink-palette-head{padding-inline:2px 0;font-size:.85rem}
+#material-reader .ink-settings-row{justify-content:flex-start;border-top:1px solid var(--line)}
+#material-reader .ink-settings-row button,#material-reader .ink-palette-head button{min-width:34px;min-height:32px;height:32px;padding:0}
+#material-reader .ink-settings-row svg{width:20px;height:20px}
+#material-reader #reader-palette .reader-mark-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:126px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:3px 2px;border-top:1px solid var(--line)}
+#material-reader #reader-palette [data-ink]{min-width:26px;width:100%;height:32px;min-height:32px}
+#material-reader #reader-palette [data-ink]::before{width:20px;height:20px}
+#material-reader .reader-stroke.dotted{stroke-dasharray:1 5}
+#material-reader.is-erasing .reader-mark-layer{cursor:cell}

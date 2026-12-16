@@ -1,5 +1,5 @@
 import {loadReadingPreferences,loadReadingPosition,saveReadingPosition,readingZoom} from './edu-reading-preferences.mjs?v=3';
-import {wireMarks} from './reader-annotations.mjs?v=compact-reader-live-1';
+import {wireMarks} from './reader-annotations.mjs?v=palette-eraser-live-1';
 import {sources,fetchPdf} from './material-sources.js?v=existing-pdf-catalogue-1';
 import {getDownload,saveDownload,idFor} from './offline-store.js?v=production-179';
 import {assertOfflineDownloadAllowed} from './edu-download-policy.mjs?v=1';
@@ -34,7 +34,7 @@ const marking=wireMarks({
  root:dialog,control:byId('reader-mark-toggle'),bar:byId('reader-mark-tools'),undo:byId('reader-mark-undo'),
  options:[...byId('reader-mark-tools').querySelectorAll('[data-mark]')],
  colors:[...byId('reader-mark-tools').querySelectorAll('[data-ink]')],
- reset:byId('reader-mark-reset'),done:byId('reader-mark-done'),
+ done:byId('reader-mark-done'),
  relayout(change){
   const view=active;if(!view?.slots.length){change();return;}
   const slot=view.slots[view.current-1],old=slot.el.getBoundingClientRect().top,oldHeight=viewport.clientHeight;
