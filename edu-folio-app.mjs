@@ -1,4 +1,4 @@
-import {mountSharePreview} from './edu-share-app.mjs?v=1';
+import {openDeviceShare,shareCopy} from './edu-share-app.mjs?v=2';
 import {profileDetails,buildProfileEditor} from './edu-profile-editor.mjs?v=public-179';
 import {loadReadingPreferences,saveReadingPreferences} from './edu-reading-preferences.mjs?v=3';
 import {mountDownloadSettings} from './edu-download-settings.mjs?v=1';
@@ -812,8 +812,21 @@ function personalizationPanel(){
  panel.classList.add('classroom-preference-panel');
  $('close-panel').setAttribute('aria-label',uiText('Back to Menu'));
 }
-function shareApp(){
- infoPanel('share','Share M EDUWORLD',[mountSharePreview({elem,link,button})]);
+let shareNoticeTimer;
+async function shareApp(){
+ const result=await openDeviceShare();
+ if(result==='cancelled')return;
+ if(result==='manual'){
+  const field=elem('textarea','','share-message');field.rows=6;field.readOnly=true;field.value=shareCopy;
+  field.setAttribute('aria-label','Message to share');
+  infoPanel('share','Share M EDUWORLD',[elem('p','This browser can’t open the device share menu. Copy the selected message to share it.'),field]);
+  field.focus();field.select();return;
+ }
+ if(panel.open)panel.close();
+ if(result==='copied'){
+  const toast=$('toast');toast.textContent='Share message copied.';
+  clearTimeout(shareNoticeTimer);shareNoticeTimer=setTimeout(()=>{toast.textContent='';},2600);
+ }
 }
 function infoPanel(key,title,children){
  showPanel(title,children);
