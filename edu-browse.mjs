@@ -63,7 +63,10 @@ const universityCodes=new Map([
  ['delhi university','DU'],['maharshi dayanand saraswati university','MDSU'],
  ['banaras hindu university','BHU'],['jawaharlal nehru university','JNU'],
  ['indira gandhi national open university','IGNOU'],['aligarh muslim university','AMU'],
- ['jamia millia islamia','JMI'],['north-eastern hill university','NEHU']
+ ['jamia millia islamia','JMI'],['north-eastern hill university','NEHU'],
+ // University of Madras Directory of Information uses UNOM; Mumbai itself uses MU.
+ ['university of madras','UNOM'],['university of mumbai','MU'],
+ ['university of hyderabad','UoH'],['panjab university','PU'],['osmania university','OU']
 ]);
 function universityCode(name){return universityCodes.get(normal(name))||name;}
 function courseJoinKey(university,course){return normal(university)+'::'+courseKey(course);}
@@ -330,7 +333,7 @@ function universityTitle(name){
  }
  return title;
 }
-function universityCard(name,url,{identity=universityIdentity(name),initials=universityInitials(name),cornerFallback=false,officialSite=area==='university'?universityData(name)?.site:''}={}){
+function universityCard(name,url,{identity=universityIdentity(name),initials=universityCodes.get(normal(name))||universityInitials(name),cornerFallback=false,officialSite=area==='university'?universityData(name)?.site:''}={}){
  const a=elem('article','','edu-tile library-university-name'),photo=elem('span','','library-university-art'),copy=elem('div','','library-university-copy');
  a.setAttribute('aria-label','Explore '+name);photo.setAttribute('aria-hidden','true');
  const open=link('',url,'library-directory-card-link');open.setAttribute('aria-label','Explore '+name);
@@ -351,7 +354,13 @@ function universityCard(name,url,{identity=universityIdentity(name),initials=uni
  if(identity?.seal||identity?.photo||cornerFallback){
   a.classList.add('library-card-with-badge');
   const badge=elem('span','','library-university-corner');badge.dataset.kind=identity?.kind||'';
-  const fallback=()=>{badge.classList.remove('library-corner-linked');badge.setAttribute('aria-hidden','true');badge.replaceChildren(elem('span',initials,'library-university-corner-text'));};
+  const fallback=()=>{
+   const label=elem('span',initials,'library-university-corner-text');
+   const mark=area==='university'?officialCrest(name,officialSite,label):label;
+   if(mark!==label){badge.classList.add('library-corner-linked');badge.removeAttribute('aria-hidden');}
+   else{badge.classList.remove('library-corner-linked');badge.setAttribute('aria-hidden','true');}
+   badge.replaceChildren(mark);
+  };
   if(identity?.seal){
    const seal=visual(identity.seal,''),mark=officialCrest(name,officialSite,seal);seal.addEventListener('error',fallback,{once:true});
    if(mark!==seal)badge.classList.add('library-corner-linked');else badge.setAttribute('aria-hidden','true');
