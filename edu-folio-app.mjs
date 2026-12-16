@@ -1104,6 +1104,8 @@ function start(data){
  try{classrooms=restoreClassrooms(localStorage.getItem(classroomStoreKey(studentScope())));}catch{}
  syncLegacy();
  render();
+ window.eduFolioBootReady=true;
+ window.dispatchEvent(new Event('edu:folio-ready'));
  getContent().then(c=>{content=c;render();});
  import('./edu-browse.mjs?v=book-covers-1').then(m=>{catalogueRenderer=m.renderCatalogue;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();}).catch(()=>{catalogueUnavailable=true;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();});
 }

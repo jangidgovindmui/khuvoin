@@ -3,24 +3,52 @@
     const atHome=['/','/index.html'].includes(location.pathname);
     const installed=window.matchMedia?.('(display-mode: standalone)')?.matches===true || navigator.standalone===true;
     const publicHome=atHome&&!installed&&!location.hash;
-    if(!publicHome)root.style.visibility='hidden';
+    const boot=root.dataset.eduBoot==='splash';
+    const animated=boot&&root.dataset.eduIntro!=='static';
+    const started=Number.isFinite(window.eduBootStarted)?window.eduBootStarted:performance.now();
+    const settle=fn=>{
+        const remaining=animated?4800-(performance.now()-started):0;
+        if(remaining>0)setTimeout(fn,remaining);else fn();
+    };
+    if(!publicHome&&!boot)root.style.visibility='hidden';
     const signedOut=()=>{
         if(!publicHome){redirect();return}
         root.style.visibility='';
         if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
     };
     const reveal=()=>{
-        const loader=document.getElementById('edu-loading');
-        if(loader)loader.hidden=true;
-        const landing=document.getElementById('edu-public-home');
-        const shell=document.getElementById('edu-app-shell');
-        if(landing&&shell){landing.hidden=true;shell.hidden=false;document.title='M EDUWORLD';}
-        root.style.visibility='';
+        const unmask=()=>{
+            const landing=document.getElementById('edu-public-home');
+            const shell=document.getElementById('edu-app-shell');
+            if(landing&&shell){landing.hidden=true;shell.hidden=false;document.title='M EDUWORLD';}
+        };
+        const finish=()=>{
+            const loader=document.getElementById('edu-loading');
+            if(loader)loader.hidden=true;
+            const legacy=document.getElementById('edu-legacy-loading');
+            if(legacy)legacy.hidden=true;
+            delete root.dataset.eduBoot;
+            delete root.dataset.eduIntro;
+            delete root.dataset.eduBootReady;
+            root.style.visibility='';
+        };
+        if(!boot){unmask();finish();return;}
+        const ready=()=>settle(()=>{
+            unmask();
+            finish();
+        });
+        if(window.eduFolioBootReady){ready();return;}
+        const recovery=setTimeout(()=>{
+            const note=document.getElementById('edu-boot-status'),retry=document.getElementById('edu-boot-retry');
+            if(note)note.textContent='The classroom is taking longer to open.';
+            if(retry){retry.hidden=false;retry.onclick=()=>location.reload();}
+        },8000);
+        window.addEventListener('edu:folio-ready',()=>{clearTimeout(recovery);ready();},{once:true});
     };
     const account=new URL('./account.html',location.href);
     account.searchParams.set('from','home');
     if(location.hash==='#subjects')account.searchParams.set('next','subjects');
-    const redirect=()=>location.replace(account.href);
+    const redirect=()=>settle(()=>location.replace(account.href));
     const timer=setTimeout(signedOut,12000);
     (async()=>{
         try{

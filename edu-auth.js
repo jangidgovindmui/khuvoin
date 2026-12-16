@@ -8,7 +8,23 @@ const openLoader=text=>{
  if(label)label.textContent=text;
  if(loader)loader.hidden=false;
 };
-const closeLoader=()=>{const loader=el('edu-loading');if(loader)loader.hidden=true;};
+const accountHandoff=()=>standalone()&&entry.get('return')!=='folio-profile'&&entry.get('from')!=='admin';
+const openAccountHandoff=()=>{
+ if(!accountHandoff())return false;
+ const root=document.documentElement;
+ if(el('edu-loading'))el('edu-loading').hidden=true;
+ root.dataset.eduIntro='static';
+ root.dataset.eduBoot='splash';
+ return true;
+};
+const closeLoader=()=>{
+ const loader=el('edu-loading');
+ if(loader)loader.hidden=true;
+ if(document.documentElement.dataset.eduBoot==='splash'){
+  delete document.documentElement.dataset.eduBoot;
+  delete document.documentElement.dataset.eduIntro;
+ }
+};
 function buttonProgress(id,label){
  const button=el(id);
  button.setAttribute('data-edu-progress','');
@@ -32,14 +48,17 @@ let showProfile=entry.get('view')==='profile', awaitingCode=false, submitting=fa
 const OTP='https://meduworldotp.marutytechs.workers.dev';
 function finish(profile, replace=false){
  if(!identity)return;
- openLoader('Getting your study desk ready…');
+ const branded=openAccountHandoff();
+ if(!branded)openLoader('Getting your study desk ready…');
  const appRoute=afterAccount(location.href,standalone());
  if(appRoute){
   const target=new URL(appRoute,location.href);
+  if(branded)target.searchParams.set('boot','account');
   if(replace)location.replace(target.href);else location.assign(target.href);
   return;
  }
  const path=new URL('./index.html',location.href);
+ if(branded)path.searchParams.set('boot','account');
  if(profile?.course==='B.Sc'&&Number.isInteger(profile.semester)&&profile.semester>=1&&profile.semester<=6)path.searchParams.set('sem',String(profile.semester));
  if(entry.get('next')==='subjects')path.hash='subjects';
  if(replace)location.replace(path.href);else location.assign(path.href);
@@ -143,7 +162,8 @@ async function render(user){
  if(!user){closeLoader();if(wasAwaitingCode){el('auth-email').value='';setMode('login')}status(entry.get('reason')==='session-ended'?'Your session ended or this account is temporarily unavailable.':'');setBusy(false);return}
  el('identity').textContent=user.email||'Account connected';
  el('profile-title').textContent='Set up your student profile';el('student').reset();toggleFields();el('displayName').value=(user.displayName||'').slice(0,60);
- openLoader('Getting your study desk ready…');setBusy(true);
+ if(showProfile||!openAccountHandoff())openLoader('Getting your study desk ready…');
+ setBusy(true);
  try{
    if(!await checkAccountAccess(user)){
      await methods.signOut(auth);closeLoader();status('Your session ended or this account is temporarily unavailable.');return;

@@ -1,0 +1,118 @@
+/* Installed-app launch only. Keep the entrance visible while the protected app boots. */
+:root[data-edu-boot=splash]:not([data-edu-boot-ready]),:root[data-edu-boot=splash]:not([data-edu-boot-ready]) body{background:var(--bg,#e8effb)!important}
+html:not([data-edu-boot=splash]) .edu-boot-splash,.edu-boot-splash[hidden]{display:none!important}
+html[data-edu-boot=splash]:not([data-edu-boot-ready]) body > :not(.edu-boot-splash):not(script){visibility:hidden}
+.edu-boot-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;isolation:isolate;opacity:1;background:radial-gradient(ellipse at 55% 38%,#163a6d 0%,#0d2344 43%,#08172e 76%);color:#f2f7ff;font:500 1rem/1.45 system-ui,sans-serif;transition:opacity .22s ease; padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.edu-boot-splash[data-leaving]{opacity:0;pointer-events:none}
+.edu-boot-grid{position:absolute;inset:0;z-index:-1;opacity:.24;background:linear-gradient(90deg,#9ac8ff16 1px,transparent 1px),linear-gradient(#9ac8ff16 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse,#000 0%,transparent 74%);pointer-events:none}
+.edu-boot-content{width:min(100%,480px);display:grid;justify-items:center;text-align:center;gap:0}
+.edu-boot-stage{position:relative;display:grid;place-items:center;width:clamp(152px,48vw,260px);height:clamp(152px,48vw,260px);margin:0 0 clamp(12px,4vw,24px)}
+.edu-boot-orbit,.edu-boot-orbit:before,.edu-boot-orbit:after{position:absolute;inset:2%;border:1px solid #76b6ff4c;border-radius:50%;content:"";pointer-events:none}
+.edu-boot-orbit{opacity:.7;transform:scale(1);animation:eduOrbit 3.8s cubic-bezier(.16,1,.3,1) both}
+.edu-boot-orbit:before{inset:11%;border-color:#8bc3ff40}
+.edu-boot-orbit:after{inset:-12%;border-color:#6f9fe53d}
+.edu-boot-spark{position:absolute;top:6%;left:72%;width:7px;height:7px;border-radius:99px;background:#b7ddff;box-shadow:0 0 19px #6eaaff;animation:eduSpark 4.2s ease both}
+.edu-boot-logo{position:relative;display:block;width:65%;aspect-ratio:1;max-width:164px;border-radius:24%;overflow:hidden;background:#edf5ff;box-shadow:0 19px 54px #0009,0 0 45px #81b9fa4d;animation:eduLogo 1.7s cubic-bezier(.16,1,.3,1) both}
+.edu-boot-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.edu-boot-logo:after{content:"";position:absolute;inset:0 48% 0 0;transform:skewX(-21deg) translateX(-140%);background:linear-gradient(90deg,transparent,#fff8,transparent);animation:eduGleam 1s ease-in-out 1.28s both}
+.edu-boot-brand{font-size:clamp(1.7rem,6.8vw,3.25rem);font-weight:820;letter-spacing:.045em;line-height:1.06;text-shadow:0 3px 18px #041125a0;animation:eduBrand .9s cubic-bezier(.16,1,.3,1) .62s both}
+.edu-boot-tag{font-size:clamp(.83rem,3.7vw,1.08rem);letter-spacing:.012em;color:#bdd6fa;margin-top:7px;animation:eduBrand .85s ease .95s both}
+.edu-boot-progress{width:min(170px,50vw);height:3px;background:#8dbbfa2e;border-radius:10px;overflow:hidden;margin:clamp(25px,7vw,38px) 0 9px}
+.edu-boot-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#669df6,#c4e5ff);transform-origin:left;transform:scaleX(.9);animation:eduTrack 4.8s cubic-bezier(.15,.6,.3,1) both}
+.edu-boot-status{color:#abc9ec;font-size:.78rem}
+.edu-boot-retry{padding:7px 15px;border:1px solid #8eb9f2;border-radius:8px;color:#eff6ff;background:#123461;font:inherit;margin-top:13px;cursor:pointer}
+.edu-boot-retry[hidden]{display:none}
+@keyframes eduLogo{0%{transform:translateY(14px) scale(.71);opacity:0}27%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes eduOrbit{0%{opacity:0;transform:scale(.64) rotate(-15deg)}27%{opacity:.75}100%{opacity:.68;transform:none}}
+@keyframes eduSpark{0%,20%{opacity:0;transform:scale(.5)}52%{opacity:1;transform:none}100%{opacity:.62}}
+@keyframes eduGleam{to{transform:skewX(-21deg) translateX(260%)}}
+@keyframes eduBrand{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes eduTrack{from{transform:scaleX(.07)}to{transform:scaleX(.94)}}
+html[data-edu-intro=static] .edu-boot-splash *,html[data-edu-intro=static] .edu-boot-splash *:after{animation:none!important}
+@media(prefers-reduced-motion:reduce){.edu-boot-splash,.edu-boot-splash *, .edu-boot-splash *:after{animation:none!important;transition:none!important}}
+@media(max-height:470px){.edu-boot-stage{width:120px;height:120px;margin-bottom:9px}.edu-boot-progress{margin-top:15px}}
+
+/* Original app icon, styled to the same palette as Classroom. */
+.edu-boot-splash{
+ --boot-base:#e8effb;--boot-halo:#c8dcfb;--boot-ink:#132747;--boot-muted:#425c82;
+ --boot-ring:#6489c659;--boot-inner:#86abde61;--boot-shadow:#294c8642;--boot-light:#f3f7ff;
+ background:radial-gradient(ellipse at 50% 38%,var(--boot-light),var(--boot-halo) 40%,var(--boot-base) 78%);
+ color:var(--boot-ink)
+}
+html[data-edu-theme=dark] .edu-boot-splash{
+ --boot-base:#0b1425;--boot-halo:#183253;--boot-ink:#f5f7ff;--boot-muted:#b9cbe9;
+ --boot-ring:#79b5ff59;--boot-inner:#9ecaff49;--boot-shadow:#0008;--boot-light:#244777
+}
+.edu-boot-studio{position:absolute;inset-block-start:max(28px,calc(env(safe-area-inset-top) + 15px));inset-inline-start:50%;translate:-50% 0;display:grid;place-items:center;width:56px;height:56px;border-radius:15px;background:#fbf7ed;box-shadow:0 5px 17px var(--boot-shadow);animation:eduBrand .72s ease-out .12s both}
+.edu-boot-studio img{width:50px;height:50px;display:block;border-radius:12px}
+.edu-boot-grid{opacity:.25;background-image:linear-gradient(90deg,var(--boot-ring) 1px,transparent 1px),linear-gradient(var(--boot-ring) 1px,transparent 1px);mask-image:radial-gradient(ellipse at 50% 42%,#0003 0%,transparent 64%)}
+.edu-boot-orbit,.edu-boot-orbit:before,.edu-boot-orbit:after{border-color:var(--boot-ring)}
+.edu-boot-orbit:before{border-color:var(--boot-inner)}
+.edu-boot-orbit{animation:eduOrbit 3.2s cubic-bezier(.18,.9,.28,1) both}
+.edu-boot-spark{background:#c78c2e;box-shadow:0 0 17px #c88b6680;width:6px;height:6px}
+html[data-edu-theme=dark] .edu-boot-spark{background:#f3c978;box-shadow:0 0 18px #e9b65a}
+.edu-boot-logo{background:#edf5ff;box-shadow:0 14px 38px var(--boot-shadow),0 0 0 1px #a4bde34f;animation:eduPolishedLogo 1.57s cubic-bezier(.15,1,.29,1) both}
+.edu-boot-logo:after{opacity:.7;animation:eduGleam 1.1s ease-in-out 1.17s both}
+.edu-boot-brand{color:var(--boot-ink);letter-spacing:.026em;text-shadow:none;animation:eduBrand .84s cubic-bezier(.16,1,.3,1) .56s both}
+.edu-boot-tag,.edu-boot-status{color:var(--boot-muted)}
+.edu-boot-progress{background:var(--boot-ring);height:3px}
+.edu-boot-progress span{background:linear-gradient(90deg,#376fbc,#82b8f6)}
+html[data-edu-theme=dark] .edu-boot-progress span{background:linear-gradient(90deg,#649df6,#c6e4ff)}
+@keyframes eduPolishedLogo{0%{transform:translate(-10px,15px) scale(.73);opacity:0}26%{opacity:1}100%{transform:translate(0) scale(1);opacity:1}}
+@media(max-height:510px){.edu-boot-studio{width:39px;height:39px;inset-block-start:12px}.edu-boot-studio img{width:34px;height:34px}}
+
+/* A soft mint base and a bright corner keep the two brand marks distinct. */
+.edu-boot-splash{
+ --boot-mint:#c6ead9;--boot-corner:#ffffff;
+ background:radial-gradient(ellipse 58% 42% at 31% 105%,var(--boot-mint),transparent 95%),
+  radial-gradient(ellipse 51% 38% at 100% 0%,var(--boot-corner),transparent 94%),
+  radial-gradient(ellipse at 50% 38%,var(--boot-light),var(--boot-halo) 40%,var(--boot-base) 78%)
+}
+html[data-edu-theme=dark] .edu-boot-splash{--boot-mint:#164037;--boot-corner:#284a60}
+.edu-boot-studio{
+ inset-inline-start:auto;inset-inline-end:max(22px,calc(env(safe-area-inset-right) + 14px));
+ inset-block-start:max(22px,calc(env(safe-area-inset-top) + 14px));translate:none;
+ width:clamp(66px,16vw,86px);height:clamp(66px,16vw,86px);border-radius:25%;
+ background:#fffaf0;box-shadow:0 4px 17px var(--boot-shadow),0 0 0 1px #fff9
+}
+.edu-boot-studio img{width:90%;height:90%;object-fit:contain;border-radius:21%}
+@media(max-height:510px){.edu-boot-studio{width:48px;height:48px;inset-block-start:max(11px,env(safe-area-inset-top))}}
+
+/* Bright quarter-circle at the top right; mint semicircle at the bottom left. */
+.edu-boot-splash{--boot-corner:#fbf7ed;--boot-mint:#cbe9d8;--boot-mint-line:#bde1d0;--boot-quarter:clamp(138px,38vw,230px);transition:none}
+html[data-edu-theme=dark] .edu-boot-splash{--boot-corner:#fbf7ed;--boot-mint:#153b36;--boot-mint-line:#24574d}
+.edu-boot-splash::before,.edu-boot-splash::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.edu-boot-splash::before{inset:0 0 auto auto;width:var(--boot-quarter);height:var(--boot-quarter);border-end-start-radius:100%;background:var(--boot-corner);box-shadow:-5px 7px 35px #9bbbd32d}
+.edu-boot-splash::after{inset:auto auto 0 max(-45px,-7vw);width:clamp(172px,55vw,360px);aspect-ratio:2;border-radius:50% 50% 0 0 / 100% 100% 0 0;background:linear-gradient(155deg,var(--boot-mint),transparent),var(--boot-mint);box-shadow:0 -1px 0 var(--boot-mint-line)}
+.edu-boot-studio{inset-block-start:max(8px,env(safe-area-inset-top));inset-inline-end:max(10px,env(safe-area-inset-right));width:calc(var(--boot-quarter)*.60);height:calc(var(--boot-quarter)*.60);aspect-ratio:1;border-radius:0;background:transparent;box-shadow:none}
+.edu-boot-studio img{width:100%;height:100%;border-radius:0;object-fit:contain}
+@media(max-height:510px){.edu-boot-splash{--boot-quarter:125px}.edu-boot-studio{inset-block-start:max(6px,env(safe-area-inset-top))}}
+
+/* Anchor all four quadrants flush to the display edges. */
+.edu-boot-splash{
+ --boot-quarter:clamp(172px,53vw,300px);--boot-tiny:clamp(72px,23vw,150px);
+ --boot-ice:#d0e1fb;--boot-peri:#d9e0f9;--boot-corner:#fef9ee;
+ background:
+ radial-gradient(circle at 0 0,var(--boot-ice) calc(var(--boot-tiny) - .65px),transparent calc(var(--boot-tiny) + .65px)) top left / var(--boot-tiny) var(--boot-tiny) no-repeat,
+ radial-gradient(circle at 0 100%,var(--boot-mint) calc(var(--boot-tiny) - .65px),transparent calc(var(--boot-tiny) + .65px)) bottom left / var(--boot-tiny) var(--boot-tiny) no-repeat,
+ radial-gradient(circle at 100% 100%,var(--boot-peri) calc(var(--boot-tiny) - .65px),transparent calc(var(--boot-tiny) + .65px)) bottom right / var(--boot-tiny) var(--boot-tiny) no-repeat,
+ radial-gradient(ellipse at 50% 38%,var(--boot-light),var(--boot-halo) 40%,var(--boot-base) 78%)
+}
+html[data-edu-theme=dark] .edu-boot-splash{--boot-ice:#213854;--boot-peri:#2a3553;--boot-corner:#fef9ee}
+.edu-boot-splash::after{content:none}
+.edu-boot-studio{width:calc(var(--boot-quarter)*.66);height:calc(var(--boot-quarter)*.66)}
+@media(max-height:510px){.edu-boot-splash{--boot-quarter:146px;--boot-tiny:64px}}
+
+.edu-boot-credit{position:absolute;left:50%;top:83%;transform:translateX(-50%);color:#354660;font:500 clamp(8px,2.45vw,13px)/1.1 system-ui,sans-serif;white-space:nowrap;letter-spacing:-.015em}.edu-boot-credit strong{font-weight:740}
+@media(max-height:510px){.edu-boot-credit{font-size:8px}}
+
+/* Give the education mark and loading copy more room without changing the corners. */
+.edu-boot-stage{width:clamp(168px,55vw,291px);height:clamp(168px,55vw,291px)}
+.edu-boot-logo{max-width:189px}
+.edu-boot-status{font-size:clamp(.91rem,2.6vw,1rem);margin-top:clamp(10px,2.75vw,17px)}
+@media(max-height:540px){
+ .edu-boot-stage{width:clamp(132px,31dvh,167px);height:clamp(132px,31dvh,167px)}
+ .edu-boot-status{margin-top:6px;font-size:.88rem}
+}
+
+html:not([data-edu-boot=legacy]) .edu-root-legacy{display:none!important}
