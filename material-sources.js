@@ -1,6 +1,19 @@
-// Serve the existing, publicly downloadable Unit 3 document from the app origin.
-const unit3DriveFile='1DAFfbbZi80oLXYur8BD2Oi3I84MCvHNb';
-const unit3SameOrigin='/assets/study-pdfs/uniraj-bsc-sem3-physics-optics-unit3.pdf';
+// Local copies only for individually reviewed, already publicly readable notes.
+// The Drive file ID remains the stable reader/download/annotation identifier.
+const localPublicPdfs=new Map([
+ ['1DAFfbbZi80oLXYur8BD2Oi3I84MCvHNb','uniraj-bsc-sem3-physics-optics-unit3.pdf'],
+ ['1Sluc4Ru3yIB7wgIz1gYMt7jbB5VQZL_w','uniraj-bsc-sem3-physics-optics-unit1.pdf'],
+ ['1IbNmfIb97C34nDULSiPqA7mXliDlpEjI','uniraj-bsc-sem3-physics-optics-unit2.pdf'],
+ ['18Ka7OQeC4UE0RPG1xUZTgPmVHzY1XILi','uniraj-bsc-sem3-physics-optics-unit4.pdf'],
+ ['1AIaGcL0sRu6dwed6croInmwqFo2tUZtc','uniraj-bsc-sem3-chemistry-unit1.pdf'],
+ ['1oUwkthMdmFHplRhxse6V5oKd0GKPHKfL','uniraj-bsc-sem3-chemistry-unit3.pdf'],
+ ['1o2S7NSZzMRWb9b0JQEuQJrBRPJWWIQOr','uniraj-bsc-sem3-chemistry-unit4.pdf'],
+ ['1Joj3H6Pbc3XgXZZU0UBtxM21j0iR7VCg','uniraj-bsc-sem3-mathematics-unit1.pdf'],
+ ['11pykkDL_B4QLmWUn9yXRXS7h6EdwiMWB','uniraj-bsc-sem3-mathematics-unit2.pdf'],
+ ['1U67FXq5n1Xwxg4Y6_DGPRUUBOo4XRQsY','uniraj-bsc-sem2-chemistry-unit2-important-en.pdf'],
+ ['1i_ArqPt3KNrhEYCFdY5J9WG8ZPatlL9A','uniraj-bsc-sem2-chemistry-unit4-important-en.pdf'],
+ ['13PLQcO993etoArrCf3GXtZNNftEnttXm','uniraj-bsc-sem2-mathematics-envelope-notes.pdf'],
+]);
 const safeId=/^[A-Za-z0-9_-]{10,200}$/;
 const safeKey=/^[A-Za-z0-9_-]{1,160}$/;
 const freeContentOrigin='https://meduworld-admin.marutytechs.workers.dev';
@@ -114,10 +127,12 @@ async function requestPdf(url,signal,limit){
 export async function fetchPdf(url,signal,limit=maxPdfBytes){
  const alternative=new URL(url);
  // Preserve the original URL as the offline/download and annotation identity.
- if(alternative.origin==='https://drive.usercontent.google.com'&&alternative.pathname==='/download'&&alternative.searchParams.get('id')===unit3DriveFile&&globalThis.location?.origin==='https://maruty-eduworld.in'){
+ const localName=alternative.origin==='https://drive.usercontent.google.com'&&alternative.pathname==='/download'&&!alternative.searchParams.has('resourcekey')
+  ?localPublicPdfs.get(alternative.searchParams.get('id')):undefined;
+ if(localName&&globalThis.location?.origin==='https://maruty-eduworld.in'){
   const fallback=signal&&typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'
    ?AbortSignal.any([signal,AbortSignal.timeout(5000)]):signal;
-  try{return await requestPdf(new URL(unit3SameOrigin,location.origin).href,fallback,limit);}
+  try{return await requestPdf(new URL('/assets/study-pdfs/'+localName,location.origin).href,fallback,limit);}
   catch(error){if(signal?.aborted)throw error;}
  }
  const googleDownload=alternative.origin==='https://drive.usercontent.google.com'&&alternative.pathname==='/download'&&!alternative.searchParams.has('confirm');

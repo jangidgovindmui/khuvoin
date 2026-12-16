@@ -95,7 +95,7 @@ const resourcesData = [
         semester: "6th Sem",
         subject: "Physics",
         type: "Syllabus",
-        title: "practical-physics-6th-sem syllabus, BSc UOR",
+        title: "Physics Semester 6 Theory Syllabus, B.Sc. UOR",
         link: "https://drive.google.com/file/d/1YSsycbRXAspQfx1p6MmqQuclbHhUFkLq/view?usp=drivesdk"
     },
     {
@@ -103,20 +103,12 @@ const resourcesData = [
         semester: "6th Sem",
         subject: "Physics",
         type: "Syllabus",
-        title: "practical-physics-6th-sem syllabus, BSc UOR",
+        title: "Physics Semester 6 Practical Syllabus, B.Sc. UOR",
         link: "https://drive.google.com/file/d/1W961NGhy-lx4PGrudVBZSG9i2tI6TxPc/view?usp=drivesdk"
     },
 
     // ==================== B.Sc - CHEMISTRY - Syllabus ====================
      {
-        course: "B.Sc",
-        semester: "1st Sem",
-        subject: "chemistry",
-        type: "Syllabus",
-        title: "chemistry-1st-sem syllabus, BSc UOR",
-        link: "#"
-    },
-    {
         course: "B.Sc",
         semester: "2nd Sem",
         subject: "chemistry",
@@ -155,22 +147,6 @@ const resourcesData = [
         type: "Syllabus",
         title: "chemistry-6th-sem syllabus, BSc UOR",
         link: "https://drive.google.com/file/d/1nri7w2dL69w6bqIAhK0oXxL_HXxnYpLV/view?usp=sharing"
-    },
-    {
-        course: "B.Sc",
-        semester: "1st Sem",
-        subject: "chemistry",
-        type: "Syllabus",
-        title: "practical-chemistry-1st-sem syllabus, BSc UOR",
-        link: "#"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "chemistry",
-        type: "Syllabus",
-        title: "practical-chemistry-2nd-sem syllabus, BSc UOR",
-        link: "#"
     },
         {
         course: "B.Sc",
@@ -227,7 +203,7 @@ const resourcesData = [
         semester: "3rd Sem",
         subject: "mathematics",
         type: "syllabus",
-        title: "maths-3rd-sem syllabus, BSc UOR", 
+        title: "Mathematics Semester 3 Theory Syllabus, B.Sc. UOR",
         link: "https://drive.google.com/file/d/1nmVyWT15J3O9mTUEF9D9q8HLDlC70HRn/view?usp=drive_link"
     }, 
     {
@@ -235,7 +211,7 @@ const resourcesData = [
         semester: "4th Sem",
         subject: "mathematics",
         type: "syllabus",
-        title: "maths-4th-sem syllabus, BSc UOR", 
+        title: "Mathematics Semester 4 Theory Syllabus, B.Sc. UOR",
         link: "https://drive.google.com/file/d/1tKnhhMJrXLpKyhUVrV6pPe6u9j-kEqxP/view?usp=sharing"
     }, 
     {
@@ -259,7 +235,7 @@ const resourcesData = [
         semester: "3rd Sem",
         subject: "mathematics",
         type: "syllabus",
-        title: "maths-3rd-sem syllabus, BSc UOR", 
+        title: "Mathematics Semester 3 Practical Syllabus (Scilab), B.Sc. UOR",
         link: "https://drive.google.com/file/d/1CsW3WMcGvigCkL3cvYQ9r6MlY6eQ7NAD/view?usp=sharing"
     }, 
     {
@@ -267,7 +243,7 @@ const resourcesData = [
         semester: "4th Sem",
         subject: "mathematics",
         type: "syllabus",
-        title: "maths-4th-sem syllabus, BSc UOR", 
+        title: "Mathematics Semester 4 Practical Syllabus (C Programming), B.Sc. UOR",
         link: "https://drive.google.com/file/d/1Zyfx9JyRqAdvJgLO6OmRcwvFJqUEngyt/view?usp=sharing"
     }, 
 
@@ -277,40 +253,8 @@ const resourcesData = [
         semester: "2nd Sem",
         subject: "Chemistry",
         type: "Important-Topics",
-        title: "Chemistry Unit-1 Important Topics (Hindi Version) 2025-26",
-        link: "https://drive.google.com/file/d/1EqMUNDuQYTFXTyKp_E9quHOOzehcaxQV/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Chemistry",
-        type: "Important-Topics",
-        title: "Chemistry Unit-1 Important Topics (English Version) 2025-26",
-        link: "https://drive.google.com/file/d/19OTo5BORHG5JlrYnWJd8JyyU1XIG0OrJ/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Chemistry",
-        type: "Important-Topics",
-        title: "Chemistry Unit-2 Important Topics (Hindi Version) 2025-26",
-        link: "https://drive.google.com/file/d/1sI0uNYKjdsYm5WWyycuT43O-I_zs6VKX/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Chemistry",
-        type: "Important-Topics",
         title: "Chemistry Unit-2 Important Topics (English Version) 2025-26",
         link: "https://drive.google.com/file/d/1U67FXq5n1Xwxg4Y6_DGPRUUBOo4XRQsY/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Chemistry",
-        type: "Important-Topics",
-        title: "Chemistry Unit-4 Important Topics (Hindi Version) 2025-26",
-        link: "https://drive.google.com/file/d/1-uawrztn-ZTUIp23nfKMCy9FsEeVAYRc/view?usp=drivesdk"
     },
     {
         course: "B.Sc",
@@ -345,38 +289,6 @@ const resourcesData = [
         type: "Notes",
         title: "Calculus - Envelope Notes",
         link: "https://drive.google.com/file/d/13PLQcO993etoArrCf3GXtZNNftEnttXm/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Mathematics",
-        type: "Notes",
-        title: "Calculus - Taylor's Theorem (Taylor Pramey) Notes (Hindi)",
-        link: "https://drive.google.com/file/d/1h7goBxZBOANuDiKfXe4OFwvpvs1w3Xm/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Mathematics",
-        type: "Notes",
-        title: "Calculus - Taylor's Theorem Notes",
-        link: "https://drive.google.com/file/d/1fhRnQwg6zhJYlRf9KlWzTHzpleyo4BTA/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Mathematics",
-        type: "Notes",
-        title: "Calculus - Maclaurin Theorem Notes",
-        link: "https://drive.google.com/file/d/121DjEYba725eGrGYwOO_A7JArq8fz89k/view?usp=drivesdk"
-    },
-    {
-        course: "B.Sc",
-        semester: "2nd Sem",
-        subject: "Mathematics",
-        type: "Notes",
-        title: "Calculus - Maxima and Minima Notes",
-        link: "https://drive.google.com/file/d/1OAbbsVKNrU17xBUvOMOajSwvYiZlRH54/view?usp=drivesdk"
     },
     {
         course: "B.Sc",
