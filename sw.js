@@ -1,4 +1,4 @@
-const CACHE = 'm-eduworld-cache-v85-pdf-catalogue';
+const CACHE = 'm-eduworld-cache-v86-compact-reader';
 const SHELL = [
     './', './index.html', './edu-public-home.css', './assets/whatsapp-chat-green.svg', './edu-home-install.js','./edu-share-app.mjs','./assets/meduworld-install-share-card.jpg', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js', './vendor/pdfjs-5.6.205/pdf.min.js', './vendor/pdfjs-5.6.205/pdf.worker.min.js',
     './account.html', './maruty-account-mark.png', './edu-auth.css', './edu-loading.css','./edu-boot.css','./edu-boot-route.js', './edu-auth.js', './edu-profile.mjs', './edu-account-access.mjs', './edu-release-config.mjs', './edu-auth-config.js', './edu-entry.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',

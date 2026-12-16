@@ -104,3 +104,35 @@ html.reader-open{overflow:hidden;overscroll-behavior:none}
 #material-reader.reader-swipe-pages #reader-scroll-seek::-moz-range-track{width:100%;height:16px}
 #material-reader.reader-swipe-pages #reader-scroll-seek::-webkit-slider-thumb{width:24px;height:9px;margin-block-start:3px}
 #material-reader.reader-swipe-pages #reader-scroll-seek::-moz-range-thumb{width:24px;height:9px}
+
+/* Private reader preview: width-first on phones, immersive reading and explicit scrolling while marking. */
+#material-reader .reader-pages{width:max(100%,calc(var(--page-width,0px) + 16px));padding:5px 8px 14px;gap:8px}
+#material-reader.reader-focus[open]{grid-template-rows:minmax(0,1fr)}
+#material-reader.reader-focus .reader-header,#material-reader.reader-focus .reader-footer{display:none}
+#material-reader.reader-focus .reader-pages{width:max(100%,calc(var(--page-width,0px) + 8px));padding-inline:4px}
+#material-reader #reader-show-controls{position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));right:9px;min-height:34px;padding-inline:8px;background:color-mix(in srgb,var(--paper) 94%,transparent);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 5px #0b142522}
+#material-reader .reader-footer{block-size:auto}
+#material-reader .reader-footer{position:relative;z-index:4}
+#material-reader .reader-extra-tools{position:absolute;inset:auto 7px calc(var(--reader-control-row) + var(--reader-safe-bottom) + 5px) auto;display:grid;gap:1px;width:min(11.5rem,calc(100vw - 14px));padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 6px 22px #0b14252f}
+#material-reader .reader-extra-tools button{display:flex;align-items:center;text-align:left}
+#material-reader #reader-more-toggle{font-size:1.32rem;line-height:1;font-weight:750}
+#material-reader #reader-more-toggle[aria-expanded=true]{background:var(--tint)}
+@media(max-width:380px){#material-reader .reader-tools{padding-inline:5px;gap:2px}#material-reader .reader-tools button{min-width:34px;padding-inline:2px}#material-reader #reader-page,#material-reader #reader-zoom-fit{min-width:34px}}
+#material-reader .reader-extra-tools button{min-height:36px;padding-inline:8px}
+#material-reader.is-marking .reader-extra-tools{display:none}
+#material-reader.is-marking:not(.is-drawing) .reader-mark-layer{pointer-events:none;touch-action:auto;cursor:auto}
+#material-reader #reader-stroke-mode,#material-reader [data-mark=scroll]{padding-inline:8px}
+#material-reader .reader-personal-paper{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:clamp(12px,4vw,32px);box-sizing:border-box;color:#172945;text-align:left;background:#fff}
+#material-reader .reader-personal-paper h3{font-size:1rem;margin:0 0 2px}
+#material-reader .reader-personal-paper textarea{flex:1;min-height:7rem;resize:none;background:repeating-linear-gradient(#fff,#fff 27px,#e9eef8 27px,#e9eef8 28px);border:1px solid #c6d2e8;border-radius:8px;color:#172945;font:inherit;line-height:28px;padding:0 10px;touch-action:pan-y}
+#material-reader.reader-swipe-pages .reader-pages{padding:0}
+
+/* Single position indicator: the custom scrubber owns the live page label. */
+#material-reader .reader-viewport{scrollbar-width:none}
+#material-reader .reader-viewport::-webkit-scrollbar{display:none}
+#material-reader .reader-position{position:absolute;inset:50% calc(100% + 3px) auto auto;transform:translateY(-50%);border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:4px 6px;opacity:0;pointer-events:none}
+#material-reader .reader-scroll-rail.is-position-visible .reader-position,#material-reader .reader-scroll-rail:focus-within .reader-position{opacity:1}
+#material-reader.reader-swipe-pages .reader-position{inset:auto 0 calc(100% + 3px) auto;transform:none}
+#material-reader .reader-extra-tools{display:flex;justify-content:space-around;align-items:center;width:fit-content}
+#material-reader .reader-extra-tools button,#material-reader #reader-show-controls{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0}
+#material-reader .reader-extra-tools svg,#material-reader #reader-show-controls svg{width:21px;height:21px}
