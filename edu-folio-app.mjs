@@ -1,4 +1,4 @@
-import {prepareShareLogo,openDeviceShare,shareCopy} from './edu-share-app.mjs?v=3';
+import {prepareShareLogo,openDeviceShare,shareCopy} from './edu-share-app.mjs?v=4';
 import {profileDetails,buildProfileEditor} from './edu-profile-editor.mjs?v=public-179';
 import {loadReadingPreferences,saveReadingPreferences} from './edu-reading-preferences.mjs?v=3';
 import {mountDownloadSettings} from './edu-download-settings.mjs?v=1';
