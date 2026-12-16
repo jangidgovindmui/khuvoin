@@ -1,16 +1,27 @@
 (() => {
     const root=document.documentElement;
-    root.style.visibility='hidden';
+    const atHome=['/','/index.html'].includes(location.pathname);
+    const installed=window.matchMedia?.('(display-mode: standalone)')?.matches===true || navigator.standalone===true;
+    const publicHome=atHome&&!installed&&!location.hash;
+    if(!publicHome)root.style.visibility='hidden';
+    const signedOut=()=>{
+        if(!publicHome){redirect();return}
+        root.style.visibility='';
+        if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    };
     const reveal=()=>{
         const loader=document.getElementById('edu-loading');
         if(loader)loader.hidden=true;
+        const landing=document.getElementById('edu-public-home');
+        const shell=document.getElementById('edu-app-shell');
+        if(landing&&shell){landing.hidden=true;shell.hidden=false;document.title='M EDUWORLD';}
         root.style.visibility='';
     };
     const account=new URL('./account.html',location.href);
     account.searchParams.set('from','home');
     if(location.hash==='#subjects')account.searchParams.set('next','subjects');
     const redirect=()=>location.replace(account.href);
-    const timer=setTimeout(redirect,12000);
+    const timer=setTimeout(signedOut,12000);
     (async()=>{
         try{
             const params=new URLSearchParams(location.search);
@@ -19,7 +30,7 @@
                 params.delete('entry');
                 history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);
             }
-            const [{default:config},app,sdk,firestore,{readLearner},{checkAccountAccess,accountServiceAvailable}]=await Promise.all([
+            const [{default:config},app,sdk,firestore,{readLearner,normalizeLearner,LEARNER_COLLECTION},{checkAccountAccess,accountServiceAvailable}]=await Promise.all([
                 import('./edu-auth-config.js'),
                 import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
                 import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
@@ -31,29 +42,42 @@
             const auth=sdk.getAuth(client);
             await auth.authStateReady();
             const user=auth.currentUser;
-            if(!user||!(user.emailVerified||user.providerData.some(p=>p.providerId==='google.com'))){clearTimeout(timer);redirect();return}
+            if(!user||!(user.emailVerified||user.providerData.some(p=>p.providerId==='google.com'))){clearTimeout(timer);signedOut();return}
             const offlineReader=location.pathname.endsWith('/downloads.html') ||
                 (location.pathname.endsWith('/materials.html')&&params.has('download'));
             if(offlineReader&&!navigator.onLine){clearTimeout(timer);reveal();return}
             if(!await checkAccountAccess(user)){
                 clearTimeout(timer);await sdk.signOut(auth);account.searchParams.set('reason','session-ended');redirect();return;
             }
-            const saved=await readLearner(firestore,firestore.getFirestore(client),user.uid);
+            const db=firestore.getFirestore(client);
+            const saved=await readLearner(firestore,db,user.uid);
             clearTimeout(timer);
             if(!saved.profile){account.searchParams.set('view','profile');redirect();return}
-            const isFolio=location.pathname.endsWith('/folio-app.html');
-            const inStandalone=window.matchMedia?.('(display-mode: standalone)')?.matches===true||navigator.standalone===true;
-            if(isFolio&&!inStandalone){location.replace(new URL('./index.html',location.href).href);return;}
-            if(inStandalone&&!isFolio&&(location.pathname==='/'||location.pathname==='/index.html')&&
-                (await import('./edu-folio-mode.mjs')).useFolioAtRoot(location.href,true)){
-                location.replace(new URL('./folio-app.html',location.href).href);return;
-            }
+            const isFolio=location.pathname==='/'||['/index.html','/folio-app.html'].includes(location.pathname);
+            if(isFolio&&location.hash==='#subjects')history.replaceState(null,'',location.pathname+location.search+'#classroom');
+            if(isFolio&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
             const academic={};
             for(const k of ['kind','board','university','institution','grade','course','semester','year','exam'])
                 if(saved.profile[k]!=null)academic[k]=saved.profile[k];
             if(isFolio){
                 const command={
-                    own:()=>auth.currentUser?.uid===user.uid?{profile:saved.profile,email:user.email||'',photoURL:user.photoURL||''}:null,
+                    own:()=>auth.currentUser?.uid===user.uid?{uid:user.uid,profile:saved.profile,email:user.email||'',photoURL:user.photoURL||''}:null,
+                    updateProfile:async(next)=>{
+                        const own=auth.currentUser;
+                        if(own?.uid!==user.uid||!await checkAccountAccess(own))throw Error('Your session ended. Sign in again.');
+                        const fields=normalizeLearner({...next,mobile:saved.profile.mobile,district:saved.profile.district});
+                        const ref=firestore.doc(db,LEARNER_COLLECTION,user.uid);
+                        const stored=await firestore.runTransaction(db,async tx=>{
+                            const current=await tx.get(ref);
+                            const record=current.exists()?normalizeLearner({...fields,mobile:current.data().mobile,district:current.data().district}):fields;
+                            const createdAt=current.exists()?current.data().createdAt:firestore.serverTimestamp();
+                            tx.set(ref,{...record,createdAt,updatedAt:firestore.serverTimestamp()},{merge:true});
+                            return record;
+                        });
+                        saved.profile=stored;
+                        window.eduProfile=Object.freeze(stored);
+                        return true;
+                    },
                     signOut:async()=>{await sdk.signOut(auth);}
                 };
                 window.eduFolioSession=Object.freeze(command);
@@ -77,6 +101,6 @@
                 document.addEventListener('visibilitychange',enforce);
                 setInterval(enforce,120000);
             }
-        }catch{clearTimeout(timer);account.searchParams.set('view','profile');redirect()}
+        }catch{clearTimeout(timer);if(publicHome){signedOut();return}account.searchParams.set('view','profile');redirect()}
     })();
 })();

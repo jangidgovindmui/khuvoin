@@ -1,8 +1,9 @@
 import {normal,scoped,periodFor,classFor,uniRajBASubjects,uniRajBCASubjects,isUniRaj,isBSc} from './edu-content.mjs';
-import {courseKey,programmeTracks,programmeId,matchesProgrammeMaterial} from './edu-uor-programmes.mjs';
+import {courseKey,programmeTracks,programmeId,matchesProgrammeMaterial} from './edu-uor-programmes.mjs?v=national-catalogue-23';
 const ord=['1st','2nd','3rd','4th','5th','6th'];
 const val=v=>typeof v==='string'?v.trim():'';
 export function studyPath(profile={},catalog=[],legacy=[],uorSubjects=[]){
+ if(profile?.kind==='books')return {area:'book',fields:{},label:'Published Books',subjects:[],books:[],valid:true};
  const p=profile||{},kind=val(p.kind), course=val(p.course), university=val(p.university), board=val(p.board), exam=val(p.exam);
  const semester=Number(p.semester)||0,year=Number(p.year)||0,grade=Number(p.grade)||0;
  const uni=kind==='college'||kind==='self';
@@ -25,12 +26,13 @@ export function studyPath(profile={},catalog=[],legacy=[],uorSubjects=[]){
  };
  for(const row of exact)if(row.subject)ensure(row.subject).count++;
  if(uni){
+  const chosen=val(p.programme);
+  if(chosen)fields.variant=chosen;
   for(const name of [...uniRajBASubjects(course,university,fields.period),...uniRajBCASubjects(course,university,fields.period)])ensure(name);
   const tracks=programmeTracks(university,course);
   // Do not infer a student's specialisation. Link to the verified programme picker instead.
-  if(tracks.length===1){
-   const t=tracks[0];for(const name of t.terms[fields.period]||[])ensure(name,programmeId(t));
-  }
+  const track=chosen?tracks.find(t=>programmeId(t)===chosen):tracks.length===1?tracks[0]:null;
+  if(track)for(const name of track.terms?.[fields.period]||[])ensure(name,programmeId(track));
   if(isBSc(course)&&isUniRaj(university)&&semester>=1&&semester<=6){
    for(const name of uorSubjects)ensure(name);
    if(semester===3)ensure('MDC');

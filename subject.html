@@ -1,14 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0d1d36"><title>M EDUWORLD | M Eduworld is under development</title>
-<style>
-:root{color-scheme:dark;background:#0c192c;color:#eff5ff;font:16px/1.4 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,4vw,26px);background:radial-gradient(ellipse at 70% 0%,#1d3c5b,#0c192c 66%)}main{width:min(100%,470px);text-align:center;padding:clamp(14px,4vw,24px);border:1px solid #365473;border-radius:20px;background:#101f34}header{display:flex;justify-content:center;align-items:center;gap:9px;font-weight:750;letter-spacing:.09em;font-size:.88rem}header img{width:29px;height:29px;border-radius:8px}.board{width:134px;height:66px;margin:8px auto 3px;display:block}.board img{display:block;width:100%;height:100%}.corner-mark{position:absolute;top:0;right:0;width:clamp(50px,13vw,67px);height:clamp(43px,11vw,54px);display:grid;place-items:center;border-bottom-left-radius:28px;background:#faf4e6}.corner-mark img{width:76%;mix-blend-mode:multiply}main{position:relative;overflow:hidden}h1{font-size:clamp(1.3rem,5vw,1.65rem);line-height:1.15;margin:10px 0 16px;letter-spacing:-.025em}video{display:block;width:100%;aspect-ratio:16/9;max-height:44svh;object-fit:contain;background:#0b1626;border:1px solid #415b78;border-radius:11px}footer{margin-top:13px;color:#bacde2;font-size:.85rem}nav{margin-top:10px}a{color:#b7daff;text-underline-offset:3px;font-size:.85rem}
-.ambience-toggle{margin-top:10px;padding:8px 12px;min-height:40px;border:1px solid #415b78;border-radius:10px;color:#dceeff;background:#142b47;font:inherit;font-size:.82rem;cursor:pointer}.ambience-toggle:hover,.ambience-toggle:focus-visible{background:#254466;outline-offset:2px}</style></head><body><main>
-<span class="corner-mark"><img src="./maruty-account-mark.png" alt="Maruty"></span>
-<header><img src="./mark.png" alt="">M EDUWORLD</header>
-<div class="board" aria-hidden="true"><img src="./construction-barricade.svg" alt=""></div>
-<h1>M Eduworld is under development</h1>
-<video controls playsinline preload="metadata" poster="./update-development-poster.jpg" aria-label="M EDUWORLD development video"><source src="./update-voice-only.mp4" type="video/mp4"><track kind="captions" src="./update.vtt" srclang="en" label="English"></video>
-<audio id="construction-ambience" preload="auto" src="./construction-recording.mp3"></audio>
-<button class="ambience-toggle" id="construction-toggle" type="button">Play sound</button>
-<footer>Maruty Techs</footer>
-</main><script src="./ambience.js?v=sequence-1" defer></script></body></html>
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study library · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css?v=nav-1"><link rel="stylesheet" href="./edu-catalogue.css"><script src="./edu-entry.js?v=folio-1"></script><link rel="stylesheet" href="./edu-loading.css?v=2">
+<script defer src="./edu-folio-inner.js?v=1"></script></head>
+<body class="library-page">
+<div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Loading subject…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar"><a href="index.html">M-EDUWORLD</a><a id="subject-nav-context" href="index.html#subjects">← Bookshelf</a></header>
+<main><p id="context"></p><h1 id="page-title">Study library</h1>
+<div id="types" class="type-grid"></div>
+</main><script src="data.js"></script><script src="script.js?v=22"></script><script type="module" src="./edu-legacy-art.mjs"></script></body></html>

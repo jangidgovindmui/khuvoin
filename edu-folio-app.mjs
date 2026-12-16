@@ -1,31 +1,64 @@
+import {profileDetails,buildProfileEditor} from './edu-profile-editor.mjs?v=public-179';
+import {loadReadingPreferences,saveReadingPreferences} from './edu-reading-preferences.mjs?v=3';
+import {mountDownloadSettings} from './edu-download-settings.mjs?v=1';
+import {noticeTypes,loadNoticePreferences,saveNoticePreferences,visibleNotices} from './edu-notification-preferences.mjs?v=1';
+import {createAppLanguage,languageOptions} from './edu-app-language.mjs?v=4';
+import {mountPartner} from './edu-partner.mjs?v=8';
+import {mountSubscriptions} from './edu-subscriptions.mjs?v=3';
+import {maxClassrooms,primaryClassroomId,classroomTypes,classroomAlphabet,classroomLetter,classroomStoreKey,restoreClassrooms,addClassroom,removeClassroom} from './edu-classrooms.mjs?v=4';
+import {programmeTracks,programmeId} from './edu-uor-programmes.mjs?v=national-catalogue-23';
+import {examList} from './edu-government-exams.mjs?v=2';
+import {boardList} from './edu-school-boards.mjs';
+import {preferenceKey,restorePreference,subjectPreferences,changePreference} from './edu-classroom-preferences.mjs?v=1';
+import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased} from './edu-folio-navigation.mjs?v=17';
+import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=production-179';
+import {exploreHeading,exploreParent,universityEntries} from './edu-library-explore.mjs?v=179';
 import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs';
-import {mountDownloads} from './edu-folio-downloads.mjs';
-import {getContent} from './edu-content.mjs';
-import {elem,link,external,image,catalogueHref,artwork,keyFor,renderMaterials} from './edu-directory.mjs';
-import {studyPath,legacyTermFor,mergeLegacyRows,classroomMaterials} from './edu-folio-data.mjs';
-import {sources as materialSources} from './material-sources.js';
+import {mountDownloads} from './edu-folio-downloads.mjs?v=settings-storage-146';
+import {getContent} from './edu-content.mjs?v=production-179';
+import {elem,link,external,image,catalogueHref,artwork,keyFor} from './edu-directory.mjs?v=cover-label-1';
+import {studyPath,legacyTermFor,mergeLegacyRows,classroomMaterials} from './edu-folio-data.mjs?v=classroom-partner-application-139';
+import {sources as materialSources} from './material-sources.js?v=production-179';
 const $=id=>document.getElementById(id);
 const main=$('content'),panel=$('panel');
+const appLanguage=createAppLanguage(()=>window.localStorage);
+const uiText=text=>appLanguage.t(text);
 connectStudyIndicator($('study-timer-strip'));
-const paths={classroom:'M4 5h16v13H4zM8 20h8M8 9h8m-8 4h5',dashboard:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',library:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',downloads:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0',study:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v6l4 2',games:'M7 7h10q3 0 4 4l1 4q0 3-3 2l-3-3H8l-3 3q-3 1-3-2l1-4q1-4 4-4zm0 3v4m-2-2h4m7-2h1m2 3h1',edit:'M4 16.5V20h3.5L19 8.5 15.5 5zM13.5 7l3.5 3.5m-1.5-5 1.3-1.3a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8.5'};
-const nav=[['Classroom','#classroom','classroom'],['Dashboard','#dashboard','dashboard'],['Library','#library','library'],['Downloads','#downloads','downloads'],['Profile','#profile','profile']];
+const menuInfoIcons=Object.freeze({
+ reading:'M3 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-3H3zm18 0h-6a3 3 0 0 0-3 3m0 12a4 4 0 0 1 4-3h5z',
+ notices:'M18 8a6 6 0 0 0-12 0v6l-2 3h16l-2-3zm-8 12c1 2 3 2 4 0',
+ storage:'M4 6h16v6H4zm0 6h16v6H4zM7 9h.01m0 6h.01',
+ logout:'M10 4H4v16h6m5-12 4 4-4 4m-6-4h10',
+ language:'M3 5h12M9 3v2m-4 2c1 4 4 7 8 9m0-9c-1 4-4 8-9 10m10 4 4-10 4 10m-6.5-3h5',
+ help:'M4 12v-1a8 8 0 1 1 16 0v1M4 12h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2zm16 0h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2zM19 18c0 2-2 3-5 3h-2',
+ 'become-partner':'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M13.5 7.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 8v8M15 12h8',
+ subscriptions:'M4 9l4 3 4-7 4 7 4-3-2 9H6zM7 21h10',
+ faq:'M21 11c0 4-4 7-9 7H8l-4 3v-5c-1.5-1.2-2-3-2-5 0-4 4.5-7 10-7s9 3 9 7zM9 9a2.7 2.7 0 0 1 5 1c0 1.8-2 2-2 3m0 2h.01',
+ terms:'M9 4h-3a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 6h6V3H9zM8 12l1.5 1.5L13 10m-5 7 1.5 1.5L13 15m3-3h1m-1 5h1',
+ about:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 11v5m-1-5h1m-1 5h3m-2-8h.01'
+});
+const paths={'sound-on':'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10','sound-muted':'M4 9h4l5-4v14l-5-4H4zM16 10l5 5m0-5-5 5','switch-classroom':'M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4',theme:'M17.3 12.5A6.5 6.5 0 0 1 11.5 5a7 7 0 1 0 7.5 8.2 6.3 6.3 0 0 1-1.7-.7zM17 3v2m0 4v2m-4-4h2m4 0h2',share:'M8 11l8-4m-8 6 8 4M8 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0zm12-6a2 2 0 1 0-4 0 2 2 0 0 0 4 0zm0 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0z',history:'M5 4h14v16l-2-1.5-2 1.5-3-1.5-3 1.5-2-1.5L5 20zM8 8h8m-8 4h8m-8 4h4',personalization:'M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4',classroom:'M4 5h16v13H4zM8 20h8M8 9h8m-8 4h5',dashboard:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',library:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',purchased:'M5 4h14v16l-2-1.5-2 1.5-3-1.5-3 1.5-2-1.5L5 20zM8 8h8m-8 4h8m-8 4h4',downloads:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0',study:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v6l4 2',games:'M7 7h10q3 0 4 4l1 4q0 3-3 2l-3-3H8l-3 3q-3 1-3-2l1-4q1-4 4-4zm0 3v4m-2-2h4m7-2h1m2 3h1',edit:'M4 16.5V20h3.5L19 8.5 15.5 5zM13.5 7l3.5 3.5m-1.5-5 1.3-1.3a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8.5'};
 const edit='./account.html?view=profile&return=folio-profile';
+let menuPageOrigin='#classroom',menuPageFromMenu='',lastNavigationHash=location.hash;
 let profile=null,content=null,seen=false,adIndex=0,legacyCloud=[],legacyPending=false;
 const staticRows=()=>typeof resourcesData==='undefined'?[]:resourcesData;
 const mergedLegacy=()=>mergeLegacyRows(staticRows(),legacyCloud);
-const makePath=()=>studyPath(profile,content?.catalog||[],mergedLegacy(),typeof uorBscSubjects==='undefined'?[]:uorBscSubjects);
+const studentScope=()=>{const own=window.eduFolioSession?.own();return own?.uid||own?.email?.trim().toLowerCase()||'private-preview';};
+let classrooms=restoreClassrooms('');
+const extraClassroom=()=>classrooms.rows.find(row=>row.id===classrooms.active);
+const makePath=()=>studyPath(extraClassroom()?.path||profile,content?.catalog||[],mergedLegacy(),typeof uorBscSubjects==='undefined'?[]:uorBscSubjects);
 const classroomSearch=()=>new URLSearchParams(location.hash.split('?')[1]||'');
-const current=()=>{const route=location.hash.slice(1).split('?')[0];return ['dashboard','profile','library','downloads','study'].includes(route)?route:'classroom';};
+const current=()=>routeFor(location.hash);
 const localCatalogueHref=(kind,fields)=>'#library'+catalogueHref(kind,fields).slice(catalogueHref(kind,fields).indexOf('?'));
 let catalogueRenderer=null,catalogueUnavailable=false;
 const librarySearch=()=>location.hash.split('?')[1]||'';
 function icon(k){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
- svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',paths[k]||paths.library);svg.append(path);return svg;
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',menuInfoIcons[k]||paths[k]||paths.library);svg.append(path);return svg;
 }
 const button=(label,fn,cls='btn out')=>{const e=elem('button',label,cls);e.type='button';e.addEventListener('click',fn);return e};
 function navLink([label,url,key]){
- const a=link('',url,'nav-link');a.append(icon(key),elem('span',label));if(key===current())a.setAttribute('aria-current','page');return a;
+ const a=link('',url,'nav-link');a.append(icon(key),elem('span',uiText(label)));if(key===current())a.setAttribute('aria-current','page');return a;
 }
 function card(title,desc,url,key='library',art=''){
  const a=link('',url,'card');if(art){const i=image(art,'folio-card-art');a.append(i);}
@@ -65,181 +98,121 @@ function updatesBox(){
  }
  return card;
 }
-const subjectArt=[
- [/mathematics|maths?|statistics|quantitative/i,'#79c9ff','M12 78h105M35 89V12m9 54 14-11 15 5 24-29m-1 0h9m-5-5v10M56 23h18m-9-9v18m20 42h15'],
- [/physics|mechanics|optics|electronic/i,'#a7a0ff','M22 54c0-25 87-25 87 0s-87 25-87 0zm24-33c22-12 63 58 41 70s-63-58-41-70zm41 0c22 12-19 82-41 70s19-82 41-70zM65 51h3v5h-3z'],
- [/chemistry|biochemistry/i,'#f0a9c5','M57 15h23m-19 0v26l-26 40q-4 9 7 9h54q11 0 7-9L76 41V15M46 66h46M61 77h2m20 4h2m9-51h2m-46 6h2'],
- [/botany|plant|environment/i,'#7ee8ae','M59 91q3-37 40-64M59 64q-31-3-32-38 31 0 38 27m3 1q-3-32 42-38 0 38-42 48M44 44l16 17m17-17 20-14'],
- [/zoology|biology|life science/i,'#f1c389','M17 51q23-20 42 0t42 0l13-12v25l-13-13m-84 0q23 21 42 0t42 0M34 47h1m38 29q8-7 16 0m-63-49q8-7 16 0'],
- [/geology|geography|earth/i,'#edb787','M16 80l38-56 18 27 13-19 31 48zM43 40l11 5 9-7m15 4 7 5 6-5M15 88h102m-84-8 19-17 13 17'],
- [/comput|program|coding|software|web tech|data science/i,'#7fe1d5','M17 26h100v62H17zM17 40h100M26 33h2m7 0h2m20 16-15 12 15 12m26-24 15 12-15 12m-12-27-7 30'],
- [/business|commerce|accounts?|accounting|finance|economics|management/i,'#ffd279','M16 87h105M23 86V57h19v29m12 0V45h19v41m12 0V32h19v54M23 47l31-16 20 2 33-17m-11 0h11v11'],
- [/history|politic|civic|law|sociology|psychology/i,'#c3b3ff','M20 36l46-23 46 23zm3 50h86M15 94h103M31 45v32m23-32v32m24-32v32m23-32v32'],
- [/english|hindi|sanskrit|language|literature/i,'#ebacd1','M18 28q29-12 48 8 20-20 48-8v51q-28-10-48 7-19-17-48-7zm48 8v50M28 42q13-5 27 5m-27 7q13-5 27 5m21-12q14-10 27-5m-27 17q14-10 27-5']
-];
-function subjectTile(subject,href,customArt){
- const name=subject.name;
- const match=subjectArt.find(([pattern])=>pattern.test(name));
- const [,tone,d]=match||[null,'#8dbded','M22 82h87M27 71l19-11 19 12 21-15 16 9M29 27h70v15H29zM42 42v17m44-17v15'];
- const tile=link('',href,'card classroom-subject-card');
- tile.style.setProperty('--subject-ink',tone);
- const art=elem('span','','subject-card-art');art.setAttribute('aria-hidden','true');
- if(customArt){const cover=image(customArt,'subject-card-photo');cover.alt='';art.append(cover);}
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),shape=document.createElementNS(ns,'path');
- svg.setAttribute('viewBox','0 0 128 104');shape.setAttribute('d',d);svg.append(shape);art.append(svg);
- const label=elem('div','','subject-card-label');
- label.append(elem('h3',name),elem('p',subject.count?subject.count+' '+(subject.count===1?'material':'materials'):'Open subject'));
- tile.append(art,label);return tile;
-}
 function reservedAd(){
  const ad=elem('aside','','box classroom-ad-reserved');ad.setAttribute('aria-label','Advertisement');
  ad.append(elem('p','ADVERTISEMENT','kicker'),elem('h2','Reserved for ads'));return ad;
 }
-function appCredit(){
- const credit=elem('footer','','classroom-credit');
+function appCredit(extraClass=''){
+ const credit=elem('footer','','classroom-credit'+(extraClass?' '+extraClass:''));
  credit.append(elem('span','Developed by '),elem('strong','Maruty Techs','classroom-credit-brand'),elem('p','Made with care.','classroom-credit-note'));return credit;
 }
-function classroomEnd(scroll){scroll.append(reservedAd(),appCredit());}
+function classroomEnd(scroll){
+ const end=elem('div','','classroom-end');
+ end.append(reservedAd(),appCredit());scroll.append(end);
+}
+let classroomAnimation=null,classroomSoundWanted=true;
+function stopClassroomAnimation(){
+ if(classroomAnimation){classroomAnimation.muted=true;classroomAnimation.pause();classroomAnimation=null;}
+}
+function emptyClassroom(){
+ const card=elem('section','','box classroom-empty-card'),stage=elem('div','','classroom-day-night');
+ const poster='./assets/classroom/day-night-desk.webp';
+ card.append(elem('h3','Sorry, no material available yet for you'),stage);
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  const art=image(poster);art.alt='';art.width=362;art.height=164;stage.append(art);
+ }else{
+  const video=elem('video');
+  video.src='./assets/classroom/day-night-desk.mp4';video.poster=poster;video.width=362;video.height=164;
+  video.muted=!classroomSoundWanted;video.loop=true;video.playsInline=true;video.preload='metadata';
+  video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');
+  classroomAnimation=video;
+  async function playWithPreference(){
+   if(classroomAnimation!==video||document.hidden)return;
+   video.muted=!classroomSoundWanted;paintSound();
+   try{await video.play();}catch{
+    if(classroomAnimation!==video)return;
+    video.muted=true;paintSound();await video.play().catch(()=>{});
+   }
+  }
+  const sound=button('',()=>{
+   if(!video.muted){classroomSoundWanted=false;video.muted=true;paintSound();return;}
+   classroomSoundWanted=true;playWithPreference();
+  },'classroom-sound');
+  card.addEventListener('pointerup',event=>{
+   if(classroomSoundWanted&&video.muted&&!event.target.closest?.('.classroom-sound'))playWithPreference();
+  });
+  const paintSound=()=>{
+   const label=video.muted?'Turn on animation sound':'Mute animation sound';
+   sound.setAttribute('aria-label',label);sound.setAttribute('aria-pressed',String(!video.muted));sound.title=label;
+   sound.replaceChildren(icon(video.muted?'sound-muted':'sound-on'));
+  };
+  video.addEventListener('volumechange',paintSound);
+  video.addEventListener('error',()=>{const art=image(poster);art.alt='';art.width=362;art.height=164;stage.replaceChildren(art);});
+  paintSound();stage.append(video,sound);queueMicrotask(playWithPreference);
+ }
+ card.append(elem('p','We’re working on it.'),elem('p','Available soon.'));
+ return card;
+}
 function classroom(path){
- const top=elem('header','','hero brand-card classroom-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png'),pencil=link('',edit,'classroom-hero-edit icon-btn');
+ const top=elem('header','','hero brand-card classroom-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png'),pencil=classrooms.rows.length?button('',cardSwitchClassroom,'classroom-hero-edit icon-btn'):link('',edit,'classroom-hero-edit icon-btn');
  brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
- pencil.setAttribute('aria-label','Edit study path');pencil.title='Edit study path';pencil.append(icon('edit'));
+ const pencilLabel=classrooms.rows.length?'Switch Classroom':'Edit study path';pencil.id='classroom-card-shortcut';pencil.setAttribute('aria-label',pencilLabel);pencil.title=pencilLabel;pencil.append(icon(classrooms.rows.length?'switch-classroom':'edit'));
  const name=String(window.eduFolioSession?.own()?.profile?.displayName||'').trim().split(/\s+/u)[0];
- const title=name?name+'’s Classroom':'Your Classroom';
+ const title=extraClassroom()?.name||(name?name+'’s Classroom':'Your Classroom');
  const period=path.fields?.period||'';
  const scope=period&&path.label?.endsWith(' · '+period)?path.label.slice(0,-(' · '+period).length):path.label;
  top.append(corner,elem('p','YOUR CLASSROOM','kicker'),elem('h1',title),elem('p',scope||'Set your study path to show relevant subjects.','classroom-path'));
  if(period)top.append(elem('p',period,'classroom-path classroom-period'));
+ if(classrooms.rows.length){
+  const status=elem('p','','classroom-path');status.id='classroom-switch-status';status.setAttribute('role','status');
+  top.append(status);
+ }
  top.append(pencil);
  const scroll=elem('section','','classroom-scroll');scroll.setAttribute('aria-label','Classroom materials');scroll.tabIndex=0;
- main.append(top,scroll);scroll.append(elem('h2','My subjects','section-head'));
- if(!path.valid){scroll.append(noContent('Complete your student profile to see materials for your exact study path.'),mark('Edit study path',edit));classroomEnd(scroll);return;}
- if(path.subjects.length){
+ main.append(top,scroll);
+ if(path.area==='book'){classroomBooks(scroll);return;}
+ const subjects=elem('section','','classroom-subjects-body');
+ subjects.setAttribute('aria-label','My subjects');scroll.append(subjects);
+ subjects.append(elem('h2','My subjects','section-head'));
+ if(!path.valid){subjects.append(noContent('Complete your student profile to see materials for your exact study path.'),mark('Edit study path',edit));classroomEnd(scroll);return;}
+ const visible=personalizedRows(path).filter(row=>!row.hidden).map(row=>row.subject);
+ if(visible.length){
   const shelf=elem('div','','grid');
-  for(const s of path.subjects){
+  for(const s of visible){
    const h=classroomSubjectHref(s);
    shelf.append(subjectTile(s,h,content?artwork(content,keyFor('subject',path.fields.university||path.fields.board||path.fields.exam,path.fields.course,s.name)):''));
   }
-  scroll.append(shelf);
+  subjects.append(shelf);
+ }else if(path.subjects.length){
+  subjects.append(noContent('All subjects are hidden. Use Menu → Personalize to show them again.'));
  }else if(content){
-  scroll.append(noContent(content.available?'No subjects match your study selection yet.':'The catalogue is temporarily unavailable.'));
-  if(path.area==='university')scroll.append(mark('Browse course options',catalogueHref(path.area,path.fields)));
+  subjects.append(content.available?emptyClassroom():noContent('The catalogue is temporarily unavailable.'));
+  if(path.area==='university')subjects.append(mark('Browse course options',catalogueHref(path.area,path.fields)));
  }
- if(!content)scroll.append(loading('Loading your materials…'));
+ if(!content)subjects.append(loading('Loading your materials…'));
  classroomEnd(scroll);
 }
+function classroomBooks(scroll){
+ const section=elem('section','','edu-hub folio-catalogue classroom-books');
+ scroll.append(section);
+ if(!content||!catalogueRenderer){
+  section.append(catalogueUnavailable?noContent('Books could not load. Refresh to try again.'):loading('Loading Books…'));return;
+ }
+ const shelfHref=(area,fields={})=>fields.book?'#classroom?'+new URLSearchParams({book:fields.book}):'#classroom';
+ const book=classroomSearch().get('book');
+ if(book)scroll.prepend(mark('Back to Books',shelfHref('book'),'btn out classroom-books-back'));
+ try{
+  catalogueRenderer(section,new URLSearchParams({area:'book',...(book?{book}:{})}).toString(),content,
+   {catalogueHref:shelfHref,navigate:url=>{location.hash=url},libraryHome:'#classroom',inApp:true});
+ }catch{section.replaceChildren(noContent('This Books shelf could not open.'),button('Try again',render,'btn out'));}
+}
 const classroomSubjectHref=(s,type='')=>'#classroom?'+new URLSearchParams({subject:s.name,...(s.variant?{variant:s.variant}:{}),...(type?{type}:{})});
-const standardClassroomTypes=['Notes','Syllabus','Practicals','Previous Year Questions','Assignments','Books'];
-const classroomTypeIcons={Notes:['notes','M4 4h12v16H4zM7 9h6m-6 4h6'],Syllabus:['syllabus','M6 5h12v15H6zM9 8h6m-6 4h6m-6 4h4'],Practicals:['lab','M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8'],'Previous Year Questions':['papers','M14 3H6v18h12V7zM14 3v5h4M9 11h6m-6 4h6'],Assignments:['assignment','M8 5H5v16h14V5h-3M9 3h6v4H9zM8 14l3 3 5-6'],Books:['books','M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1m0-15c3-2 7-2 9-1v15c-3-1-6-1-9 1m0-15v15']};
-function typeHeading(v){
- const t=String(v||'').trim().toLowerCase().replace(/[_-]/g,' ');
- if(/^(?:book|books|textbook|textbooks)$/.test(t))return 'Books';
- if(/^(?:assignment|assignments)$/.test(t))return 'Assignments';
- if(/^(?:paper|papers|pyq|pyqs|previous year question(?:s| papers?)?)$/.test(t))return 'Previous Year Questions';
- if(t.includes('practical'))return 'Practicals';
- return standardClassroomTypes.find(n=>n.toLowerCase()===t)||String(v||'Other');
-}
-function makeLineIcon(path,view='0 0 24 24'){
- const ns='http://www.w3.org/2000/svg',i=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
- i.setAttribute('viewBox',view);i.setAttribute('aria-hidden','true');p.setAttribute('d',path);i.append(p);return i;
-}
-function subjectIdentity(subject){
- const art=elem('div','','subject-banner-art');art.setAttribute('aria-hidden','true');
- if(/physics/i.test(subject)){
-  art.classList.add('physics-banner-art');
-  const newton=image('./assets/newton-kneller-1689.jpg','subject-newton'),einstein=image('./assets/einstein-loc-1947.jpg','subject-einstein');
-  newton.alt='';einstein.alt='';
-  const orbit=makeLineIcon('M9 34c0-15 66-15 66 0S9 49 9 34Zm10-18c15-13 53 16 46 34S3 33 19 16Zm45 0C79 29 32 63 20 50S51 4 64 16Zm-22 18h.1','0 0 84 67');
-  const wave=makeLineIcon('M3 29h62M8 29c8-12 12-12 20 0s12 12 20 0 12-12 20 0','0 0 70 58');wave.classList.add('physics-cover-wave');
-  art.append(newton,einstein,orbit,wave,elem('span','F = ma','physics-cover-formula physics-cover-force'),elem('span','E = mc²','physics-cover-formula physics-cover-energy'));
- }else if(/math|statistic/i.test(subject)){
-  art.classList.add('math-banner-art');
-  const aryabhata=image('./assets/aryabhata-illustration.svg','subject-cover-portrait');aryabhata.alt='';
-  art.append(aryabhata,makeLineIcon('M9 44h71M20 5v42M8 35C20 35 22 12 35 12s13 21 25 21c7 0 13-6 20-15M22 33h43m-40 8h40','0 0 88 52'),elem('span','π ≈ 3.1416','subject-cover-symbol'));
- }else if(/chemistry/i.test(subject)){
-  art.classList.add('chem-banner-art');
-  const curie=image('./assets/curie-1920.jpg','subject-cover-portrait');curie.alt='';
-  art.append(curie,makeLineIcon('M20 8h17m-14 0v16L10 43c-2 4 1 6 4 6h31c3 0 6-2 4-6L34 24V8M15 36h29m12-17 8-5 9 5v10l-9 5-8-5zm8-5v-7m9 12 8-4','0 0 86 54'),elem('span','Ra · Po','subject-cover-symbol'));
- }else{
-  const subjectThemes=[
-   [/botany|zoology|biolog|life science|biotech|ecolog/i,'M14 79C5 49 45 42 47 7c32 34 29 57-4 72M26 92c1-17 10-31 27-52M72 23c22 7 30 22 35 37m-27-16 16-2m-9 14 15-2','BIO'],
-   [/geograph|geolog|earth|environment/i,'M12 76l28-31 13 15 18-32 34 48M18 85h81M37 83c0-28 46-28 46 0M59 58c-8 8-11 18-9 24m8-25c10 9 13 17 12 25','EARTH'],
-   [/computer|programming|informatics|coding|network|data|software/i,'M17 21h74v59H17zM26 32h57M38 42l-10 11 10 10m30-21 10 11-10 10m-8-24-14 28','{ }'],
-   [/economic|commerce|business|account|market/i,'M18 18v67h82M32 69V53m18 16V44m18 25V51m18 18V31M30 43l19-12 18 8 20-22','↗'],
-   [/law|legal|constitution/i,'M56 17v63m-14 0h28M19 33h74m-61 0-12 24h24zm48 0L68 57h24zM18 57q14 13 28 0m20 0q14 13 28 0','LAW'],
-   [/music|vocal|sitar|dance/i,'M23 28h80m-80 13h80m-80 13h80m-80 13h80M62 19v50m0-50 26 8v46m-26-4c-4-9-23-5-21 4 1 7 16 6 21-4zm26 4c-4-9-23-5-21 4 1 7 16 6 21-4z','♪'],
-   [/english|hindi|language|literature|history|sanskrit/i,'M21 23c13-2 27 1 39 9v53c-13-9-24-11-39-9zm78 0c-13-2-27 1-39 9v53c13-9 24-11 39-9zM30 38l20 7m-20 4 20 7m20-10 20-7m-20 18 20-7','Aa']
-  ];
-  const theme=subjectThemes.find(([re])=>re.test(subject)),match=subjectArt.find(([re])=>re.test(subject));
-  art.classList.add('general-cover-art');
-  art.append(makeLineIcon(theme?.[1]||match?.[2]||'M25 25c14 0 30 5 35 15v48c-9-9-20-14-35-14zm70 0c-14 0-30 5-35 15v48c9-9 20-14 35-14z','0 0 120 106'));
-  if(theme)art.append(elem('span',theme[2],'subject-cover-symbol'));
-
- }
- return art;
-}
-function materialTileIllustration(theme){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 102 83');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','subject-tile-art');
- const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);};
- const rect=(x,y,w,h,rx,cls='art-paper')=>add('rect',{x,y,width:w,height:h,rx,class:cls});
- const line=(path,cls='art-stroke')=>add('path',{d:path,class:cls});
- const dot=(cx,cy,r,cls='art-fill')=>add('circle',{cx,cy,r,class:cls});
- dot(53,44,34,'art-disc'); dot(84,16,2.6); dot(92,28,1.8);
- if(theme==='notes'){
-  rect(27,14,42,53,5);line('M35 23h26m-26 9h21m-21 9h25m-25 9h12');line('M24 24h8m-8 11h8m-8 11h8m-8 11h8');
-  line('M64 61l17-24 5 4-17 24-7 3z','art-fill');
- }else if(theme==='syllabus'){
-  rect(24,14,51,55,6);line('M34 24h30m-21 13h20m-20 11h20m-20 11h16M31 36l3 3 5-6m-8 15l3 3 5-6m-8 15l3 3 5-6');
- }else if(theme==='lab'){
-  line('M31 18h24m-19 0v19L21 60c-4 6-1 11 5 11h34c6 0 9-5 5-11L50 37V18z','art-paper');
-  line('M26 57h34v7c0 2-2 3-4 3H31c-4 0-5-2-5-5z','art-fill');
-  dot(39,49,2.3);dot(48,55,2);dot(64,27,3);dot(71,19,2);line('M74 43h7m-3-3v6');
- }else if(theme==='papers'){
-  rect(22,23,43,49,4,'art-fill');rect(30,14,44,53,4);line('M41 26h22m-22 28h22m-15-16c0-7 14-8 14-1 0 5-6 5-6 9');dot(56,50,1.8);
- }else if(theme==='assignment'){
-  rect(27,20,48,51,5);rect(39,13,23,12,3,'art-fill');
-  line('M39 37l6 6 13-13m-20 23h25m-25 8h18');
- }else{
-  rect(23,30,12,40,3,'art-fill');rect(38,22,13,48,3);rect(54,15,14,55,3,'art-fill');
-  line('M71 27l10-3 13 44-10 3z','art-paper');line('M25 62h8m7 0h9m7-2h9');
- }
- return svg;
-}
 function classroomSubject(path,subject){
- const wrap=elem('section','','classroom-subject-view');
  const {chooseTrack,rows:materials}=classroomMaterials(path,subject,content?.catalog||[],mergedLegacy(),url=>!!materialSources(url));
- const rows=materials.map(r=>({...r,type:typeHeading(r.type)}));
- const types=[...new Set([...standardClassroomTypes,...rows.map(r=>r.type)])];
- const requested=classroomSearch().get('type'),type=types.includes(requested)?requested:'';
- document.title=(type?type+' · ':'')+subject.name+' · M EDUWORLD';
- const hero=elem('header','','subject-compact-banner'),copy=elem('div','','subject-banner-copy');
- copy.append(elem('h1',type||subject.name),elem('p',type?subject.name+' · '+path.label:path.label,'subject-banner-context'));
- if(!type){hero.classList.add('subject-book-cover');if(/^physics$/i.test(subject.name))hero.classList.add('physics-book-cover');else if(/math|statistic/i.test(subject.name))hero.classList.add('math-book-cover');else if(/chemistry/i.test(subject.name))hero.classList.add('chem-book-cover');}
- hero.append(copy,subjectIdentity(subject.name));wrap.append(hero);
- if(chooseTrack){wrap.append(link('Choose programme or specialisation',localCatalogueHref(path.area,{...path.fields,subject:subject.name}),'btn'));main.append(wrap);return;}
- if(!type){
-  const grid=elem('div','','subject-material-tiles');
-  for(const name of types){
-   const [theme,symbol]=classroomTypeIcons[name]||['books',classroomTypeIcons.Books[1]];
-   const card=link('',classroomSubjectHref(subject,name),'subject-material-tile'),badge=elem('span','','subject-material-icon');
-   card.dataset.theme=theme;badge.append(makeLineIcon(symbol));
-   const count=rows.filter(r=>r.type===name).length,words=elem('div','','subject-tile-copy');
-   words.append(elem('strong',name),elem('small',count?(count+(count===1?' material':' materials')):(!content||legacyPending?'Checking…':'No materials yet')));
-   card.append(badge,words,materialTileIllustration(theme));grid.append(card);
-  }
-  wrap.append(grid);
- }else{
-  const list=rows.filter(r=>r.type===type),search=elem('label','Search materials','subject-material-search'),input=elem('input'),results=elem('div','','edu-hub');
-  input.type='search';input.placeholder='Search by title';search.append(input);wrap.append(search,results);
-  const paint=()=>{
-   const q=input.value.trim().toLowerCase(),filtered=list.filter(r=>r.title.toLowerCase().includes(q));results.replaceChildren();
-   if(!filtered.length&&(legacyPending||!content)&&!q)results.append(elem('p','Checking for materials…','edu-subtitle'));
-   else if(!filtered.length&&q)results.append(elem('p','No matches. Try another search.','edu-subtitle'));
-   else renderMaterials(results,filtered,content||{cards:new Map()});
-  };
-  input.addEventListener('input',paint);paint();
- }
- main.append(wrap);
+ const chooseTrackHref=chooseTrack?localCatalogueHref(path.area,{...path.fields,subject:subject.name}):'';
+ const requested=classroomSearch().get('type');
+ main.append(renderSubjectScreen({subjectName:subject.name,pathLabel:path.label,materials,requested,
+  hrefForType:name=>classroomSubjectHref(subject,name),content,waiting:legacyPending||!content,chooseTrackHref}));
 }
 function shortcutArtwork(key){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -285,37 +258,40 @@ function shortcutArtwork(key){
 const libraryAreas=[
  ['university','Universities','Browse programmes and semesters'],
  ['board','Boards','Find your class materials'],
- ['exam','Exam prep','Explore practice materials'],
+ ['exam','GVT Entrance Exams','Explore admissions and eligibility tests',{division:'entrance'}],
+ ['exam','GVT Competitive Exams','Explore government recruitment exams',{division:'competitive'}],
  ['book','Books','Visit the reference shelf']
 ];
 function libraryCards(){
  const shelf=elem('div','','grid');
- for(const [key,title,desc] of libraryAreas){
-  shelf.append(card(title,desc,localCatalogueHref(key),'library',content?artwork(content,keyFor('area',key)):''));
+ for(const [key,title,desc,fields] of libraryAreas){
+  shelf.append(card(title,desc,localCatalogueHref(key,fields),'library',content?artwork(content,keyFor('area',key)):''));
  }
  return shelf;
 }
 const libraryFeatureData=[
  ['university','Universities','Browse courses, semesters and subjects.','#245eaa','#bed8fb','M21 45 76 16l55 29zM29 51h94v49H29zM39 93V58h12v35m13 0V58h12v35m13 0V58h12v35m10-35h6v35M21 100h110m-117 8h123M71 34h10m-5-5v10'],
  ['board','School Boards','Find materials for your board and class.','#2b7468','#b8e6d9','M19 53 49 27l30 26zm8 7h45v43H27zm16 43V74h13v29m32 0V38h34v65M88 39l17-18 17 18m-17 11v9m-6-4h12m-11 48V73h11v30M17 103h117M32 67h8m19 0h8'],
- ['exam','Government Exams','Explore practice resources by exam and stage.','#835213','#f2d49b','M42 23h70v83H42zM63 18h28v13H63zm-9 29 6 6 11-13m-17 29 6 6 11-13m-17 30 6 6 11-13m7-34h24m-24 22h24m-24 23h24M110 92l19-42 8 4-18 42-9 4z'],
- ['book','Books','Browse the published book collection.','#6945a0','#dacaf2','M20 83h102v16H20zm7-20h95v15H27zm-10-20h97v15H17zM24 49h80m-71 20h76m-81 21h80M116 36l12-3 16 56-12 4zM28 54h10m7 17h10m-13 20h10']
+ ['exam','GVT Entrance Exams','Explore admissions and eligibility tests.','#245eaa','#bed8fb','M42 23h70v83H42zM63 18h28v13H63zm-9 29 6 6 11-13m-17 29 6 6 11-13m-17 30 6 6 11-13m7-34h24m-24 22h24m-24 23h24M110 92l19-42 8 4-18 42-9 4z',{division:'entrance'}],
+ ['exam','GVT Competitive Exams','Explore government recruitment exams.','#245eaa','#bed8fb','M28 46h96v54H28zM59 45V32h34v13m-65 20h96m-53-2h10v11H71z',{division:'competitive'}],
+ ['book','Books','Browse published books by author and category.','#6945a0','#dacaf2','M20 83h102v16H20zm7-20h95v15H27zm-10-20h97v15H17zM24 49h80m-71 20h76m-81 21h80M116 36l12-3 16 56-12 4zM28 54h10m7 17h10m-13 20h10']
 ];
 function libraryFeatureCards(){
  const list=elem('section','','library-feature-list');list.setAttribute('aria-label','Library categories');
  const ns='http://www.w3.org/2000/svg';
- for(const [key,title,description,ink,pale,outline] of libraryFeatureData){
+ for(const [key,title,description,ink,pale,outline,fields] of libraryFeatureData){
   const tile=elem('article','','box library-feature'),art=elem('span','','library-feature-art'),copy=elem('div','','library-feature-copy');
   tile.style.setProperty('--library-art-ink',ink);tile.style.setProperty('--library-art-pale',pale);
   art.setAttribute('aria-hidden','true');
   const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 152 122');
   const path=document.createElementNS(ns,'path');path.setAttribute('d',outline);svg.append(path);art.append(svg);
-  const action=mark('Explore',localCatalogueHref(key),'btn');action.setAttribute('aria-label','Explore '+title);
+  const action=mark('Explore',localCatalogueHref(key,fields),'btn');action.setAttribute('aria-label','Explore '+title);
   copy.append(elem('h2',title),elem('p',description),action);
   tile.append(art,copy);list.append(tile);
  }
  return list;
 }
+function libraryRetry(){render();}
 function libraryPage(){
  const search=librarySearch();
  if(!search){
@@ -329,19 +305,24 @@ function libraryPage(){
  if(!content||!catalogueRenderer){
   catalogue.append(catalogueUnavailable?noContent('The catalogue could not be loaded. Try opening Library again.'):loading('Loading study materials…'));return;
  }
- catalogueRenderer(catalogue,search,content,{catalogueHref:localCatalogueHref,navigate:url=>{location.hash=url},libraryHome:'#library',inApp:true});
+ try{
+  catalogueRenderer(catalogue,search,content,{catalogueHref:localCatalogueHref,navigate:url=>{location.hash=url},libraryHome:'#library',inApp:true,legacyMaterials:mergedLegacy(),legacyLoading:legacyPending});
+ }catch(error){
+  console.error('Could not display Library catalogue',error);
+  catalogue.replaceChildren(noContent('This section could not open.'),button('Try again',libraryRetry,'btn out'));
+ }
+
 }
-function dashboard(path){
+function dashboard(){
  const hero=elem('section','','hero brand-card'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');brand.alt='MARUTY';brand.width=56;brand.height=56;
- corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Continue what you started, then see what’s next.'));
- const study=elem('div','','split dashboard-shortcuts'),learn=elem('article','','box'),room=elem('article','','box'),games=elem('article','','box');
- learn.append(elem('p','CONTINUE LEARNING','kicker'),elem('h2',path.valid?'Your Classroom':'Set up your Classroom'),elem('p',path.label||'Finish your student profile to see your subjects.'),mark('Open Classroom','#classroom','btn'));
+ corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','See what’s new and explore study materials.'));
+ const study=elem('div','','split dashboard-shortcuts'),room=elem('article','','box'),games=elem('article','','box');
  room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Tracker','#study','btn'));
  games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),mark('Open Gaming Room','./gaming-room.html','btn'));
- learn.append(shortcutArtwork('classroom'));room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
- study.append(learn,room,games);main.append(hero,noticeBoard(),study,reservedAd());
+ room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
+ study.append(room,games);main.append(hero,noticeBoard(),study,reservedAd());
  const update=updatesBox();if(update)main.append(update);
- main.append(elem('h2','Explore study materials','section-head'),libraryCards(),appCredit());
+ main.append(elem('h2','Explore study materials','section-head'),libraryCards(),appCredit('dashboard-credit'));
 }
 function profilePage(){
  const hero=elem('section','','hero brand-card profile-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
@@ -358,89 +339,698 @@ function profilePage(){
  if(photo){const pic=image(photo,'profile-photo');pic.alt='Profile photo';pic.addEventListener('error',()=>top.prepend(elem('span',initials,'avatar profile-photo')),{once:true});top.append(pic);}
  else top.append(elem('span',initials,'avatar profile-photo'));
  identity.append(elem('h2',p.displayName||'Your profile'),elem('p',session.email,'profile-email'));
- top.append(identity,mark('Edit',edit));box.append(top);
- const school=p.kind==='school',exam=p.kind==='exam';
- const rows=[['Name',p.displayName],['Mobile number',p.mobile],['Study path',{college:'College',school:'School',self:'Self-study',exam:'Government exam'}[p.kind]], [school?'School board':exam?'Government exam':'University',school?p.board:exam?p.exam:p.university]];
- if(school||p.kind==='college')rows.push([school?'School':'College',p.institution]);
- if(school)rows.push(['Class',p.grade]);else if(!exam)rows.push(['Course',p.course],[p.year?'Year':'Semester',p.year||p.semester]);
- rows.push(['State / Union territory',p.state],['District',p.district]);
- for(const [key,val] of rows){const group=elem('div');group.append(elem('dt',key),elem('dd',val==null||val===''?'Not provided':String(val)));fields.append(group);}
+ const editProfile=button('',()=>openProfileEditor(),'icon-btn profile-pencil profile-pencil-main');
+ editProfile.setAttribute('aria-label',uiText('Edit Profile'));editProfile.title=uiText('Edit Profile');editProfile.dataset.profileEdit='all';
+ editProfile.append(icon('edit'));top.append(identity,editProfile);box.append(top);
+ for(const [,label,value] of profileDetails(p)){
+  const group=elem('div');group.append(elem('dt',label),elem('dd',value==null||value===''?'Not provided':String(value)));fields.append(group);
+ }
  box.append(fields);main.append(box);
+}
+const bellNotices=()=>visibleNotices(content?.notices,loadNoticePreferences(studentScope()));
+const syncNoticeDot=()=>$('notification-dot').hidden=seen||bellNotices().length===0;
+let mountedPartnerScope=null;
+function syncLanguageChrome(){
+ document.documentElement.lang=appLanguage.value;
+ $('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
+ for(const [id,label] of [['open-menu','Open menu'],['open-notifications','Notifications'],['profile-settings','Settings'],['classroom-subject-back','Go back'],['page-back','Go back']]){
+  $(id).setAttribute('aria-label',uiText(label));$(id).title=uiText(label);
+ }
 }
 function render(){
  if(!profile)return;const view=current();
- if(typeof document.title==='string')document.title=(view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
+ if(typeof document.title==='string')document.title=(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
  const keepDownloads=view==='downloads'&&main.querySelector('.folio-downloads');
  const keepStudy=view==='study'&&main.querySelector('.folio-study-room');
- if(!keepDownloads&&!keepStudy)main.replaceChildren();$('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
- const isProfile=view==='profile';
- const isSubject=view==='classroom'&&classroomSearch().has('subject');
- $('page-back').hidden=!(view==='library'&&librarySearch());
- $('classroom-subject-back').hidden=!isSubject;
- $('primary-top-actions').hidden=isProfile||view==='downloads';
+ const scope=view==='become-partner'?studentScope():null;
+ const keepPartner=scope!==null&&scope===mountedPartnerScope;mountedPartnerScope=scope;
+ if(!keepDownloads&&!keepStudy&&!keepPartner){stopClassroomAnimation();main.replaceChildren();}syncLanguageChrome();
+ const isProfile=view==='profile',showMenuPageBack=isMenuPage(view);
+ const isSubject=view==='classroom'&&(classroomSearch().has('subject')||(extraClassroom()?.path.kind==='books'&&classroomSearch().has('book')));
+ const isExplore=view==='library'&&!!exploreHeading(new URLSearchParams(librarySearch()).get('area'));
+ $('page-back').hidden=!(view==='library'&&librarySearch()&&!isExplore);
+ $('classroom-subject-back').hidden=!(isSubject||isExplore||showMenuPageBack);
+ $('primary-top-actions').hidden=isProfile||view==='downloads'||view==='purchased';
  $('profile-settings').hidden=!isProfile;
  $('study-back').hidden=view!=='study';
- $('open-notifications').hidden=view==='study'||isSubject;$('open-menu').hidden=view==='study'||isSubject;
- $('notification-dot').hidden=seen||!content?.notices.length;
+ $('open-notifications').hidden=view==='study'||isSubject||isExplore||showMenuPageBack;$('open-menu').hidden=view==='study'||isSubject||isExplore||showMenuPageBack;
+ syncNoticeDot();
  if(view==='study'){if(!keepStudy)mountStudyRoom(main);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
+ if(view==='purchased'){mountPurchased(main,elem);return;}
+ if(view==='become-partner'){
+  if(!keepPartner)mountPartner(main,{elem,scope,storage:()=>window.localStorage});
+  return;
+ }
+ if(view==='subscriptions'){mountSubscriptions(main,{elem,icon});return;}
  const path=makePath();
- if(view==='dashboard')dashboard(path);else if(view==='profile')profilePage();else if(view==='library')libraryPage();else{
+ if(view==='dashboard')dashboard();else if(view==='profile')profilePage();else if(view==='library')libraryPage();else{
   const query=classroomSearch(),target=query.get('subject'),variant=query.get('variant')||'';
   const subject=target?path.subjects.find(x=>x.name===target&&x.variant===variant):null;
   if(subject)classroomSubject(path,subject);else classroom(path);
  }
 }
-function menu(){
- $('panel-title').textContent='Menu';panel.className='navigation-panel';
- const footer=elem('footer','','menu-footer'),status=elem('p','','status');status.setAttribute('role','status');
- const end=button('Sign out',async()=>{end.disabled=true;status.textContent='Signing out…';try{if(!window.eduFolioSession)throw Error();await window.eduFolioSession.signOut();location.replace('./account.html?from=home');}catch{end.disabled=false;status.textContent='Could not sign out. Try again.';}},'sign-out');
- footer.append(end,status,elem('small','Developed by MARUTY TECHS'));
- $('panel-content').replaceChildren(...[...nav,['Study Tracker','#study','study'],['Gaming Room','./gaming-room.html','games']].map(navLink),footer);
- panel.showModal();
+function showPanel(title,nodes){
+ $('panel-title').textContent=title;panel.className='profile-settings-panel';
+ $('panel-content').replaceChildren(...nodes);
+ if(!panel.open)panel.showModal();
+ else $('close-panel').focus({preventScroll:true});
+}
+function returnFromProfileEditor(){panel.close();}
+function openProfileEditor(field=''){
+ const session=window.eduFolioSession;
+ const initial=session?.own()?.profile;
+ if(!initial||typeof session.updateProfile!=='function')return;
+ if(!/^[6-9]\d{9}$/.test(initial.mobile||'')){location.assign(edit);return;}
+ const editor=buildProfileEditor({elem,initial,campuses:universityEntries([]),onCancel:returnFromProfileEditor,onSave:async function(next){
+  if(!await session.updateProfile(next))return false;
+  profile=session.own()?.profile||next;syncLegacy();render();returnFromProfileEditor();
+  main.querySelector('[data-profile-edit="'+(field||'all')+'"]')?.focus({preventScroll:true});
+  return true;
+ }});
+ showPanel(uiText('Edit Profile'),[editor.form]);
+ panel.classList.add('preview-profile-editor');
+ $('close-panel').setAttribute('aria-label',uiText('Close'));
+ editor.focus(field);
+}
+function settingsPanel(fromMenu=false){
+ const theme=button('',()=>themePanel(fromMenu),'nav-link menu-action settings-theme-action');
+ theme.append(icon('theme'),elem('span',uiText('App Theme')));
+ const language=button('',()=>languagePanel(fromMenu),'nav-link menu-action settings-language-action');
+ language.append(icon('language'),elem('span',uiText('App Language')));
+ const logout=button('',()=>logoutPanel(fromMenu),'nav-link menu-action settings-logout-action');
+ logout.append(icon('logout'),elem('span',uiText('Log out')));
+ const preferences=[['notices','Notifications'],['storage','Downloads & Storage'],['reading','Reading Preferences']].map(([key,label])=>{
+  const row=button('',()=>extraSettingsPanel(key,fromMenu),'nav-link menu-action settings-extra-action');
+  row.dataset.settingsOption=key;row.append(icon(key),elem('span',uiText(label)));return row;
+ });
+ showPanel(uiText('Settings'),[...preferences,language,theme,logout]);
+ if(fromMenu){
+  panel.classList.add('settings-from-menu');
+  $('close-panel').setAttribute('aria-label',uiText('Back to Menu'));
+ }else $('close-panel').setAttribute('aria-label','Close');
+}
+function extraSettingsPanel(key,fromMenu){
+ const title={reading:'Reading Preferences',notices:'Notifications',storage:'Downloads & Storage'}[key];
+ const body=elem('section','','extra-settings-content');
+ const status=elem('p','','theme-status');status.setAttribute('role','status');
+ showPanel(uiText(title),[body,status]);
+ $('panel-title').prepend(icon(key));
+ panel.classList.add('extra-settings-panel');
+ if(key==='reading')panel.classList.add('reading-preferences-panel');
+ panel.dataset.extraSetting=key;panel.dataset.extraFromMenu=fromMenu?'yes':'no';
+ $('close-panel').setAttribute('aria-label',uiText('Back to Settings'));
+ if(key==='storage'){
+  mountDownloadSettings(body,{elem,t:uiText});
+  return;
+ }
+ const scope=studentScope(),form=elem('fieldset','','theme-options extra-settings-options');
+ if(key==='reading')form.setAttribute('aria-label','PDF reader');
+ else form.append(elem('legend','In-app notifications'));
+ const initial=key==='reading'?loadReadingPreferences(scope):loadNoticePreferences(scope);
+ let preferences={...initial};
+ const save=next=>{
+  const ok=key==='reading'?saveReadingPreferences(scope,next):saveNoticePreferences(scope,next);
+  if(ok){preferences=next;if(key==='notices')syncNoticeDot();}
+  status.textContent=ok?(key==='reading'?'':'Saved on this device.'):'Could not save on this device.';
+  return ok;
+ };
+ const toggle=(name,label)=>{
+  const row=elem('label','','theme-choice'),control=elem('input');
+  control.type='checkbox';control.checked=preferences[name]===true;
+  control.addEventListener('change',()=>{if(!save({...preferences,[name]:control.checked}))control.checked=preferences[name]===true;});
+  row.append(control,elem('span',label));form.append(row);
+ };
+ if(key==='reading'){
+  const disclosures=[];
+  function choiceGroup(name,title,items){
+   const disclosure=elem('details','','reader-preference-disclosure');
+   const summary=elem('summary','','reader-preference-summary'),words=elem('span','','reader-preference-summary-text');
+   const selected=elem('span','','reader-preference-current'),arrow=elem('span','','reader-preference-chevron');
+   arrow.setAttribute('aria-hidden','true');
+   words.append(elem('strong',title),selected);summary.append(words,arrow);disclosure.append(summary);
+   disclosures.push(disclosure);
+   disclosure.addEventListener('toggle',()=>{if(disclosure.open)for(const other of disclosures)if(other!==disclosure)other.open=false;});
+   const group=elem('fieldset','','reader-preference-group'),controls=[];
+   group.setAttribute('aria-label',title);
+   const chosen=()=>name==='zoom'&&preferences.zoom==='100'?'fit':preferences[name];
+   const syncSummary=()=>{const item=items.find(([value])=>value===chosen());selected.textContent=item?.[2]||item?.[1]||'';};
+   syncSummary();
+   for(const [value,label] of items){
+    const row=elem('label','','reader-preference-choice'),radio=elem('input');
+    const tick=elem('span','','reader-preference-tick');tick.setAttribute('aria-hidden','true');
+    radio.type='radio';radio.name='reader-preference-'+name;radio.value=String(value);radio.checked=chosen()===value;
+    controls.push([radio,value]);
+    radio.addEventListener('change',()=>{
+     if(!radio.checked)return;
+     if(!save({...preferences,[name]:value})){for(const [input,option] of controls)input.checked=chosen()===option;return;}
+     syncSummary();disclosure.open=false;summary.focus({preventScroll:true});
+    });
+    row.append(elem('span',label),radio,tick);group.append(row);
+   }
+   disclosure.append(group);form.append(disclosure);
+  }
+  choiceGroup('resume','Start reading at',[[false,'Continue from first page','First page'],[true,'Continue from last page','Last page']]);
+  choiceGroup('zoom','Default zoom',[['fit','Fit page'],['75','75%'],['125','125%'],['150','150%']]);
+  choiceGroup('pageMode','PDF page navigation',[['vertical','Vertical Scroll'],['horizontal','Swipe left / right']]);
+  body.append(form);
+ }else{
+  for(const [name,label] of noticeTypes)toggle(name,label);
+  body.append(form,elem('p','These choices apply to the bell. Notices are still visible on the Notice Board.','theme-status'));
+  const push=elem('section','','push-settings-note');
+  push.append(elem('strong','Phone push'),elem('p','Phone notifications aren’t available yet.','theme-status'));
+  body.append(push);
+ }
+}
+let logoutPending=false;
+function returnFromLogout(fromMenu){
+ if(logoutPending)return;
+ settingsPanel(fromMenu);
+ panel.querySelector('.settings-logout-action')?.focus({preventScroll:true});
+}
+function logoutPanel(fromMenu){
+ const note=elem('p',uiText('You’ll need to sign in again.'),'settings-logout-note');
+ const status=elem('p','','settings-logout-status');status.setAttribute('role','status');
+ const controls=elem('div','','settings-logout-buttons');
+ const cancel=button(uiText('Cancel'),()=>returnFromLogout(fromMenu),'btn out');
+ const confirm=button(uiText('Log out'),async()=>{
+  if(logoutPending)return;
+  logoutPending=true;confirm.disabled=true;cancel.disabled=true;
+  status.textContent=uiText('Logging out…');
+  try{if(!window.eduFolioSession)throw Error();await window.eduFolioSession.signOut();location.replace('./account.html?from=home');}
+  catch{logoutPending=false;confirm.disabled=false;cancel.disabled=false;status.textContent=uiText('Could not log out. Try again.');confirm.focus({preventScroll:true});}
+ },'btn out settings-logout-confirm');
+ controls.append(cancel,confirm);
+ showPanel(uiText('Log out?'),[note,controls,status]);
+ panel.classList.add(fromMenu?'logout-from-menu':'logout-from-profile');
+ $('close-panel').setAttribute('aria-label',uiText('Back to Settings'));
+ cancel.focus({preventScroll:true});
+}
+function themePanel(fromMenu){
+ const form=elem('fieldset','','theme-options'),legend=elem('legend',uiText('App appearance'));
+ const status=elem('p','','theme-status');status.setAttribute('role','status');
+ form.append(legend);
+ for(const [value,label] of [['dark','Dark'],['light','Light'],['device','Device default']]){
+  const row=elem('label','','theme-choice'),radio=elem('input');
+  radio.type='radio';radio.name='edu-app-theme';radio.value=value;
+  radio.checked=(window.eduTheme?.preference||'device')===value;
+  radio.addEventListener('change',()=>{
+   if(radio.checked&&window.eduTheme) status.textContent=window.eduTheme.set(value)?'':'Changed for this visit only.';
+  });
+  row.append(radio,elem('span',uiText(label)));form.append(row);
+ }
+ showPanel(uiText('App Theme'),[form,status]);
+ $('panel-title').prepend(icon('theme'));
+ panel.classList.add(fromMenu?'theme-from-menu':'theme-from-profile');
+ $('close-panel').setAttribute('aria-label',uiText('Back to Settings'));
+}
+function languagePanel(fromMenu){
+ const form=elem('fieldset','','theme-options app-language-options'),legend=elem('legend'),hint=elem('p','','theme-status'),status=elem('p','','theme-status');
+ status.setAttribute('role','status');
+ form.append(legend);
+ function updateText(){
+  $('panel-title').replaceChildren(icon('language'),elem('span',uiText('App Language')));
+  legend.textContent=uiText('Choose the app language');
+  hint.textContent=uiText('Changes menus and navigation. Study material stays in its original language.');
+  $('close-panel').setAttribute('aria-label',uiText('Back to Settings'));
+ }
+ const options=elem('div','','app-language-scroll');form.append(options);
+ for(const [value,label] of languageOptions){
+  const row=elem('label','','theme-choice'),radio=elem('input'),word=elem('span',label);
+  word.lang=value;radio.type='radio';radio.name='edu-app-language';radio.value=value;radio.checked=appLanguage.value===value;
+  radio.addEventListener('change',()=>{
+   if(!radio.checked)return;
+   const saved=appLanguage.set(value);syncLanguageChrome();updateText();
+   status.textContent=saved?'':uiText('Changed for this visit only.');
+  });
+  row.append(radio,word);options.append(row);
+ }
+ showPanel(uiText('App Language'),[form,hint,status]);
+ panel.classList.add(fromMenu?'language-from-menu':'language-from-profile');
+ updateText();
+}
+function saveClassrooms(next,status){
+ try{localStorage.setItem(classroomStoreKey(studentScope()),JSON.stringify(next));return true;}
+ catch{status.textContent='Could not save on this device. Allow browser storage and try again.';return false;}
+}
+function openClassroom(next,status){
+ if(next.active===classrooms.active&&next.rows===classrooms.rows){panel.close();if(location.hash!=='#classroom')location.hash='#classroom';return true;}
+ if(!saveClassrooms(next,status))return false;
+ classrooms=next;panel.close();syncLegacy();
+ if(location.hash!=='#classroom')location.hash='#classroom';else{render();main.focus({preventScroll:true});}
+ return true;
+}
+function cardSwitchClassroom(){
+ if(!classrooms.rows.length)return;
+ const ids=[primaryClassroomId,...classrooms.rows.map(row=>row.id)];
+ const id=ids[(ids.indexOf(classrooms.active)+1)%ids.length];
+ const status=$('classroom-switch-status');
+ if(openClassroom({...classrooms,active:id},status))$('classroom-card-shortcut')?.focus({preventScroll:true});
+}
+const switchOrigin=()=>panel.classList.contains('switch-from-menu');
+function switchClassroomPanel(message='',fromMenu=false){
+ const group=elem('section','','classroom-switcher'),list=elem('div','','classroom-switch-list'),status=elem('p',typeof message==='string'?message:'','muted');
+ status.setAttribute('role','status');
+ const mainPath=studyPath(profile),items=[{id:primaryClassroomId,name:'Main Classroom',description:mainPath.label||'Complete your study path'},...classrooms.rows.map(row=>({...row,description:studyPath(row.path).label}))];
+ group.append(elem('p',items.length+' of '+maxClassrooms+' classrooms · Saved on this device','muted'),list,status);
+ for(const row of items){
+  const active=row.id===classrooms.active,control=button('',()=>openClassroom({...classrooms,active:row.id},status),'classroom-switch-row');
+  control.setAttribute('aria-pressed',String(active));
+  const words=elem('span');words.append(elem('strong',row.name),elem('small',row.description));
+  control.append(words,elem('span',active?'Active':'Open','classroom-switch-chip'));
+  const tile=elem('div','','classroom-switch-card'),tools=elem('div','','classroom-switch-actions');
+  if(row.id===primaryClassroomId)tools.append(mark('Edit Profile',edit,'classroom-profile-link'));
+  else{
+   const remove=button('Delete Classroom',()=>deleteClassroomPanel(row.id,fromMenu),'classroom-delete-link');
+   remove.setAttribute('aria-label','Delete Classroom: '+row.name);tools.append(remove);
+  }
+  tile.append(control,tools);list.append(tile);
+ }
+ if(items.length<maxClassrooms)group.append(button('+ Add Classroom',()=>addClassroomPanel(fromMenu),'classroom-add-button'));
+ else group.append(elem('p','You’ve reached the five-classroom limit on this device.','muted'));
+ showPanel('Switch Classroom',[group]);
+ panel.classList.add('switch-classroom-panel');if(fromMenu)panel.classList.add('switch-from-menu');
+ $('close-panel').setAttribute('aria-label',fromMenu?'Back to Menu':'Close');
+}
+function deleteClassroomPanel(id,fromMenu=false){
+ const row=classrooms.rows.find(entry=>entry.id===id);if(!row||id===primaryClassroomId)return;
+ const group=elem('section','','classroom-delete-confirm'),status=elem('p','','muted'),actions=elem('div','','reader-actions');
+ status.setAttribute('role','status');
+ const active=classrooms.active===id;
+ const cancel=button('Cancel',()=>switchClassroomPanel('',fromMenu),'btn out');
+ const confirm=button('Delete Classroom',()=>{
+  const next=removeClassroom(classrooms,id);
+  if(!next||!saveClassrooms(next,status))return;
+  const wasActive=classrooms.active===id;classrooms=next;
+  if(wasActive){
+   syncLegacy();
+   if(current()==='classroom'&&location.hash!=='#classroom')location.hash='#classroom';
+   else render();
+  }
+  switchClassroomPanel(wasActive?'Classroom deleted. Main Classroom is now active.':'Classroom deleted.',fromMenu);
+ },'btn classroom-delete-button');
+ group.append(elem('p','Delete “'+row.name+'” from this device?'),elem('p',active?'Main Classroom will become active. Your study materials and downloads stay.':'Your study materials and downloads stay.','muted'),actions,status);
+ actions.append(cancel,confirm);showPanel('Delete Classroom',[group]);panel.classList.add('delete-classroom-panel');if(fromMenu)panel.classList.add('switch-from-menu');
+ $('close-panel').setAttribute('aria-label','Back to Switch Classroom');cancel.focus({preventScroll:true});
+}
+function alphabeticalClassroomPicker(select,heading,placeholder,choices){
+ const picker=elem('details','','classroom-az-picker'),summary=elem('summary','','classroom-az-summary');
+ const selected=elem('span',placeholder,'classroom-az-value'),mark=elem('span','✓','classroom-az-tick');
+ mark.hidden=true;mark.setAttribute('aria-hidden','true');
+ summary.append(selected,mark);picker.append(summary);
+ summary.setAttribute('aria-label',heading+': '+placeholder);
+ const columns=elem('div','','classroom-az-columns'),index=elem('nav','','classroom-az-index'),list=elem('div','','classroom-az-list');
+ index.setAttribute('aria-label','Jump to a letter for '+heading);
+ const groups=new Map(classroomAlphabet.map(letter=>[letter,[]])),links=new Map();
+ for(const choice of choices)groups.get(classroomLetter(choice[1])).push(choice);
+ for(const letter of classroomAlphabet){
+  const group=groups.get(letter),head=group.length?elem('h4',letter,'classroom-az-heading'):null;
+  const jump=button(letter,()=>{
+   if(!head)return;
+   list.scrollTop=head.offsetTop;
+   for(const entry of index.children)entry.removeAttribute('aria-current');
+   jump.setAttribute('aria-current','true');
+  },'classroom-az-letter');
+  jump.disabled=!head;jump.setAttribute('aria-label',letter==='#'?'Numbers and symbols':'Names starting with '+letter);
+  index.append(jump);if(!head)continue;
+  list.append(head);
+  for(const [value,title] of group){
+   const row=button('',()=>{
+    const changed=select.value!==value;
+    select.value=value;
+    selected.textContent=title;summary.setAttribute('aria-label',heading+': '+title);mark.hidden=false;
+    for(const [key,b] of links)b.setAttribute('aria-pressed',String(key===value));
+    picker.open=false;summary.focus({preventScroll:true});
+    if(changed)select.dispatchEvent(new Event('change',{bubbles:true}));
+   },'classroom-az-option');
+   row.setAttribute('aria-pressed','false');
+   const tick=elem('span','✓','classroom-az-tick');tick.setAttribute('aria-hidden','true');
+   row.append(elem('span',title),tick);links.set(value,row);list.append(row);
+  }
+ }
+ columns.append(index,list);picker.append(columns);
+ picker.addEventListener('toggle',()=>{
+  if(picker.open)for(const other of picker.closest('form').querySelectorAll('details.classroom-az-picker[open]'))if(other!==picker)other.open=false;
+ });
+ picker.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&picker.open){
+   event.preventDefault();event.stopPropagation();picker.open=false;summary.focus({preventScroll:true});
+  }
+ });
+ return picker;
+}
+function addClassroomPanel(fromMenu=false){
+ if(classrooms.rows.length>=maxClassrooms-1){switchClassroomPanel('',fromMenu);return;}
+ const form=elem('form','','classroom-add-form'),fields=elem('div'),status=elem('p','','muted');
+ status.setAttribute('role','status');
+ const sortLabels=new Intl.Collator('en-IN',{numeric:true,sensitivity:'base'});
+ const select=(text,placeholder,options,where=fields,keepOrder=false)=>{
+  const label=elem(keepOrder?'label':'div','','classroom-select-field classroom-select-headed'+(keepOrder?'':' classroom-indexed-field')),pick=elem('select');
+  pick.required=keepOrder;pick.hidden=!keepOrder;
+  const hint=elem('option',placeholder);
+  hint.value='';hint.disabled=true;hint.selected=true;hint.dataset.placeholder='true';pick.append(hint);
+  const choices=keepOrder?options:[...options].sort((a,b)=>sortLabels.compare(a[1],b[1]));
+  for(const [value,title] of choices){
+   const option=elem('option',title);option.value=value;pick.append(option);
+  }
+  label.append(elem('span',text,'classroom-select-label'),pick);
+  if(!keepOrder)label.append(alphabeticalClassroomPicker(pick,text,placeholder,choices));
+  where.append(label);return pick;
+ };
+ const name=elem('input');name.maxLength=60;name.required=true;name.placeholder='e.g. College or SSC Prep';
+ name.addEventListener('input',()=>name.setCustomValidity(''));
+ const nameLabel=elem('label','Classroom name');nameLabel.append(name);form.append(nameLabel);
+ const category=select('Choose a type','Select a classroom type',classroomTypes,form);
+ let build=()=>null;
+ category.addEventListener('change',()=>{
+  fields.replaceChildren();status.textContent='';build=()=>null;
+  if(category.value==='college'){
+   const campuses=universityEntries([]).filter(row=>programmeTracks(row.name).length||row.name==='University of Rajasthan');
+   const campus=select('Choose a university','Select a university',campuses.map(row=>[row.name,row.name]));
+   const specific=elem('div');fields.append(specific);
+   campus.addEventListener('change',()=>{
+    specific.replaceChildren();build=()=>null;if(!campus.value)return;
+    const tracks=programmeTracks(campus.value);
+    const options=tracks.map(row=>[JSON.stringify([row.course,programmeId(row)]),[row.course,row.variant].filter(Boolean).join(' · ')]);
+    if(campus.value==='University of Rajasthan')options.unshift([JSON.stringify(['B.Sc','']),'B.Sc.']);
+    const course=select('Choose a course','Select a course',options,specific),periodBox=elem('div');specific.append(periodBox);
+    course.addEventListener('change',()=>{
+     periodBox.replaceChildren();build=()=>null;if(!course.value)return;
+     const [degree,variant]=JSON.parse(course.value),track=tracks.find(t=>t.course===degree&&programmeId(t)===variant);
+     const fromSource=Object.keys(track?.terms||{}).filter(period=>/^(Semester|Year) (?:[1-9]|1[0-2])$/.test(period));
+     const periods=fromSource.length?fromSource:campus.value==='University of Rajasthan'&&degree==='B.Sc'&&!variant?Array.from({length:6},(_,i)=>'Semester '+(i+1)):[...Array.from({length:12},(_,i)=>'Semester '+(i+1)),...Array.from({length:6},(_,i)=>'Year '+(i+1))];
+     const period=select('Choose a semester or year','Select your study period',[...periods].sort(sortLabels.compare).map(t=>[t,t]),periodBox,true);
+     if(!fromSource.length&&variant)periodBox.append(elem('p','Select your own study period. Course material appears only where available.','muted'));
+     build=()=>period.value?{kind:'college',university:campus.value,course:degree,programme:variant,[period.value.startsWith('Year')?'year':'semester']:Number(period.value.split(' ')[1])}:null;
+    });
+   });
+  }else if(category.value==='entrance'||category.value==='competitive'){
+   const examDivision=category.value;
+   const exam=select('Choose an exam','Select an exam',examList([],examDivision).map(row=>[row.name,row.name]),fields);
+   build=()=>exam.value?{kind:'exam',exam:exam.value,examDivision}:null;
+  }else if(category.value==='books'){
+   fields.append(elem('p','Opens the same published books and publisher listings as Library → Books.','muted'));
+   build=()=>({kind:'books'});
+  }else if(category.value==='school'){
+   const board=select('Choose a school board','Select a board',boardList([]).map(row=>[row.name,row.name]));
+   const grade=select('Choose a class','Select a class',Array.from({length:12},(_,i)=>[String(i+1),'Class '+(i+1)]),fields,true);
+   build=()=>board.value&&grade.value?{kind:'school',board:board.value,grade:Number(grade.value)}:null;
+  }
+ });
+ form.append(fields,status);
+ const submit=elem('button','Add Classroom','classroom-add-button');submit.type='submit';form.append(submit);
+ form.addEventListener('submit',event=>{
+  event.preventDefault();const title=name.value.trim();
+  if(!title){name.setCustomValidity('Enter a classroom name.');name.reportValidity();name.focus();status.textContent='Enter a classroom name.';return;}
+  const path=build();
+  if(!path){status.textContent='Choose a complete study path.';return;}
+  const id=globalThis.crypto?.randomUUID?.()||'classroom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  const next=addClassroom(classrooms,{id,name:title,path});
+  if(!next){status.textContent='You can save up to five classrooms.';return;}
+  openClassroom(next,status);
+ });
+ showPanel('Add Classroom',[form]);
+ panel.classList.add('add-classroom-panel');if(fromMenu)panel.classList.add('switch-from-menu');$('close-panel').setAttribute('aria-label','Back to Switch Classroom');
+}
+
+const localClassroomPrefs=new Map();
+function classroomPrefsKey(path){
+ const session=window.eduFolioSession?.own();
+ return preferenceKey(path,(session?.uid||'private-preview')+(extraClassroom()?'|'+studentScope()+'|'+extraClassroom().id:''));
+}
+function personalizedRows(path){
+ const key=classroomPrefsKey(path);
+ let raw=localClassroomPrefs.get(key);
+ if(raw===undefined)try{raw=localStorage.getItem(key);}catch{}
+ return subjectPreferences(path.subjects,restorePreference(raw));
+}
+function personalizationPanel(){
+ const path=makePath(),group=elem('section','','menu-personalization'),
+  intro=elem('p','Hide or reorder your Classroom subjects. Changes save on this device.'),
+  list=elem('ol','','classroom-preference-list'),status=elem('p');
+ status.setAttribute('role','status');group.append(intro,list,status);
+ function paint(){
+  const rows=personalizedRows(path);
+  if(!rows.length){list.replaceChildren();status.textContent='No Classroom subjects to personalize yet.';return;}
+  const controls=[];
+  const apply=(row,action,index)=>{
+   const key=classroomPrefsKey(path),next=changePreference(rows,row?.key,action),raw=JSON.stringify(next);
+   localClassroomPrefs.set(key,raw);
+   let saved=true;try{localStorage.setItem(key,raw);}catch{saved=false;}
+   if(current()==='classroom')render();
+   paint();
+   status.textContent=saved?(action==='reset'?'Default order and visibility restored.':action==='toggle'?(row.hidden?'Subject shown.':'Subject hidden.'):'Subject moved.'):'Changed for this visit only; device storage is unavailable.';
+   const buttons=list.children[index]?.querySelectorAll('button');
+   (Array.from(buttons||[]).find(b=>b.dataset.action===action&&!b.disabled)||Array.from(buttons||[]).find(b=>!b.disabled))?.focus({preventScroll:true});
+  };
+  for(const [i,row] of rows.entries()){
+   const li=elem('li'),actions=elem('div','','preference-actions');
+   const name=row.subject.name+(row.subject.variant?' · '+row.subject.variant:'');
+   const toggle=button(row.hidden?'Show':'Hide',()=>apply(row,'toggle',i),'edu-control');
+   const up=button('↑',()=>apply(row,'up',i-1),'edu-control'),down=button('↓',()=>apply(row,'down',i+1),'edu-control');
+   up.disabled=i===0;down.disabled=i===rows.length-1;
+   for(const [b,action,label] of [[toggle,'toggle',row.hidden?'Show':'Hide'],[up,'up','Move up'],[down,'down','Move down']]){
+    b.dataset.action=action;b.setAttribute('aria-label',label+' '+name);
+   }
+   actions.append(toggle,up,down);
+   const copy=elem('div');copy.append(elem('strong',name));
+   if(row.hidden)copy.append(elem('small','Hidden'));
+   li.append(copy,actions);controls.push(li);
+  }
+  list.replaceChildren(...controls);
+ }
+ paint();
+ group.append(button('Restore defaults',()=>{
+  const key=classroomPrefsKey(path);localClassroomPrefs.set(key,'{}');
+  let saved=true;try{localStorage.removeItem(key);}catch{saved=false;}
+  if(current()==='classroom')render();
+  paint();status.textContent=saved?'Default order and visibility restored.':'Restored for this visit only; device storage is unavailable.';
+ },'edu-control'));
+ showPanel('Personalize',[group]);
+ $('panel-title').prepend(icon('personalization'));
+ panel.classList.add('classroom-preference-panel');
+ $('close-panel').setAttribute('aria-label',uiText('Back to Menu'));
+}
+const SHARE_APP_URL='https://maruty-eduworld.in/';
+async function shareApp(){
+ if(typeof navigator.share==='function'){
+  try{await navigator.share({title:'M EDUWORLD',url:SHARE_APP_URL});if(panel.open)panel.close();return;}
+  catch(error){if(error?.name==='AbortError')return;}
+ }
+ const group=elem('section','','menu-personalization menu-share'),field=elem('input'),status=elem('p');
+ field.type='url';field.readOnly=true;field.value=SHARE_APP_URL;
+ field.setAttribute('aria-label','Public M EDUWORLD link');
+ status.setAttribute('role','status');
+ group.append(field,button('Copy link',async()=>{
+  try{await navigator.clipboard.writeText(SHARE_APP_URL);status.textContent='Link copied.';}
+  catch{field.focus();field.select();status.textContent='Select and copy the link to share it.';}
+ }),status);
+ showPanel('Share',[group]);
+}
+function infoPanel(key,title,children){
+ showPanel(title,children);
+ panel.classList.add('menu-info-panel');panel.dataset.returnMenuKey=key;
+ $('close-panel').setAttribute('aria-label',uiText('Back to Menu'));
+}
+function faqPanel(){
+ const area=elem('section','','menu-info-content');
+ const entries=[
+  ['How do I switch classrooms?','Open Menu → Switch Classroom. Each student can keep up to five classrooms in the same browser, including the Main Classroom. You can edit the Main Classroom’s study path through Edit Profile.'],
+  ['How do I find notes or a syllabus?','Open a subject in Classroom, or browse a university, school board or exam in Library. Materials depend on the selected course and study period.'],
+  ['Why is my Classroom empty?','Materials may not be available for that exact study path yet. Check your classroom or browse Library for material already listed.'],
+  ['Where are my downloads?','Go to Menu → Downloads. Saved files are available in the browser where you saved them.'],
+  ['Can I buy material?','Purchases are not available yet. Free materials are still available.']
+ ];
+ for(const [q,a] of entries){
+  const item=elem('details','','menu-faq-item');item.append(elem('summary',q),elem('p',a));area.append(item);
+ }
+ showPanel('FAQs',[area]);panel.classList.add('menu-info-panel','help-faq-panel');
+ $('close-panel').setAttribute('aria-label','Back to Help and Feedback');
+}
+function helpPanel(){
+ const area=elem('section','','menu-info-content help-content');
+ const faq=button('',faqPanel,'btn out help-faq-button');faq.append(icon('faq'),elem('span','FAQs'));
+ area.append(elem('p','Find quick answers or tell us what isn’t working.'),faq);
+ const contacts=elem('section','','help-box');
+ const mail=link('Email','mailto:scholarsphare2007@gmail.com?subject=M%20EDUWORLD%20support','menu-source-link');
+ const whatsapp=link('WhatsApp','https://wa.me/919460458664','menu-source-link');
+ contacts.append(elem('h3','Contact Us'),mail,whatsapp);area.append(contacts);
+
+ const feedback=elem('details','','help-box help-feedback');
+ feedback.append(elem('summary','Write feedback'));
+ const form=elem('form','','help-feedback-form'),category=elem('select'),message=elem('textarea'),status=elem('p','','help-feedback-status'),preview=elem('textarea');
+ const issueTypes=new Map([['syllabus','Incorrect syllabus or subject'],['link','Broken link'],['app','App problem'],['other','Other feedback']]);
+ for(const [value,title] of [['','Choose a category'],...issueTypes]){
+  const option=elem('option',title);option.value=value;if(!value){option.disabled=true;option.selected=true;}category.append(option);
+ }
+ category.required=true;
+ message.required=true;message.maxLength=1200;message.rows=4;message.placeholder='What happened? Include a course or page name if useful.';
+ const typeLabel=elem('label','Category'),messageLabel=elem('label','What would you like us to know?');
+ typeLabel.append(category);messageLabel.append(message);
+ const key='medu.feedback-draft.v1:'+JSON.stringify(studentScope());
+ try{
+  const draft=JSON.parse(localStorage.getItem(key));
+  if(issueTypes.has(draft?.category)){category.value=draft.category;if(typeof draft.message==='string')message.value=draft.message.slice(0,1200);}
+ }catch{}
+ status.setAttribute('role','status');preview.hidden=true;preview.readOnly=true;preview.rows=3;
+ preview.setAttribute('aria-label','Feedback text to copy');
+ function getDraft(){
+  const value=message.value.trim().slice(0,1200);
+  if(!issueTypes.has(category.value)||!value){status.textContent='Choose a category and describe the issue.';return null;}
+  return {category:category.value,message:value};
+ }
+ const save=elem('button','Save draft','btn');save.type='submit';
+ const copy=button('Copy feedback',async()=>{
+  const draft=getDraft();if(!draft)return;
+  const text='M EDUWORLD feedback · '+issueTypes.get(draft.category)+String.fromCharCode(10,10)+draft.message;
+  try{await navigator.clipboard.writeText(text);status.textContent='Copied. Nothing was sent.';}
+  catch{preview.value=text;preview.hidden=false;preview.focus();preview.select();status.textContent='Copy the selected text. Nothing was sent.';}
+ },'btn out');
+ form.addEventListener('submit',event=>{
+  event.preventDefault();const draft=getDraft();if(!draft)return;
+  try{localStorage.setItem(key,JSON.stringify(draft));status.textContent='Draft saved on this device. Nothing was sent.';}
+  catch{status.textContent='This browser could not save the draft. You can still copy it.';}
+ });
+ const actions=elem('div','','reader-actions');actions.append(save,copy);
+ form.append(elem('p','This tool saves or copies feedback on this device only. Don’t include passwords or payment details.'),typeLabel,messageLabel,actions,status,preview);
+ feedback.append(form);area.append(feedback);
+ infoPanel('help','Help & Feedback',[area]);
+}
+function termsPanel(){
+ const area=elem('section','','menu-info-content');
+ area.append(elem('p','Terms and Conditions have not been published yet.'));
+ const sources=elem('section','','menu-sources');
+ sources.append(elem('h3','Sources and credits'),elem('p','Use the official links on university, board and exam listings. For books, open the publisher listing from the book’s details.'));
+ for(const [name,href] of [
+  ['University sources and image credits','./university-image-credits.html'],
+  ['School board sources','./school-board-sources.html'],
+  ['Government exam sources','./government-exam-sources.html']
+ ]){
+  const ref=link(name,href,'menu-source-link');ref.target='_blank';ref.rel='noopener noreferrer';sources.append(ref);
+ }
+ area.append(sources);infoPanel('terms','Terms and Conditions',[area]);
+}
+function aboutPanel(){
+ const area=elem('section','','menu-info-content');
+ area.append(elem('h3','M EDUWORLD'),elem('p','Developed by Maruty Techs.'));
+ area.append(elem('h3','Our vision'),elem('p','Make reliable study material easier to find. Students can explore their university, board or exam and build a Classroom around what they study.'));
+ area.append(elem('h3','Development'),elem('p','Development and source verification are ongoing.'));
+ infoPanel('about','About App',[area]);
+}
+function menuEntry(row,returnKey=''){
+ const [label,url,key]=row;
+ if(url){
+  const item=navLink(row);
+  if(returnKey)item.removeAttribute('aria-current');
+  if(returnKey===key)item.dataset.menuReturn='true';
+  if(isMenuPage(key))item.addEventListener('click',()=>{
+   if(current()!==key){menuPageOrigin=location.hash||'#classroom';menuPageFromMenu=key;}
+  });
+  return item;
+ }
+ const actions={'switch-classroom':()=>switchClassroomPanel('',true),personalization:personalizationPanel,help:helpPanel,terms:termsPanel,about:aboutPanel,share:shareApp};
+ const item=button('',actions[key],'nav-link menu-action');
+ if(returnKey===key)item.dataset.menuReturn='true';
+ item.append(icon(key),elem('span',uiText(label)));return item;
+}
+function menu(returnKey=''){
+ returnKey=typeof returnKey==='string'?returnKey:'';
+ $('panel-title').textContent=uiText('Menu');panel.className='navigation-panel';$('close-panel').setAttribute('aria-label',uiText('Close'));
+ const footer=elem('footer','','menu-footer');
+ footer.append(elem('small','Developed by MARUTY TECHS'));
+ $('panel-content').replaceChildren(...menuNavigation.map(row=>menuEntry(row,returnKey)),footer);
+ if(!panel.open)panel.showModal();
+ else $('panel-content').children[menuNavigation.findIndex(row=>row[2]===(returnKey||'personalization'))]?.focus({preventScroll:true});
 }
 function alerts(){
- $('panel-title').textContent='Notifications';panel.className='notifications-panel';
- const footer=elem('div'),list=elem('div');
+ $('panel-title').textContent=uiText('Notifications');panel.className='notifications-panel';
+ const footer=elem('div'),list=elem('div'),notices=bellNotices();
  if(!content){list.append(loading('Loading notifications…'));}
- else if(!content.notices.length)list.append(elem('p',content.available?'No notifications yet.':'Notifications are temporarily unavailable.'));
+ else if(!notices.length)list.append(elem('p',content.available?'No notifications for the types you selected.':'Notifications are temporarily unavailable.'));
  else{
   footer.append(button('Mark all as read',()=>{seen=true;$('notification-dot').hidden=true;panel.close();}));
-  for(const n of content.notices){const row=elem('div','','alert-item');row.append(elem('span',seen?'':'●','alert-state'),n.href?external(n.title,n.href):elem('strong',n.title));row.append(elem('small',n.text));list.append(row);}
+  for(const n of notices){const row=elem('div','','alert-item');row.append(elem('span',seen?'':'●','alert-state'),n.href?external(n.title,n.href):elem('strong',n.title));row.append(elem('small',n.text));list.append(row);}
  }
  $('panel-content').replaceChildren(footer,list);panel.showModal();
 }
 $('profile-settings').addEventListener('click',()=>{
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   $('profile-settings').querySelector('svg').animate?.([{transform:'rotate(0deg)'},{transform:'rotate(42deg)'},{transform:'rotate(0deg)'}],{duration:260,easing:'ease-out'});
- $('panel-title').textContent='Settings';
- panel.className='profile-settings-panel';
- $('panel-content').replaceChildren(navLink(['Edit Profile',edit,'edit']));
- panel.showModal();
+ settingsPanel();
 });
-$('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=()=>panel.close();
+function closeMenuPanel(){
+ if(panel.classList.contains('help-faq-panel')){
+  helpPanel();panel.querySelector('.help-faq-button')?.focus({preventScroll:true});
+ }else if(panel.classList.contains('menu-info-panel')){
+  const key=panel.dataset.returnMenuKey;menu(key);
+ }else if(panel.classList.contains('add-classroom-panel')||panel.classList.contains('delete-classroom-panel'))switchClassroomPanel('',switchOrigin());
+ else if(panel.classList.contains('switch-classroom-panel')){
+  if(switchOrigin()){
+   menu();$('panel-content').children[menuNavigation.findIndex(row=>row[2]==='switch-classroom')]?.focus({preventScroll:true});
+  }else{
+   panel.close();$('classroom-card-shortcut')?.focus({preventScroll:true});
+  }
+ }else if(panel.classList.contains('preview-profile-editor')){
+  returnFromProfileEditor();
+ }else if(panel.classList.contains('extra-settings-panel')){
+  const key=panel.dataset.extraSetting;
+  settingsPanel(panel.dataset.extraFromMenu==='yes');
+  panel.querySelector('[data-settings-option="'+key+'"]')?.focus({preventScroll:true});
+ }else if(panel.classList.contains('logout-from-menu')||panel.classList.contains('logout-from-profile')){
+  returnFromLogout(panel.classList.contains('logout-from-menu'));
+ }else if(panel.classList.contains('language-from-menu')||panel.classList.contains('language-from-profile')){
+  settingsPanel(panel.classList.contains('language-from-menu'));
+  panel.querySelector('.settings-language-action')?.focus({preventScroll:true});
+ }else if(panel.classList.contains('theme-from-menu')||panel.classList.contains('theme-from-profile')){
+  settingsPanel(panel.classList.contains('theme-from-menu'));
+  panel.querySelector('.settings-theme-action')?.focus({preventScroll:true});
+ }else if(panel.classList.contains('settings-from-menu')||panel.classList.contains('classroom-preference-panel')){
+  const setting=panel.classList.contains('settings-from-menu');menu();
+  if(setting)$('panel-content').children[menuNavigation.findIndex(row=>row[2]==='settings')]?.focus({preventScroll:true});
+ }else panel.close();
+}
+$('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=closeMenuPanel;
+panel.addEventListener('cancel',event=>{if(panel.matches('.menu-info-panel,.classroom-preference-panel,.settings-from-menu,.theme-from-menu,.theme-from-profile,.language-from-menu,.language-from-profile,.extra-settings-panel,.preview-profile-editor,.logout-from-menu,.logout-from-profile,.switch-classroom-panel,.add-classroom-panel,.delete-classroom-panel')){event.preventDefault();closeMenuPanel();}});
 $('classroom-subject-back').onclick=$('page-back').onclick=()=>{
- if(current()!=='classroom'){location.hash='library';return;}
+ if(isMenuPage(current())){location.hash=menuPageFromMenu===current()?menuPageOrigin:'#classroom';return;}
+ if(current()!=='classroom'){location.hash=exploreParent(librarySearch());return;}
  const q=classroomSearch();if(q.has('type')){q.delete('type');location.hash='classroom?'+q;}else location.hash='classroom';
 };
 panel.addEventListener('click', e=>{
- if(e.target.closest?.('a')){panel.close();return;}
+ if(e.target.closest?.('a')){if(!e.target.closest('a.menu-source-link'))panel.close();return;}
  if(e.target!==panel||!panel.open)return;
  const {left,right,top,bottom}=panel.getBoundingClientRect();
- if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)panel.close();
+ if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)closeMenuPanel();
 });
-window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&classroomAnimation)classroomAnimation.muted=true;});
+document.addEventListener('click',event=>{
+ if(isMenuPage(current())&&event.target.closest?.('a[href^="#"]'))menuPageFromMenu='';
+});
+window.addEventListener('hashchange',()=>{
+ const previousPage=routeFor(lastNavigationHash);
+ const backToMenu=menuPageFromMenu===previousPage&&(location.hash||'#classroom')===menuPageOrigin;
+ if(current()!==menuPageFromMenu)menuPageFromMenu='';
+ lastNavigationHash=location.hash;
+ render();main.focus({preventScroll:true});window.scrollTo(0,0);
+ if(backToMenu)menu(previousPage);
+});
+let legacySequence=0;
+function syncLegacy(){
+ const seq=++legacySequence,term=legacyTermFor(makePath());legacyCloud=[];legacyPending=Boolean(term);
+ if(!term)return;
+ import('./edu-materials.js?v=classroom-subjects-1').then(m=>m.getLegacySemesterMaterials(term+' Sem')).then(rows=>{if(seq===legacySequence)legacyCloud=rows;}).catch(()=>{}).finally(()=>{
+  if(seq!==legacySequence)return;legacyPending=false;
+  if(current()==='classroom'||(current()==='library'&&new URLSearchParams(librarySearch()).has('subject')))render();
+ });
+}
 let started=false;
 function start(data){
  if(started||!data)return;started=true;profile=data;
- const term=legacyTermFor(makePath());
- if(term){
-  legacyPending=true;
-  import('./edu-materials.js?v=classroom-subjects-1').then(m=>m.getLegacySemesterMaterials(term+' Sem')).then(rows=>{legacyCloud=rows;}).catch(()=>{}).finally(()=>{legacyPending=false;if(current()==='classroom')render();});
- }
+ try{classrooms=restoreClassrooms(localStorage.getItem(classroomStoreKey(studentScope())));}catch{}
+ syncLegacy();
  render();
  getContent().then(c=>{content=c;render();});
- import('./edu-browse.mjs?v=folio-1').then(m=>{catalogueRenderer=m.renderCatalogue;if(current()==='library'&&location.hash.includes('?'))render();}).catch(()=>{catalogueUnavailable=true;if(current()==='library'&&location.hash.includes('?'))render();});
+ import('./edu-browse.mjs?v=national-catalogue-23').then(m=>{catalogueRenderer=m.renderCatalogue;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();}).catch(()=>{catalogueUnavailable=true;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();});
 }
 window.addEventListener('edu:profile',e=>start(e.detail));
 start(window.eduProfile);

@@ -1,14 +1,74 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0d1d36"><title>M EDUWORLD | M Eduworld is under development</title>
-<style>
-:root{color-scheme:dark;background:#0c192c;color:#eff5ff;font:16px/1.4 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,4vw,26px);background:radial-gradient(ellipse at 70% 0%,#1d3c5b,#0c192c 66%)}main{width:min(100%,470px);text-align:center;padding:clamp(14px,4vw,24px);border:1px solid #365473;border-radius:20px;background:#101f34}header{display:flex;justify-content:center;align-items:center;gap:9px;font-weight:750;letter-spacing:.09em;font-size:.88rem}header img{width:29px;height:29px;border-radius:8px}.board{width:134px;height:66px;margin:8px auto 3px;display:block}.board img{display:block;width:100%;height:100%}.corner-mark{position:absolute;top:0;right:0;width:clamp(50px,13vw,67px);height:clamp(43px,11vw,54px);display:grid;place-items:center;border-bottom-left-radius:28px;background:#faf4e6}.corner-mark img{width:76%;mix-blend-mode:multiply}main{position:relative;overflow:hidden}h1{font-size:clamp(1.3rem,5vw,1.65rem);line-height:1.15;margin:10px 0 16px;letter-spacing:-.025em}video{display:block;width:100%;aspect-ratio:16/9;max-height:44svh;object-fit:contain;background:#0b1626;border:1px solid #415b78;border-radius:11px}footer{margin-top:13px;color:#bacde2;font-size:.85rem}nav{margin-top:10px}a{color:#b7daff;text-underline-offset:3px;font-size:.85rem}
-.ambience-toggle{margin-top:10px;padding:8px 12px;min-height:40px;border:1px solid #415b78;border-radius:10px;color:#dceeff;background:#142b47;font:inherit;font-size:.82rem;cursor:pointer}.ambience-toggle:hover,.ambience-toggle:focus-visible{background:#254466;outline-offset:2px}</style></head><body><main>
-<span class="corner-mark"><img src="./maruty-account-mark.png" alt="Maruty"></span>
-<header><img src="./mark.png" alt="">M EDUWORLD</header>
-<div class="board" aria-hidden="true"><img src="./construction-barricade.svg" alt=""></div>
-<h1>M Eduworld is under development</h1>
-<video controls playsinline preload="metadata" poster="./update-development-poster.jpg" aria-label="M EDUWORLD development video"><source src="./update-voice-only.mp4" type="video/mp4"><track kind="captions" src="./update.vtt" srclang="en" label="English"></video>
-<audio id="construction-ambience" preload="auto" src="./construction-recording.mp3"></audio>
-<button class="ambience-toggle" id="construction-toggle" type="button">Play sound</button>
-<footer>Maruty Techs</footer>
-</main><script src="./ambience.js?v=sequence-1" defer></script></body></html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Downloads · M-EDUWORLD</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="stylesheet" href="bookshelf.css?v=nav-1">
+    <script src="./edu-entry.js?v=folio-1"></script>
+    <style>
+        [hidden] { display:none !important; }
+        .downloads-header { padding:clamp(20px,5vw,34px); background:linear-gradient(110deg,#422a21,#6b4431); color:#fff7ec; border-radius:16px; margin:16px 0; }
+        .downloads-header p { color:#f6e5d7; margin:.4rem 0 0; }
+        .downloads-header h1 { margin:0; }
+        .downloads-list { list-style:none; display:grid; gap:10px; margin:0; padding:0; }
+        .download-card { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; border:1px solid #dccdc0; border-radius:13px; padding:14px; background:#fffcf7; }
+        .download-file-icon { display:grid; place-items:center; width:42px; height:46px; background:#eee0d0; color:#65432e; border-radius:8px; font-size:.67rem; font-weight:800; letter-spacing:.035em; }
+        .download-card h2 { margin:0; font:600 1.18rem/1.3 Georgia,serif; overflow-wrap:anywhere; }
+        .download-meta { display:block; color:#6c5647; line-height:1.35; margin-top:4px; overflow-wrap:anywhere; }
+        .download-actions,.confirm-actions { display:flex; flex-wrap:wrap; gap:7px; }
+        .downloads-page .download-btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.4rem .65rem; font:inherit; font-weight:700; text-decoration:none; border:1px solid #baa38e; border-radius:9px; color:#4e3222; background:#fff8ee; cursor:pointer; }
+        .downloads-page .download-btn-primary { color:#fffaf4; background:#67432f; border-color:#67432f; }
+        .downloads-page .download-btn-danger { color:#fffaf4; background:#843c32; border-color:#843c32; }
+        .downloads-page .download-btn:hover:not(:disabled) { filter:brightness(.94); }
+        .downloads-page .download-btn:disabled { opacity:.62; cursor:wait; }
+        .downloads-page :focus-visible { outline:3px solid #bd742a; outline-offset:3px; }
+        .downloads-empty { text-align:center; border:1px dashed #c4a98e; border-radius:13px; background:#fffaf2; padding:clamp(18px,5vw,32px); }
+        .downloads-empty h2 { margin:0; font:500 1.4rem Georgia,serif; }
+        .downloads-empty p { margin:.35rem 0 1rem; }
+        #download-status { margin:8px 0 12px; color:#654c3b; }
+        #download-status:empty { display:none; }
+        #download-confirm { width:min(92%,420px); max-height:calc(100dvh - 20px); margin:auto; padding:20px; border:1px solid #cdbba8; border-radius:14px; color:#35261c; background:#fffcf7; }
+        #download-confirm::backdrop { background:#2b1b13a8; }
+        #download-confirm h2 { font:600 1.35rem Georgia,serif; margin:0; }
+        #download-confirm p { overflow-wrap:anywhere; }
+        .confirm-actions { justify-content:flex-end; }
+        @media(max-width:600px) {
+            .download-card { grid-template-columns:auto minmax(0,1fr); }
+            .download-actions { grid-column:2; }
+        }
+    </style>
+<link rel="stylesheet" href="./edu-loading.css?v=2">
+<script defer src="./edu-folio-inner.js?v=1"></script></head>
+<body class="library-page downloads-page">
+<div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Loading downloads…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div>
+    <noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p>Enable JavaScript to sign in and manage your downloads.</p></noscript>
+    <header class="library-bar"><a href="index.html">M-EDUWORLD</a><a href="index.html#subjects">Bookshelf</a></header>
+    <main>
+        <a href="index.html">← Home</a>
+        <header class="downloads-header">
+            <h1 tabindex="-1">Downloads</h1>
+            <p>PDFs saved on this device, ready to open in the app.</p>
+        </header>
+        <p id="download-status" role="status">Loading your downloads…</p>
+        <button id="downloads-retry" class="download-btn" type="button" hidden>Try again</button>
+        <ul id="downloads-list" class="downloads-list" aria-label="Saved PDFs"></ul>
+        <section id="downloads-empty" class="downloads-empty" hidden>
+            <h2>No downloads yet</h2>
+            <p>Save a supported PDF from the bookshelf to find it here.</p>
+            <a class="download-btn download-btn-primary" href="index.html#subjects">Open bookshelf</a>
+        </section>
+    </main>
+    <dialog id="download-confirm" aria-labelledby="download-confirm-title" aria-describedby="download-confirm-detail">
+        <h2 id="download-confirm-title">Remove this download?</h2>
+        <p id="download-confirm-detail"></p>
+        <div class="confirm-actions">
+            <button class="download-btn" id="download-cancel" type="button" autofocus>Cancel</button>
+            <button class="download-btn download-btn-danger" id="download-delete" type="button">Remove</button>
+        </div>
+        <p id="download-confirm-status" role="status" hidden></p>
+    </dialog>
+    <script type="module" src="./downloads.js"></script>
+</body>
+</html>

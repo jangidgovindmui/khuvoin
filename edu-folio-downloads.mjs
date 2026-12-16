@@ -1,4 +1,4 @@
-import {deleteDownload,listDownloads} from './offline-store.js';
+import {deleteDownload,listDownloads} from './offline-store.js?v=preview-2';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -58,7 +58,7 @@ export function mountDownloads(main){
    svg.append(glyph);badge.append(svg);
    const info=node('div','','download-info');info.append(node('h2',file.title),node('p',fileDetails(file)));
    const buttons=node('div','','download-actions');
-   const open=link('Open','./materials.html?'+new URLSearchParams({download:file.id,from:'downloads'}));
+   const open=button('Open',async()=>{try{await window.eduMaterialReader.openSaved(file.id);}catch(e){status.textContent=e.message;}});
    open.setAttribute('aria-label','Open: '+file.title);
    const trigger=button('Remove',()=>{
     if(dialog.open)return;

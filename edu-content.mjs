@@ -40,7 +40,7 @@ export function parseContent(data={}) {
     notices:fromArray(data.notices,100,n=>{
       const title=words(n.title), text=words(n.text ?? n.body,1500);
       if (!title || !text) return;
-      return {id:words(n.id),title,text,href:webUrl(n.href),updatedAt:words(n.updatedAt)};
+      return {id:words(n.id),title,text,href:webUrl(n.href),updatedAt:words(n.updatedAt),category:words(n.category ?? n.notificationType ?? n.type,50)};
     }),
     ads:fromArray(data.ads,50,a=>{
       const title=words(a.title), mediaType=words(a.mediaType ?? a.type), mediaUrl=webUrl(a.mediaUrl);
@@ -63,8 +63,11 @@ export function parseContent(data={}) {
       if (kind==='board' && !(board && grade && subject)) return;
       if (kind==='exam' && !(exam && subject)) return;
       return {
-        id: words(r.id), materialId:words(r.materialId), unit:words(String(r.unit ?? '')), kind, title, university, course, semester, year,
+        id: words(r.id), materialId:words(r.materialId), publisher:words(r.publisher ?? r.publisherName,120), examYear:words(String(r.examYear ?? r.paperYear ?? ''),12), unit:words(String(r.unit ?? '')), coverage:words(r.coverage ?? r.materialScope ?? r.scope,30), practicalFormat:r.practicalFormat==='simulator'?'simulator':'', kind, title, university, course, semester, year,
         board, grade, exam, stage, subject, type:words(r.materialType ?? r.type)||'Other',
+        author:words(r.author ?? (Array.isArray(r.authors)?r.authors.filter(v=>typeof v==='string').join(' · '):'')),
+        imprint:words(r.imprint),edition:words(r.edition),publicationYear:integer(r.publicationYear,2200),isbn:words(r.isbn,32),
+        coverUrl:webUrl(r.coverUrl),publisherUrl:webUrl(r.publisherUrl),
         description:words(r.description,800),access,pricePaise:access==='paid'?integer(r.pricePaise,100000000):0,
         imageUrl:webUrl(r.imageUrl),
         downloadUrl:access==='free'?freePdf(r.downloadUrl):''
