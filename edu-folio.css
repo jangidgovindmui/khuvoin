@@ -1223,3 +1223,8 @@ dialog.profile-settings-panel.preview-profile-editor{--compact-panel-width:min(4
 .help-feedback-form .help-rating-label{font-size:.8rem;color:var(--muted);margin:4px 0 0}
 :root[data-theme=dark] .help-rating-stars .help-rating-star[data-filled=true]{color:#a6c6ff}
 @media(prefers-reduced-motion:reduce){.help-feedback .help-category-trigger{transition:none}}
+.help-content .help-contact-button{gap:7px}
+.help-contact-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.help-contact-whatsapp{display:inline-flex;align-items:center;max-width:100%;min-height:44px;border-radius:8px}
+.help-contact-whatsapp img{display:block;max-width:100%;height:auto}
+.help-contact-whatsapp:focus-visible{outline:2px solid var(--focus);outline-offset:2px}

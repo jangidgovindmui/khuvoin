@@ -853,8 +853,17 @@ function helpPanel(){
  area.append(elem('p','Find quick answers or tell us what isn’t working.'),faq);
  const contacts=elem('section','','help-box help-contact-box');
  const contactActions=elem('div','','help-contact-actions');
- const mail=link('Email','mailto:scholarsphare2007@gmail.com?subject=M%20EDUWORLD%20support','btn help-contact-button');
- const whatsapp=link('WhatsApp','https://wa.me/919460458664','btn help-contact-button');
+ const mail=link('','mailto:scholarsphare2007@gmail.com?subject=M%20EDUWORLD%20support','btn help-contact-button');
+ const whatsapp=link('','https://wa.me/919460458664','help-contact-whatsapp');
+ const ns='http://www.w3.org/2000/svg',envelope=document.createElementNS(ns,'svg'),lines=document.createElementNS(ns,'path');
+ envelope.setAttribute('viewBox','0 0 24 24');envelope.setAttribute('aria-hidden','true');
+ lines.setAttribute('d','M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-1 2 9 6 9-6');
+ envelope.append(lines);mail.append(envelope,elem('span','Email'));
+ // Unmodified Chat on WhatsApp button from WhatsApp Help Center article 5913398998672934.
+ const whatsappArt=elem('img');whatsappArt.src='./assets/whatsapp-chat-green.svg';whatsappArt.alt='Chat on WhatsApp';
+ whatsappArt.width=189;whatsappArt.height=40;
+ whatsappArt.addEventListener('error',()=>{whatsapp.replaceChildren(elem('span','Chat on WhatsApp'));whatsapp.classList.add('btn','help-contact-button');},{once:true});
+ whatsapp.setAttribute('aria-label','Chat on WhatsApp');whatsapp.append(whatsappArt);
  whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';
  contactActions.append(mail,whatsapp);
  contacts.append(elem('h3','Contact Us'),contactActions,
