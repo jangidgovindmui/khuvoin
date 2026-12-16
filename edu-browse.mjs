@@ -2,7 +2,7 @@ import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=produ
 import {classroomMaterials} from './edu-folio-data.mjs?v=national-catalogue-23';
 import {sources as materialSources} from './material-sources.js?v=production-179';
 import {indiaRegions,universityRegion,regionMatches} from './edu-library-regions.mjs?v=1';
-import {publishedBooks,findPublishedBooks} from './edu-published-books.mjs?v=1';
+import {publishedBooks,findPublishedBooks,publishedCover} from './edu-published-books.mjs?v=2';
 import {examList,examMatches,governmentExam,examIdentity,examDivisions} from './edu-government-exams.mjs?v=2';
 import {boardList,boardMatches,schoolBoard,schoolBoardIdentity} from './edu-school-boards.mjs?v=1';
 import {exploreDirectory,exploreHeading,matchesOrg,searchLabel,universityData,universityIdentity,universityInitials,universityIsFeatured} from './edu-library-explore.mjs?v=179';
@@ -207,10 +207,15 @@ if(!area) {
 function mountPublishedBooks(root){
   const id=request.get('book'),selected=publishedBooks.find(book=>book.id===id);
   function cover(book,lazy=true){
-    const frame=elem('div','','published-book-cover'),img=elem('img');
-    img.alt='';img.loading=lazy?'lazy':'eager';
-    img.addEventListener('error',()=>frame.replaceChildren(elem('span',book.title,'published-book-fallback')));
-    frame.append(elem('span',book.title,'book-cover-title-text'));return frame;
+    const frame=elem('div','','published-book-cover');
+    frame.setAttribute('aria-hidden','true');
+    const fallback=()=>frame.replaceChildren(elem('span',book.title,'published-book-fallback'));
+    const art=publishedCover(book);
+    if(!art){fallback();return frame;}
+    const img=elem('img');
+    img.alt='';img.loading=lazy?'lazy':'eager';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.addEventListener('error',fallback,{once:true});
+    frame.append(img);img.src=art.image;return frame;
   }
   if(id){
     if(!selected){root.append(elem('h1','Book not found','edu-section-title'),link('Back to Books',catalogueHref('book'),'btn'));return;}
@@ -222,6 +227,11 @@ function mountPublishedBooks(root){
       elem('p',selected.authors.join(' · '),'published-book-author'),elem('p',selected.summary),
       elem('p',selected.imprint+' · ISBN '+selected.isbn,'published-book-meta'),source,
       elem('p','Catalogue listing only. Reading and downloads are not available here.','published-book-meta'));
+    const art=publishedCover(selected);
+    if(art){
+      const credit=link(art.alternateEdition?'Cover from another edition · Open Library':'Cover: Open Library',art.credit,'published-book-meta');
+      credit.target='_blank';credit.rel='noopener noreferrer';copy.append(credit);
+    }
     detail.append(cover(selected,false),copy);root.append(detail);return;
   }
   let category='All',author='',query='';

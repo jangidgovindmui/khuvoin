@@ -1030,7 +1030,7 @@ function start(data){
  syncLegacy();
  render();
  getContent().then(c=>{content=c;render();});
- import('./edu-browse.mjs?v=national-catalogue-23').then(m=>{catalogueRenderer=m.renderCatalogue;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();}).catch(()=>{catalogueUnavailable=true;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();});
+ import('./edu-browse.mjs?v=book-covers-1').then(m=>{catalogueRenderer=m.renderCatalogue;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();}).catch(()=>{catalogueUnavailable=true;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();});
 }
 window.addEventListener('edu:profile',e=>start(e.detail));
 start(window.eduProfile);
