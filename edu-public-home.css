@@ -16,3 +16,12 @@
 #edu-app-shell>.head #open-notifications{background:var(--tint);color:var(--accent)}
 #edu-app-shell>.head .top-icon:hover,#edu-app-shell>.head #open-notifications:hover{background:var(--hover)}
 #edu-app-shell>.head .top-icon:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.public-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-top:1rem}
+.public-actions .public-signin{margin:0}
+.public-install{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75rem;padding:0 1.15rem;border:1px solid #215ac2;border-radius:.7rem;background:transparent;color:#215ac2;font:inherit;font-weight:700;cursor:pointer}
+.public-install[hidden],.public-install-help[hidden]{display:none!important}
+.public-install:hover:not(:disabled){background:#215ac214}
+.public-install:focus-visible{outline:2px solid #75a3f7;outline-offset:3px}
+.public-install:disabled{cursor:default}
+.public-install-help{margin:.75rem 0 0;font-size:.925rem;line-height:1.5}
+:root[data-theme=dark] .public-install{color:#a9c7ff;border-color:#a9c7ff}

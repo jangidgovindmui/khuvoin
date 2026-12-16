@@ -1,6 +1,6 @@
-const CACHE = 'm-eduworld-cache-v71-public-home';
+const CACHE = 'm-eduworld-cache-v72-public-install';
 const SHELL = [
-    './', './index.html', './edu-public-home.css', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js', './vendor/pdfjs-5.6.205/pdf.min.js', './vendor/pdfjs-5.6.205/pdf.worker.min.js',
+    './', './index.html', './edu-public-home.css', './edu-home-install.js', './script.js', './data.js', './manifest.json', './bookshelf.css', './subject.html', './materials.html', './material-reader.js', './material-reader.css', './material-sources.js', './offline-store.js', './edu-materials.js', './downloads.html', './downloads.js', './vendor/pdfjs-5.6.205/pdf.min.js', './vendor/pdfjs-5.6.205/pdf.worker.min.js',
     './account.html', './maruty-account-mark.png', './edu-auth.css', './edu-loading.css', './edu-auth.js', './edu-profile.mjs', './edu-account-access.mjs', './edu-release-config.mjs', './edu-auth-config.js', './edu-entry.js', './edu-dashboard-session.js', './study-room.html', './rooms.css', './study.js', './battle.js', './gaming-room.html', './math-battle.html',
     './folio-app.html','./edu-folio.css','./edu-folio-app.mjs','./edu-folio-downloads.mjs','./edu-folio-study-room.mjs','./edu-folio-data.mjs','./edu-folio-inner.js','./edu-folio-inner.css','./edu-folio-mode.mjs','./catalogue.html','./edu-catalogue.css','./assets/uniraj-gate.webp','./assets/einstein-loc-1947.jpg','./assets/newton-kneller-1689.jpg','./assets/aryabhata-illustration.svg','./assets/curie-1920.jpg','./edu-content.mjs','./edu-uor-programmes.mjs','./edu-uor-programme-data.mjs','./edu-directory.mjs','./edu-home-content.mjs','./edu-browse.mjs','./edu-legacy-art.mjs',
     './edu-usage-settings.mjs','./edu-usage-settings.css','./edu-analytics-client.mjs',
@@ -11,7 +11,7 @@ const DEPENDENCIES='meduworld-reader-dependencies-v1';
 const pdfBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/';
 const firebaseBase='https://www.gstatic.com/firebasejs/11.10.0/';
 const deps=[firebaseBase+'firebase-app.js',firebaseBase+'firebase-auth.js',firebaseBase+'firebase-firestore.js'];
-const versioned=/\/(?:edu-(?:auth|entry|dashboard-session)\.js|edu-materials\.js|edu-loading\.css|edu-folio(?:-[a-z]+)?\.(?:css|js|mjs)|edu-folio-study-room\.mjs|edu-(?:profile|account-access|release-config|usage-settings|analytics-client|content|uor-programmes|uor-programme-data|directory|home-content|browse|legacy-art)\.mjs|study\.js|battle\.js|script\.js|data\.js|rooms\.css|material-reader\.(?:js|css)|material-sources\.js|manifest\.json)$/;
+const versioned=/\/(?:edu-(?:auth|entry|dashboard-session|home-install)\.js|edu-materials\.js|edu-loading\.css|edu-folio(?:-[a-z]+)?\.(?:css|js|mjs)|edu-folio-study-room\.mjs|edu-(?:profile|account-access|release-config|usage-settings|analytics-client|content|uor-programmes|uor-programme-data|directory|home-content|browse|legacy-art)\.mjs|study\.js|battle\.js|script\.js|data\.js|rooms\.css|material-reader\.(?:js|css)|material-sources\.js|manifest\.json)$/;
 const shellURLs = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', event => {
