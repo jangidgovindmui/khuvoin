@@ -5,7 +5,7 @@ import {indiaRegions,universityRegion,regionMatches} from './edu-library-regions
 import {publishedBooks,findPublishedBooks,publishedCover} from './edu-published-books.mjs?v=2';
 import {examList,examMatches,governmentExam,examIdentity,examDivisions} from './edu-government-exams.mjs?v=2';
 import {boardList,boardMatches,schoolBoard,schoolBoardIdentity} from './edu-school-boards.mjs?v=1';
-import {exploreDirectory,exploreHeading,matchesOrg,searchLabel,universityData,universityIdentity,universityInitials,universityIsFeatured} from './edu-library-explore.mjs?v=179';
+import {exploreDirectory,exploreHeading,matchesOrg,searchLabel,universityData,universityIdentity,universityInitials,universityIsFeatured} from './edu-library-explore.mjs?v=campus-public-1';
 import {getContent,webUrl,isUniRajBA,uniRajBASubjects,isUniRajBCA,uniRajBCASubjects,bcaSchemeNote,scoped} from './edu-content.mjs?v=material-filters-8';
 import {courseKey,programmeTracks,selectedTrack,programmeId,programmeCatalogueCourse,matchesProgrammeMaterial} from './edu-uor-programmes.mjs?v=national-catalogue-23';
 import {
@@ -514,24 +514,37 @@ function mountGovernmentExams(root,known){
 }
 
 function universityIdentityHeader(title){
- const hero=elem('header','','uniraj-identity-header');
+ const hero=elem('header','','uniraj-identity-header campus-explore-header');
  const medallion=elem('span','','uniraj-identity-medallion');
- const fallback=()=>medallion.replaceChildren(elem('span',universityCodes.get(normal(title))||universityInitials(title),'uniraj-identity-fallback'));
- const seal=universityIdentity(title)?.seal;
- if(seal){
-  const crest=elem('img');
-  crest.src=seal;crest.alt='';crest.width=64;crest.height=64;
-  crest.addEventListener('error',fallback,{once:true});medallion.append(officialCrest(title,universityData(title)?.site,crest));
+ const data=universityData(title),art=universityIdentity(title);
+ const fallback=()=>{
+  const mark=elem('span',universityCodes.get(normal(title))||universityInitials(title),'uniraj-identity-fallback');
+  medallion.replaceChildren(officialCrest(title,data?.site,mark));
+ };
+ if(art?.seal){
+  const crest=elem('img');crest.src=art.seal;crest.alt='';crest.width=64;crest.height=64;
+  crest.addEventListener('error',fallback,{once:true});medallion.append(officialCrest(title,data?.site,crest));
  }else fallback();
+ if(art?.photo){
+  const wide=elem('div','','campus-explore-photo'),pic=elem('img');
+  pic.alt=art.photoAlt||title+' campus';pic.decoding='async';
+  pic.addEventListener('error',()=>wide.remove(),{once:true});pic.src=art.photo;wide.append(pic);hero.append(wide);
+  if(art.caption){wide.classList.add('campus-explore-photo-captioned');hero.append(elem('p',art.caption,'campus-explore-caption'));}
+ }
  const text=elem('div','','uniraj-identity-copy');
  text.append(elem('h1',title,'edu-section-title'));
- const data=universityData(title),location=[...new Set([data?.city,data?.state].filter(Boolean))].join(', ');
- if(location)text.append(elem('p',location));
- const joinStack=engagementStrip(title);
- const count=joinStack.querySelector('.library-student-count'),join=joinStack.querySelector('button');
- joinStack.replaceChildren(join,count);joinStack.classList.add('uniraj-detail-join');
- joinStack.title='Test browser count, not official enrollment.';
- hero.append(medallion,text,joinStack);return hero;
+ const place=[...new Set([data?.city,data?.state].filter(Boolean))].join(', ');
+ if(place)text.append(elem('p',place));
+ if(art?.photo)text.append(link('Photo credits','./university-image-credits.html','campus-photo-credit'));
+ const site=webUrl(data?.site);
+ if(site){const official=link('Official Website',site,'campus-official-site');official.target='_blank';official.rel='noopener noreferrer';text.append(official);}
+ const identity=elem('div','','campus-explore-identity');identity.append(medallion,text);
+ const engagement=engagementStrip(title);
+ const join=engagement.querySelector('button');
+ if(join)engagement.replaceChildren(join);
+ engagement.classList.add('campus-explore-engagement');
+ engagement.title='Saved on this device. Does not enrol you at the university.';
+ hero.append(identity,engagement);return hero;
 }
 function periodTabs(periods,selected,change){
  const type=periods.every(x=>/^semester\b/i.test(x))?'Semester':periods.every(x=>/^year\b/i.test(x))?'Year':'Semester or year';

@@ -1231,3 +1231,17 @@ dialog.profile-settings-panel.preview-profile-editor{--compact-panel-width:min(4
 
 /* Only used when the browser has neither native share nor clipboard access. */
 .share-message{width:100%;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--paper));color:var(--ink);padding:10px;font:inherit;resize:vertical}
+
+/* Explore: artwork and clear actions; the student count is not a device count. */
+.folio-catalogue .campus-explore-header{display:grid;gap:0;padding:0;overflow:hidden;max-width:690px}
+.folio-catalogue .campus-explore-header::after{display:none}
+.folio-catalogue .campus-explore-photo{height:clamp(110px,31vw,208px);background:var(--tint);overflow:hidden}
+.folio-catalogue .campus-explore-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.folio-catalogue .campus-explore-identity{display:flex;gap:14px;align-items:center;padding:16px}
+.folio-catalogue .campus-explore-engagement{display:grid;gap:8px;padding:0 16px 15px}
+
+.folio-catalogue .campus-photo-credit{display:inline-block;margin-top:5px;font-size:.8rem;color:var(--accent);text-underline-offset:2px}
+
+.folio-catalogue .campus-explore-photo-captioned img{object-fit:contain}
+.folio-catalogue .campus-explore-caption{margin:0;padding:6px 16px;background:var(--tint);color:var(--muted);font-size:.82rem}
+.folio-catalogue .campus-official-site{display:block;width:fit-content;margin-top:7px;color:var(--accent);font-weight:700;text-underline-offset:2px}

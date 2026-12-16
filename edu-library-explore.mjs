@@ -3,14 +3,48 @@ import {rajasthanRoster} from './edu-rajasthan-directory.mjs?v=179';
 const headings={university:'Universities',board:'School Boards',exam:'Government Exams',book:'Books'};
 const fold=v=>String(v??'').normalize('NFKC').toLocaleLowerCase('en-IN').trim();
 const licensedPhotoFiles={
+ 'indira gandhi national open university':'ignou-gate-2006.webp',
+ 'national law university, jodhpur':'nlu-jodhpur-2013.webp',
+ 'the lnm institute of information technology':'lnmiit-jaipur-2018.webp',
+ 'jk lakshmipat university':'jklu-engineering-2025.webp',
+ 'poornima university':'poornima-admin-2013.webp',
+ 'university of engineering and management, jaipur':'uem-jaipur-2012.webp',
+ 'vivekananda global university':'vgu-campus-statue.webp',
+ 'central university of rajasthan':'curaj-campus-2015.webp',
+
+ 'aligarh muslim university':'amu-gate.webp',
+ 'university of mumbai':'mumbai-fort.webp',
+ 'panjab university':'panjab-gandhi-bhawan.webp',
+ 'university of calcutta':'calcutta-alipore.webp',
+ 'jadavpur university':'jadavpur-arts.webp',
+ 'osmania university':'osmania-arts.webp',
+ 'university of allahabad':'allahabad-senate.webp',
+ 'north-eastern hill university':'nehu-mawlai.webp',
+ 'university of rajasthan':'../uniraj-gate.webp',
+ 'university of delhi':'du-campus.jpg',
+ 'banaras hindu university':'bhu-campus.jpg',
+ 'jamia millia islamia':'jamia-campus.jpg',
+ 'jawaharlal nehru university':'jnu-campus.jpg',
+ 'university of madras':'madras-campus.jpg',
+ 'university of hyderabad':'hyderabad-campus.jpg',
  'suresh gyan vihar university':'sgvu-main-campus-2017.jpg',
  'birla institute of technology and science, pilani':'bits-pilani-2020.jpg',
  'jagannath university':'jagannath-jaipur-entrance.jpg',
  'niit university':'niit-campus.jpg'
 };
+const campusPhotoDescriptions={
+ 'indira gandhi national open university':'Archival view of the New Delhi campus gate (uploaded 2006)',
+ 'national law university, jodhpur':'Archival campus view in Jodhpur (2013)',
+ 'the lnm institute of information technology':'Archival campus view in Jaipur (2018)',
+ 'jk lakshmipat university':'Institute of Engineering on the Jaipur campus (2025)',
+ 'poornima university':'Archival photo of the Poornima University Administration Block (2013)',
+ 'university of engineering and management, jaipur':'Archival photo of the UEM Jaipur campus (2012)',
+ 'vivekananda global university':'Swami Vivekananda statue on the Jaipur campus',
+ 'central university of rajasthan':'Archival campus photo: semi-permanent buildings 2–4 (2015)',
+};
 export function universityIdentity(name){
- const file=licensedPhotoFiles[fold(name)];
- return file?{photo:'./assets/university-identity/'+file,photoAlt:name+' campus',kind:'university'}:null;
+ const key=fold(name),file=licensedPhotoFiles[key];
+ return file?{photo:file.startsWith('../')?'./assets/'+file.slice(3):'./assets/university-identity/'+file,photoAlt:campusPhotoDescriptions[key]||name+' campus',kind:'university',caption:campusPhotoDescriptions[key]||''}:null;
 }
 export const exploreHeading=area=>Object.hasOwn(headings,area)?headings[area]:'';
 export const searchLabel=area=>({university:'Search University',board:'Search School Board',exam:'Search Government Exam',book:'Search Books'})[area]||'Search';
