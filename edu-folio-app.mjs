@@ -1,3 +1,4 @@
+import {mountSharePreview} from './edu-share-app.mjs?v=1';
 import {profileDetails,buildProfileEditor} from './edu-profile-editor.mjs?v=public-179';
 import {loadReadingPreferences,saveReadingPreferences} from './edu-reading-preferences.mjs?v=3';
 import {mountDownloadSettings} from './edu-download-settings.mjs?v=1';
@@ -811,21 +812,8 @@ function personalizationPanel(){
  panel.classList.add('classroom-preference-panel');
  $('close-panel').setAttribute('aria-label',uiText('Back to Menu'));
 }
-const SHARE_APP_URL='https://maruty-eduworld.in/';
-async function shareApp(){
- if(typeof navigator.share==='function'){
-  try{await navigator.share({title:'M EDUWORLD',url:SHARE_APP_URL});if(panel.open)panel.close();return;}
-  catch(error){if(error?.name==='AbortError')return;}
- }
- const group=elem('section','','menu-personalization menu-share'),field=elem('input'),status=elem('p');
- field.type='url';field.readOnly=true;field.value=SHARE_APP_URL;
- field.setAttribute('aria-label','Public M EDUWORLD link');
- status.setAttribute('role','status');
- group.append(field,button('Copy link',async()=>{
-  try{await navigator.clipboard.writeText(SHARE_APP_URL);status.textContent='Link copied.';}
-  catch{field.focus();field.select();status.textContent='Select and copy the link to share it.';}
- }),status);
- showPanel('Share',[group]);
+function shareApp(){
+ infoPanel('share','Share M EDUWORLD',[mountSharePreview({elem,link,button})]);
 }
 function infoPanel(key,title,children){
  showPanel(title,children);

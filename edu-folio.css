@@ -1228,3 +1228,15 @@ dialog.profile-settings-panel.preview-profile-editor{--compact-panel-width:min(4
 .help-contact-whatsapp{display:inline-flex;align-items:center;max-width:100%;min-height:44px;border-radius:8px}
 .help-contact-whatsapp img{display:block;max-width:100%;height:auto}
 .help-contact-whatsapp:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.menu-share-content{display:grid;gap:12px}
+.menu-share-content .share-intro,.menu-share-content .share-note,.menu-share-content .share-status{margin:0}
+.share-card-preview{margin:0;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:var(--tint)}
+.share-card-preview img{width:100%;height:auto;display:block}
+.menu-share-content .share-message{width:100%;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--paper));color:var(--ink);padding:10px;font:inherit;resize:vertical}
+.share-actions{display:flex;flex-wrap:wrap;gap:7px}
+.share-actions .btn{min-height:42px;display:inline-flex;align-items:center;text-decoration:none}
+.share-actions .btn[hidden],.share-status:empty{display:none}
+.share-actions .share-whatsapp{background:#087b45;border-color:#087b45;color:white}
+.share-actions .share-whatsapp:hover{background:#066738;color:white}
+.menu-share-content .share-note,.menu-share-content .share-status{font-size:.8rem;line-height:1.45;color:var(--muted)}
