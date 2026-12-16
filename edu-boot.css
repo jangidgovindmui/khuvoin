@@ -116,3 +116,16 @@ html[data-edu-theme=dark] .edu-boot-splash{--boot-ice:#213854;--boot-peri:#2a355
 }
 
 html:not([data-edu-boot=legacy]) .edu-root-legacy{display:none!important}
+
+/* Bridge the system splash into the animation without a second icon tile. */
+html[data-edu-boot=splash]:not([data-edu-boot-ready]),
+html[data-edu-boot=splash]:not([data-edu-boot-ready]) body{background:#e8effb!important}
+html[data-edu-theme=dark][data-edu-boot=splash]:not([data-edu-boot-ready]),
+html[data-edu-theme=dark][data-edu-boot=splash]:not([data-edu-boot-ready]) body{background:#0b1425!important}
+.edu-boot-splash::after{content:"";inset:0;width:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;background:var(--boot-base);animation:eduSurfaceIn .52s ease-out both}
+.edu-boot-logo{overflow:visible;border-radius:0;background:transparent;box-shadow:none;filter:drop-shadow(0 9px 15px var(--boot-shadow))}
+.edu-boot-logo img{transform:scale(1.15);mask-image:radial-gradient(circle at center,#000 0 33%,#000c 39%,transparent 47%);-webkit-mask-image:radial-gradient(circle at center,#000 0 33%,#000c 39%,transparent 47%)}
+.edu-boot-logo::after{display:none}
+@keyframes eduSurfaceIn{from{opacity:1}to{opacity:0}}
+html[data-edu-intro=static] .edu-boot-splash::after{display:none}
+@media(prefers-reduced-motion:reduce){.edu-boot-splash::after{display:none}}
