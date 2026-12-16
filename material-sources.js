@@ -1,3 +1,6 @@
+// Serve the existing, publicly downloadable Unit 3 document from the app origin.
+const unit3DriveFile='1DAFfbbZi80oLXYur8BD2Oi3I84MCvHNb';
+const unit3SameOrigin='/assets/study-pdfs/uniraj-bsc-sem3-physics-optics-unit3.pdf';
 const safeId=/^[A-Za-z0-9_-]{10,200}$/;
 const safeKey=/^[A-Za-z0-9_-]{1,160}$/;
 const freeContentOrigin='https://meduworld-admin.marutytechs.workers.dev';
@@ -110,6 +113,13 @@ async function requestPdf(url,signal,limit){
 
 export async function fetchPdf(url,signal,limit=maxPdfBytes){
  const alternative=new URL(url);
+ // Preserve the original URL as the offline/download and annotation identity.
+ if(alternative.origin==='https://drive.usercontent.google.com'&&alternative.pathname==='/download'&&alternative.searchParams.get('id')===unit3DriveFile&&globalThis.location?.origin==='https://maruty-eduworld.in'){
+  const fallback=signal&&typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'
+   ?AbortSignal.any([signal,AbortSignal.timeout(5000)]):signal;
+  try{return await requestPdf(new URL(unit3SameOrigin,location.origin).href,fallback,limit);}
+  catch(error){if(signal?.aborted)throw error;}
+ }
  const googleDownload=alternative.origin==='https://drive.usercontent.google.com'&&alternative.pathname==='/download'&&!alternative.searchParams.has('confirm');
  if(googleDownload)alternative.searchParams.set('confirm','t');
  for(let attempt=0;;attempt++){
