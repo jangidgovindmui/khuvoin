@@ -13,7 +13,7 @@ const seek=byId('reader-scroll-seek'),rail=byId('reader-scroll-rail');
 const status=byId('reader-status'), tools=byId('reader-footer'), pageStatus=byId('reader-page');
 const prev=byId('reader-prev'), next=byId('reader-next');
 const zoomIn=byId('reader-zoom-in'),zoomOut=byId('reader-zoom-out'),zoomFit=byId('reader-zoom-fit');
-let active,engine,gesture,timer,raf,tapOrigin,positionTimer;
+let active,engine,gesture,timer,raf,tapOrigin;
 const fitMode=byId('reader-fit-mode'), noteButton=byId('reader-add-note'), noteStatus=byId('reader-note-status');
 const showControls=byId('reader-show-controls'), focusButton=byId('reader-focus-mode');
 const header=dialog.querySelector('.reader-header');
@@ -105,13 +105,7 @@ function syncScrollHandle(view,page,count){
  if(seek.getAttribute('aria-valuetext')!==label)seek.setAttribute('aria-valuetext',label);
  if(pageStatus.textContent!==page+' / '+count)pageStatus.textContent=page+' / '+count;
 }
-function flashPosition(){
- if(!active?.slots.length)return;
- rail.classList.add('is-position-visible');
- clearTimeout(positionTimer);positionTimer=setTimeout(()=>rail.classList.remove('is-position-visible'),1100);
-}
 seek.addEventListener('input',()=>{
- flashPosition();
  const view=active;if(!view?.slots.length)return;
  const fraction=Number(seek.value)/1000;
  if(view.horizontal)scrollToPage(view,1+Math.round(fraction*(view.slots.length-1)));
@@ -245,7 +239,7 @@ function jump(delta){
  scrollToPage(view,Math.min(view.slots.length,Math.max(1,view.current+delta)));queue();
 }
 prev.onclick=()=>jump(-1);next.onclick=()=>jump(1);
-viewport.addEventListener('scroll',()=>{flashPosition();queue();},{passive:true});
+viewport.addEventListener('scroll',queue,{passive:true});
 viewport.addEventListener('keydown',event=>{
  if(!active?.horizontal||event.target!==viewport||!['ArrowLeft','ArrowRight'].includes(event.key))return;
  event.preventDefault();jump(event.key==='ArrowRight'?1:-1);
@@ -335,7 +329,7 @@ byId('reader-close').onclick=()=>{flushReadingPosition();dialog.close();};
 dialog.addEventListener('cancel',flushReadingPosition);
 window.addEventListener('pagehide',flushReadingPosition);
 dialog.addEventListener('close',()=>{
- const view=active;active=null;gesture=null;clearTimeout(timer);clearTimeout(positionTimer);rail.classList.remove('is-position-visible');view?.painting?.task?.cancel();
+ const view=active;active=null;gesture=null;clearTimeout(timer);view?.painting?.task?.cancel();
  if(view?.loading)void view.loading.destroy().catch(()=>{});
  marking.end();pages.replaceChildren();dialog.classList.remove('reader-swipe-pages','reader-focus');header.inert=tools.inert=false;showControls.hidden=true;setMore(false);rail.hidden=true;say('');document.documentElement.classList.remove('reader-open');view?.opener?.focus();
 });

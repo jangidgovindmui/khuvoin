@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study library · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css?v=nav-1"><link rel="stylesheet" href="./edu-catalogue.css"><link rel="stylesheet" href="./material-reader.css?v=palette-eraser-live-1"><script src="./edu-entry.js?v=folio-1"></script><link rel="stylesheet" href="./edu-loading.css?v=2">
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study library · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css?v=nav-1"><link rel="stylesheet" href="./edu-catalogue.css"><link rel="stylesheet" href="./material-reader.css?v=reader-page-counter-1"><script src="./edu-entry.js?v=folio-1"></script><link rel="stylesheet" href="./edu-loading.css?v=2">
 <script defer src="./edu-folio-inner.js?v=1"></script></head>
 <body class="library-page">
 <div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Loading study materials…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar"><a href="index.html">M-EDUWORLD</a><a id="materials-nav-context" href="./index.html#subjects">← Bookshelf</a></header>
@@ -11,7 +11,7 @@
 <header class="reader-header">
 <div class="reader-top"><button id="reader-close" type="button" aria-label="Back" title="Back" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg></button><h2 id="material-name">PDF reader</h2><span class="reader-brand-corner"><img class="reader-maruty" src="./maruty-account-mark.png" alt="Maruty" width="24" height="24"></span></div>
 </header>
-<div class="reader-body"><div id="material-viewport" class="reader-viewport" tabindex="0" aria-label="PDF pages"><p id="reader-status" role="status"></p><div id="reader-pages" class="reader-pages"></div></div><div id="reader-scroll-rail" class="reader-scroll-rail" hidden><input id="reader-scroll-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Fast scroll through PDF" aria-orientation="vertical" aria-controls="material-viewport"><span id="reader-page" class="reader-position" aria-hidden="true"></span></div></div>
+<div class="reader-body"><div id="material-viewport" class="reader-viewport" tabindex="0" aria-label="PDF pages"><p id="reader-status" role="status"></p><div id="reader-pages" class="reader-pages"></div></div><div id="reader-scroll-rail" class="reader-scroll-rail" hidden><input id="reader-scroll-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Fast scroll through PDF" aria-orientation="vertical" aria-controls="material-viewport"></div></div>
 <footer id="reader-footer" class="reader-footer" hidden>
 <section id="reader-mark-tools" class="reader-mark-tools" aria-label="PDF markup options" hidden>
  <div class="reader-mark-options" tabindex="0" role="group" aria-label="Markup tools, swipe sideways for more">
@@ -63,7 +63,7 @@
  <span class="reader-mark-status" role="status"></span>
 </section>
 <div id="reader-page-tools" class="reader-tools">
- <div id="reader-page-group" role="group" aria-label="PDF pages"><button id="reader-prev" type="button" aria-label="Previous page">←</button><button id="reader-next" type="button" aria-label="Next page">→</button></div>
+ <div id="reader-page-group" role="group" aria-label="PDF pages"><button id="reader-prev" type="button" aria-label="Previous page">←</button><span id="reader-page" class="reader-page-count" aria-live="off"></span><button id="reader-next" type="button" aria-label="Next page">→</button></div>
  <div role="group" aria-label="PDF zoom"><button id="reader-zoom-out" type="button" aria-label="Zoom out">−</button><button id="reader-zoom-fit" type="button" aria-label="Reset PDF zoom">100%</button><button id="reader-zoom-in" type="button" aria-label="Zoom in">+</button></div>
  <div class="reader-primary-actions"><button id="reader-mark-toggle" type="button" aria-label="Mark up PDF" title="Underline or highlight" aria-controls="reader-mark-tools" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg></button>
 <button id="reader-more-toggle" type="button" aria-label="More reading tools" title="More reading tools" aria-expanded="false" aria-controls="reader-more-tools">⋯</button></div>
@@ -77,4 +77,4 @@
 </footer>
 <button id="reader-show-controls" type="button" hidden aria-label="Show reader controls" title="Show reader controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 </dialog>
-<script type="module" src="./material-reader.js?v=palette-eraser-live-1"></script><script type="module" src="edu-materials.js"></script><script src="data.js"></script><script src="script.js?v=22"></script><script type="module" src="./edu-legacy-art.mjs"></script></body></html>
+<script type="module" src="./material-reader.js?v=reader-page-counter-1"></script><script type="module" src="edu-materials.js"></script><script src="data.js"></script><script src="script.js?v=22"></script><script type="module" src="./edu-legacy-art.mjs"></script></body></html>

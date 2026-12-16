@@ -127,12 +127,9 @@ html.reader-open{overflow:hidden;overscroll-behavior:none}
 #material-reader .reader-personal-paper textarea{flex:1;min-height:7rem;resize:none;background:repeating-linear-gradient(#fff,#fff 27px,#e9eef8 27px,#e9eef8 28px);border:1px solid #c6d2e8;border-radius:8px;color:#172945;font:inherit;line-height:28px;padding:0 10px;touch-action:pan-y}
 #material-reader.reader-swipe-pages .reader-pages{padding:0}
 
-/* Single position indicator: the custom scrubber owns the live page label. */
+/* One visible page counter in the bottom navigation; suppress the native scrollbar. */
 #material-reader .reader-viewport{scrollbar-width:none}
 #material-reader .reader-viewport::-webkit-scrollbar{display:none}
-#material-reader .reader-position{position:absolute;inset:auto calc(100% + 3px) 4px auto;transform:none;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:4px 6px;opacity:0;pointer-events:none}
-#material-reader .reader-scroll-rail.is-position-visible .reader-position,#material-reader .reader-scroll-rail:focus-within .reader-position{opacity:1}
-#material-reader.reader-swipe-pages .reader-position{inset:auto 0 calc(100% + 3px) auto;transform:none}
 #material-reader .reader-extra-tools{display:flex;justify-content:space-around;align-items:center;width:fit-content}
 #material-reader .reader-extra-tools button,#material-reader #reader-show-controls{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0}
 #material-reader .reader-extra-tools svg,#material-reader #reader-show-controls svg{width:21px;height:21px}
@@ -154,3 +151,5 @@ html.reader-open{overflow:hidden;overscroll-behavior:none}
 #material-reader #reader-palette [data-ink]::before{width:20px;height:20px}
 #material-reader .reader-stroke.dotted{stroke-dasharray:1 5}
 #material-reader.is-erasing .reader-mark-layer{cursor:cell}
+
+#material-reader .reader-page-count{display:inline-block;min-width:43px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
