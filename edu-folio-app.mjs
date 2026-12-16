@@ -1,4 +1,4 @@
-import {openDeviceShare,shareCopy} from './edu-share-app.mjs?v=2';
+import {prepareShareLogo,openDeviceShare,shareCopy} from './edu-share-app.mjs?v=3';
 import {profileDetails,buildProfileEditor} from './edu-profile-editor.mjs?v=public-179';
 import {loadReadingPreferences,saveReadingPreferences} from './edu-reading-preferences.mjs?v=3';
 import {mountDownloadSettings} from './edu-download-settings.mjs?v=1';
@@ -22,6 +22,7 @@ import {studyPath,legacyTermFor,mergeLegacyRows,classroomMaterials} from './edu-
 import {sources as materialSources} from './material-sources.js?v=production-179';
 const $=id=>document.getElementById(id);
 const main=$('content'),panel=$('panel');
+prepareShareLogo();
 const appLanguage=createAppLanguage(()=>window.localStorage);
 const uiText=text=>appLanguage.t(text);
 connectStudyIndicator($('study-timer-strip'));
@@ -1007,6 +1008,7 @@ function menuEntry(row,returnKey=''){
  item.append(icon(key),elem('span',uiText(label)));return item;
 }
 function menu(returnKey=''){
+ prepareShareLogo();
  returnKey=typeof returnKey==='string'?returnKey:'';
  $('panel-title').textContent=uiText('Menu');panel.className='navigation-panel';$('close-panel').setAttribute('aria-label',uiText('Close'));
  const footer=elem('footer','','menu-footer');
