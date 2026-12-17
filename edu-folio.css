@@ -1481,3 +1481,32 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
  html[data-tablet-rail] #rail-water:not([hidden]){display:block;position:absolute;z-index:0;inset:-10px -12px;inline-size:calc(100% + 24px);block-size:calc(100% + 20px);pointer-events:none}
  html[data-tablet-rail][data-edu-theme="dark"] #rail-water{filter:brightness(.65) saturate(1.17)}
 }
+
+/* A minimized rail occupies no grid track. The drop floats above the workspace. */
+#rail-drop{display:none}
+@media(min-width:721px){
+ html:has(#rail-surface) .layout:has(>#rail[data-liquid-collapsed]:not([hidden])),
+ html[data-tablet-rail]:has(#rail-surface) .layout:has(>#rail[data-liquid-collapsed]:not([hidden])){
+  grid-template-columns:minmax(0,1fr);max-width:none;
+ }
+ html[data-tablet-rail] .layout:has(>#rail[data-liquid-collapsed]:not([hidden]))>.app-workspace,
+ .layout:has(>#rail[data-liquid-collapsed]:not([hidden]))>.app-workspace{grid-column:1;grid-row:1}
+ .layout:has(>#rail[data-liquid-collapsed]:not([hidden]))>.app-workspace>:is(main,.inner-nav){width:100%;max-width:none}
+ .layout>#rail[data-liquid-collapsed]{grid-column:1;grid-row:1}
+ .layout>#rail[data-liquid-collapsed] .rail-toggle{opacity:0;pointer-events:none}
+ #rail-drop:not([hidden]){
+  --drop-inset-left:calc(12px + env(safe-area-inset-left,0px));
+  --drop-inset-right:calc(12px + env(safe-area-inset-right,0px));
+  --drop-inset-top:calc(12px + env(safe-area-inset-top,0px));
+  --drop-inset-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  position:fixed;z-index:8;display:grid;place-items:center;width:48px;height:48px;
+  padding:0;border:0;border-radius:17px;background:transparent;color:var(--accent);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+ }
+ #rail-drop[data-dragging]{cursor:grabbing}
+ #rail-drop[data-flying]{pointer-events:none}
+ #rail-drop svg{width:35px;height:39px;stroke-width:1.4;filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--accent) 29%,transparent))}
+ #rail-drop .drop-body{fill:color-mix(in srgb,var(--tint) 88%,var(--accent));stroke:color-mix(in srgb,var(--accent) 76%,var(--line))}
+ #rail-drop .drop-light{stroke:var(--paper);stroke-width:2.2}
+ #rail-drop .drop-arrow{stroke-width:1.8}
+}

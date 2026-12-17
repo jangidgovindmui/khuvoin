@@ -488,6 +488,122 @@ const wideRail=window.matchMedia('(min-width:721px)');
 const reducedRailMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const railPreferenceKey='m-eduworld:hide-wide-navigation';
 let railCollapsed=false,railMotion=null;
+const railDrop=document.createElement('button');
+railDrop.id='rail-drop';railDrop.type='button';railDrop.hidden=true;
+railDrop.setAttribute('aria-controls','rail-surface');
+railDrop.setAttribute('aria-expanded','false');
+railDrop.innerHTML='<svg viewBox="0 0 32 36" aria-hidden="true"><path class="drop-body" d="M16 2C13 8 4 15 4 23a12 12 0 0 0 24 0C28 15 19 8 16 2Z"/><path class="drop-light" d="M10 22c0-3 1.7-6.3 4-8.6"/><path class="drop-arrow" d="m15 21 4 4-4 4"/></svg>';
+document.body.append(railDrop);
+const dropKeys={tablet:'m-eduworld:rail-drop-tablet',desktop:'m-eduworld:rail-drop-desktop'};
+const dropPositions={};
+let dropGesture=null,dropFlight=null,ignoreDropClick=false,animateDropOnSettle=false;
+const dropMode=()=>document.documentElement.hasAttribute('data-tablet-rail')?'tablet':'desktop';
+function dropLimits(){
+ const v=window.visualViewport,style=getComputedStyle(railDrop);
+ const inset=side=>parseFloat(style.getPropertyValue('--drop-inset-'+side))||12;
+ // CSS fixed coordinates are relative to the layout viewport, not the zoomed viewport.
+ const left=(v?.offsetLeft||0)+inset('left'),top=(v?.offsetTop||0)+inset('top');
+ const width=v?.width||document.documentElement.clientWidth,height=v?.height||window.innerHeight;
+ return {left,top,right:Math.max(left,(v?.offsetLeft||0)+width-inset('right')-48),bottom:Math.max(top,(v?.offsetTop||0)+height-inset('bottom')-48)};
+}
+const clampDrop=(n,a,b)=>Math.max(a,Math.min(b,n));
+function setDropXY(x,y,limits=dropLimits()){
+ const px=clampDrop(x,limits.left,limits.right),py=clampDrop(y,limits.top,limits.bottom);
+ railDrop.style.left=px+'px';railDrop.style.top=py+'px';
+ return {x:px,y:py};
+}
+function saveDropXY(x,y){
+ const bounds=dropLimits(),mode=dropMode(),point=setDropXY(x,y,bounds);
+ const normalized=[(point.x-bounds.left)/Math.max(1,bounds.right-bounds.left),(point.y-bounds.top)/Math.max(1,bounds.bottom-bounds.top)];
+ dropPositions[mode]=normalized;
+ try{localStorage.setItem(dropKeys[mode],JSON.stringify(normalized));}catch{}
+}
+function positionRailDrop(){
+ const bounds=dropLimits(),mode=dropMode();
+ if(!(mode in dropPositions)){
+  let pos;try{pos=JSON.parse(localStorage.getItem(dropKeys[mode]));}catch{}
+  dropPositions[mode]=Array.isArray(pos)&&pos.length===2&&pos.every(n=>typeof n==='number'&&n>=0&&n<=1)?pos:null;
+ }
+ const saved=dropPositions[mode];
+ if(saved){setDropXY(bounds.left+saved[0]*(bounds.right-bounds.left),bounds.top+saved[1]*(bounds.bottom-bounds.top),bounds);return;}
+ const options=[[bounds.left,bounds.bottom],[bounds.right,bounds.bottom]];
+ const blocked=([x,y])=>[[24,24],[8,24],[40,24],[24,8],[24,40]].reduce((n,[dx,dy])=>{
+  const item=document.elementsFromPoint(x+dx,y+dy).find(el=>el!==railDrop&&!railDrop.contains(el)&&!el.closest('#rail'));
+  if(!item)return n;
+  return n+(item.closest('a,button,input,select,textarea,[role=button]')?8:item.closest('article,.card,.box,.hero,.row')?2:0);
+ },0);
+ options.sort((a,b)=>blocked(a)-blocked(b));
+ setDropXY(...options[0],bounds);
+}
+function syncDropLabel(){
+ const label=uiText('Show sidebar');
+ railDrop.setAttribute('aria-label',label);railDrop.title=label;
+}
+function travelRailDrop(anchor,arriving,finish){
+ if(!anchor||reducedRailMotion.matches||typeof railDrop.animate!=='function'){finish();return;}
+ const dest=railDrop.getBoundingClientRect(),dx=anchor.left+anchor.width/2-dest.left-24,dy=anchor.top+anchor.height/2-dest.top-24;
+ if(!dest.width||(!dx&&!dy)){finish();return;}
+ const glide=railDrop.animate([
+  {transform:'translate('+dx+'px,'+dy+'px) scale(.55,.75)',opacity:.65},
+  {transform:'translate('+(dx*.42)+'px,'+(dy*.56)+'px) scale(.85,1.13)',opacity:1,offset:.56},
+  {transform:'translate(0,0) scale(1)',opacity:1}
+ ],{duration:arriving?420:340,easing:'cubic-bezier(.32,.16,.28,1)',direction:arriving?'normal':'reverse'});
+ dropFlight=glide;railDrop.dataset.flying='';
+ glide.onfinish=()=>{
+  if(dropFlight!==glide)return;
+  dropFlight=null;delete railDrop.dataset.flying;finish();
+ };
+}
+function refreshDropBounds(){
+ if(dropGesture){
+  const r=railDrop.getBoundingClientRect();
+  dropGesture=null;delete railDrop.dataset.dragging;
+  if(!railDrop.hidden)saveDropXY(r.left,r.top);
+ }
+ if(dropFlight){dropFlight.finish();}
+ else if(!railDrop.hidden)positionRailDrop();
+}
+railDrop.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||dropFlight)return;
+ ignoreDropClick=false;
+ const r=railDrop.getBoundingClientRect();
+ dropGesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
+ railDrop.setPointerCapture(e.pointerId);
+});
+railDrop.addEventListener('pointermove',e=>{
+ const g=dropGesture;if(!g||e.pointerId!==g.id)return;
+ const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(!g.moved&&Math.hypot(dx,dy)<6)return;
+ g.moved=true;ignoreDropClick=true;railDrop.dataset.dragging='';
+ setDropXY(g.left+dx,g.top+dy);
+});
+function endDropGesture(e){
+ const g=dropGesture;if(!g||e.pointerId!==g.id)return;
+ dropGesture=null;delete railDrop.dataset.dragging;
+ if(g.moved){
+  const r=railDrop.getBoundingClientRect();
+  saveDropXY(r.left,r.top);
+ }
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])railDrop.addEventListener(event,endDropGesture);
+railDrop.addEventListener('click',e=>{
+ if(dropFlight||!railCollapsed||(e.detail&&ignoreDropClick))return;
+ const anchor=$('rail-toggle')?.getBoundingClientRect(),restoreFocus=document.activeElement===railDrop;
+ travelRailDrop(anchor,false,()=>{
+  toggleLiquidRail();
+  if(restoreFocus)$('rail-toggle')?.focus({preventScroll:true});
+ });
+});
+railDrop.addEventListener('keydown',e=>{
+ if(!e.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)||dropFlight)return;
+ e.preventDefault();
+ const r=railDrop.getBoundingClientRect();
+ saveDropXY(r.left+24*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),r.top+24*((e.key==='ArrowDown')-(e.key==='ArrowUp')));
+});
+window.addEventListener('resize',refreshDropBounds,{passive:true});
+window.visualViewport?.addEventListener('resize',refreshDropBounds,{passive:true});
+window.visualViewport?.addEventListener('scroll',refreshDropBounds,{passive:true});
+
 const tabletWaterAtlas=new Image();
 let tabletAtlasRequested=false,tabletWater=null;
 function prepareTabletWater(){
@@ -558,6 +674,22 @@ function syncRailVisibility(){
  toggle.setAttribute('aria-expanded',String(!collapsed));
  const label=uiText(collapsed?'Show sidebar':'Hide sidebar');
  toggle.setAttribute('aria-label',label);toggle.title=label;
+ const showDrop=collapsed&&!railMotion&&!tabletWater&&!rail.hasAttribute('data-liquid-moving')&&!rail.hidden;
+ const wasHidden=railDrop.hidden;
+ const anchor=showDrop&&wasHidden?toggle.getBoundingClientRect():null;
+ const moveFocus=showDrop&&wasHidden&&document.activeElement===toggle;
+ railDrop.hidden=!showDrop;
+ toggle.inert=showDrop;
+ if(showDrop)toggle.setAttribute('aria-hidden','true');else toggle.removeAttribute('aria-hidden');
+ if(showDrop){
+  syncDropLabel();
+  if(wasHidden){
+   positionRailDrop();
+   if(moveFocus)railDrop.focus({preventScroll:true});
+   if(animateDropOnSettle)travelRailDrop(anchor,true,()=>{});
+  }
+  animateDropOnSettle=false;
+ }
 }
 const liquidFrames=[
  {offset:0,clipPath:'inset(0 0 0 0 round var(--rail-shell-round))'},
@@ -567,8 +699,9 @@ const liquidFrames=[
  {offset:1,clipPath:'inset(8px calc(100% - var(--rail-bubble-center) - 22px) calc(100% - 52px) calc(var(--rail-bubble-center) - 22px) round 22px)'}
 ];
 function toggleLiquidRail(){
- if(!wideRail.matches||tabletWater)return;
+ if(!wideRail.matches||tabletWater||dropFlight)return;
  railCollapsed=!railCollapsed;
+ animateDropOnSettle=railCollapsed;
  try{localStorage.setItem(railPreferenceKey,railCollapsed?'1':'0');}catch{}
  const rail=$('rail'),surface=$('rail-surface');
  if(!rail||!surface||reducedRailMotion.matches){syncRailVisibility();return;}
@@ -596,6 +729,8 @@ function toggleLiquidRail(){
 }
 $('rail-toggle')?.addEventListener('click',toggleLiquidRail);
 function resetLiquidMotion(){
+ if(dropFlight){dropFlight.cancel();dropFlight=null;delete railDrop.dataset.flying;}
+ animateDropOnSettle=false;
  if(tabletWater){const rail=tabletWater.rail;stopTabletWater();rail.removeAttribute('data-liquid-moving');}
  if(railMotion){railMotion.cancel();railMotion=null;$('rail').removeAttribute('data-liquid-moving');}
  syncRailVisibility();
