@@ -1349,3 +1349,15 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 .folio-purchased .purchase-details dt{color:var(--muted);font-size:.78rem}
 .folio-purchased .purchase-details dd{margin:2px 0 0;font-weight:740}
 .folio-purchased .purchase-record .btn{width:max-content}
+
+/* Keep the bell and menu close controls still, including when the dialog focuses them. */
+#panel:is(.notifications-panel,.navigation-panel) #close-panel{
+ border-color:transparent;box-shadow:none;outline:none;background:transparent;
+ animation:none;transition:none;transform:none;
+}
+#panel:is(.notifications-panel,.navigation-panel) #close-panel:hover{
+ background:var(--hover);
+}
+#panel:is(.notifications-panel,.navigation-panel) #close-panel:focus-visible{
+ background:var(--tint);color:var(--ink);text-decoration:underline;
+}
