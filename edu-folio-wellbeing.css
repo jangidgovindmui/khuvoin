@@ -1,0 +1,35 @@
+.folio-wellbeing{margin-block:16px;padding:clamp(14px,3vw,26px);overflow:hidden}
+.folio-wellbeing .wellbeing-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;margin-block-end:16px}
+.folio-wellbeing .wellbeing-header .btn{margin:0}
+.folio-wellbeing .wellbeing-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:clamp(12px,3vw,24px);align-items:start}
+.folio-wellbeing h3{margin:0 0 8px;font-size:.95rem}
+.folio-wellbeing .wellbeing-total{font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.1;font-weight:800;letter-spacing:-.035em}
+.folio-wellbeing .wellbeing-meta,.folio-wellbeing .wellbeing-subjects small{font-size:.78rem;color:var(--muted)}
+.folio-wellbeing .wellbeing-empty{padding:10px 12px;border:1px dashed var(--line);border-radius:12px;line-height:1.5}
+.folio-wellbeing .wellbeing-chart{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.folio-wellbeing .wellbeing-chart figcaption{font-size:.78rem;font-weight:700;margin-bottom:7px}
+.folio-wellbeing .wellbeing-groups,.folio-wellbeing .wellbeing-subjects,.folio-wellbeing .wellbeing-week{list-style:none;margin:0;padding:0}
+.folio-wellbeing .wellbeing-groups{display:grid;gap:9px}
+.folio-wellbeing .wellbeing-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.folio-wellbeing .wellbeing-week li{display:grid;grid-template-rows:56px auto;gap:4px;justify-items:center;position:relative;min-width:0}
+.folio-wellbeing .wellbeing-track{position:relative;isolation:isolate;display:block;background:var(--line);border-radius:99px;overflow:hidden}
+.folio-wellbeing .wellbeing-group>.wellbeing-track{height:5px;margin-top:6px}
+.folio-wellbeing .wellbeing-fill{display:block;background:linear-gradient(90deg,#2462c3,#4f9be6);border-radius:inherit;width:var(--wellbeing-fill);height:100%;transform-origin:left;animation:wellbeing-grow-x .48s ease-out both}
+.folio-wellbeing .wellbeing-week .wellbeing-track{width:min(70%,23px);height:100%}
+.folio-wellbeing .wellbeing-week .wellbeing-fill{position:absolute;inset:auto 0 0;width:100%;height:var(--wellbeing-fill);transform-origin:bottom;background:linear-gradient(#54a3ed,#275fb4);animation-name:wellbeing-grow-y}
+.folio-wellbeing .wellbeing-week li:last-child .wellbeing-day{font-weight:800}
+.folio-wellbeing .wellbeing-day{color:var(--muted);font-size:clamp(.62rem,1.7vw,.73rem)}
+.folio-wellbeing .wellbeing-group{border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.folio-wellbeing .wellbeing-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.folio-wellbeing .wellbeing-line strong,.folio-wellbeing .wellbeing-meta{overflow-wrap:anywhere}
+.folio-wellbeing .wellbeing-value{white-space:nowrap;font-size:.82rem;font-weight:780}
+.folio-wellbeing .wellbeing-summary-line{margin-block:0 12px;font-weight:700}
+.folio-wellbeing .wellbeing-subjects{margin-top:7px;font-size:.85rem}
+.folio-wellbeing .wellbeing-subjects>li{padding:7px 0;border-top:1px solid var(--line)}
+.folio-wellbeing .wellbeing-subjects small{display:block}
+.wellbeing-detail .wellbeing-header label{display:flex;align-items:center;gap:7px;font-size:.83rem;color:var(--muted)}
+.wellbeing-detail .wellbeing-header select{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.folio-wellbeing .wellbeing-sr{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@keyframes wellbeing-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wellbeing-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.folio-wellbeing .wellbeing-fill{animation:none}}

@@ -1,0 +1,16 @@
+.eduExamHub { display:grid; gap:var(--space-4,1rem); color:inherit; }
+.eduExamHub__section { min-inline-size:0; padding:clamp(.9rem,2.5vw,1.3rem); border:1px solid var(--line,rgba(127,142,162,.29)); border-radius:1.1rem; background:var(--card,var(--surface,rgba(127,142,162,.07))); }
+.eduExamHub__title,.eduExamHub__rowTitle,.eduExamHub__help { margin:0; }
+.eduExamHub__title { font-size:clamp(1rem,2.5vw,1.2rem); line-height:1.3; }
+.eduExamHub__rowTitle { font-size:1rem; line-height:1.35; }
+.eduExamHub__help { margin-top:.45rem; font-size:.88rem; line-height:1.5; }
+.eduExamHub__empty { padding:.8rem; margin:.8rem 0 0; font-size:.88rem; line-height:1.5; border-radius:.7rem; background:rgba(119,143,171,.12); }
+.eduExamHub__list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11.75rem),1fr)); gap:.7rem; padding:0; margin:.85rem 0 0; list-style:none; }
+.eduExamHub__row { display:flex; flex-direction:column; align-items:flex-start; min-inline-size:0; padding:.85rem; border:1px solid var(--line,rgba(127,142,162,.29)); border-radius:.8rem; overflow-wrap:anywhere; }
+.eduExamHub__row .eduExamHub__help { flex:1; }
+.eduExamHub__action { display:inline-flex; align-items:center; gap:.45rem; min-block-size:44px; padding-block:.2rem; color:inherit; font-size:.88rem; font-weight:650; text-decoration:underline; text-underline-offset:.2em; }
+.eduExamHub__external { flex:none; }
+.eduExamHub__label { display:block; margin:.8rem 0 .35rem; font-size:.88rem; font-weight:650; }
+.eduExamHub__select { min-block-size:44px; inline-size:min(100%,31rem); padding:.55rem .75rem; border:1px solid var(--line,rgba(127,142,162,.55)); border-radius:.7rem; background:var(--card,var(--surface,Canvas)); color:var(--text,CanvasText); font:inherit; }
+.eduExamHub__launch:not(:empty) { margin-top:.2rem; }
+.eduExamHub__action:focus-visible,.eduExamHub__select:focus-visible { outline:2px solid currentColor; outline-offset:3px; }

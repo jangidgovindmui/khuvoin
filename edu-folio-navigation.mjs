@@ -14,10 +14,18 @@ export const menuNavigation=Object.freeze([
  ['About App',null,'about'],
  ['Become Partner','#become-partner','become-partner']
 ]);
+export const dashboardPanels=Object.freeze({
+ results:{title:'Result Centre',subtitle:'Find results and older result archives from official exam sources.',label:'Results',icon:'results'},
+ 'exam-forms':{title:'Exam Form Centre',subtitle:'Find official application portals and currently listed forms.',label:'Exam Forms',icon:'exam-forms'},
+ 'answer-keys':{title:'Answer Key Centre',subtitle:'Find official answer-key releases and provider notices.',label:'Answer Keys',icon:'answer-keys'},
+ career:{title:'Explore Career Opportunities',subtitle:'Explore next steps based on your qualification.',label:'Career Opportunities',icon:'career'},
+ 'study-path':{title:'Explore Your Study Path',subtitle:'Compare study routes, prerequisites and what you can do next.',label:'Explore Your Study Path',icon:'study-path'}
+});
+export const isDashboardPanel=route=>Object.hasOwn(dashboardPanels,route);
 export const isMenuPage=route=>['subscriptions','become-partner','downloads','purchase-history'].includes(route);
 export function routeFor(hash){
  const route=String(hash||'').slice(1).split('?')[0];
- return primaryNavigation.some(row=>row[2]===route)||route==='study'||isMenuPage(route)?route:'classroom';
+ return primaryNavigation.some(row=>row[2]===route)||route==='study'||isMenuPage(route)||isDashboardPanel(route)?route:'classroom';
 }
 
 const confirmedStates=new Set(['paid','captured','refunded','partially_refunded']);

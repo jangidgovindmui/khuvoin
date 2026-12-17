@@ -1,3 +1,4 @@
+import {studySessionKey,readStudySessions,studyDuration as duration,mountDetailedWellbeing} from './edu-folio-wellbeing.mjs?v=1';
 const states=new Map();
 const dayKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
 const timeOk=v=>/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(v);
@@ -26,7 +27,7 @@ function pulseIndicator(){
 }
 function pause(s){s.ms=elapsed(s);s.started=null;if(activeState===s)activeState=null;pulseIndicator();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const s of states.values())if(s.started!=null)pause(s);});
-export function mountStudyRoom(main,{demo=false}={}){
+export function mountStudyRoom(main,{demo=false,getClassroom=()=>null}={}){
  const own=window.eduFolioSession?.own()?.email||'';
  const page=create('section','','folio-study-room');
  page.innerHTML=`<header class="hero brand-card study-hero">
@@ -35,12 +36,14 @@ export function mountStudyRoom(main,{demo=false}={}){
  <section class="box study-focus" aria-labelledby="study-focus-title"><p class="kicker">FOCUS TRACKER</p>
  <h2 id="study-focus-title">Track your study time</h2>
  <output class="study-clock" aria-label="Elapsed study time">00:00:00</output>
- <label class="study-field">Subject or task <input data-study="focus-label" maxlength="80" placeholder="e.g. Physics · Optics"></label>
+ <label class="study-field">Subject or task <input data-study="focus-label" maxlength="80" list="study-focus-subjects" placeholder="e.g. Physics"><datalist id="study-focus-subjects"></datalist></label>
+ <p class="study-hint" data-study="focus-classroom"></p>
  <div class="study-actions" data-study="focus-actions"></div>
  <p class="study-hint" data-study="focus-status" role="status">Start the timer when you begin studying.</p>
  <div class="study-stats"><div><strong data-study="today">0 min</strong><span>Studied today</span></div><div><strong data-study="week">0 min</strong><span>Last 7 days</span></div><div><strong data-study="count">0</strong><span>Sessions today</span></div></div>
  <figure class="study-week"><figcaption><strong>Daily activity</strong><span>Last 7 days</span></figcaption><ul class="study-bars" data-study="bars" aria-label="Study time by day"></ul><p class="study-hint" data-study="chart-note"></p></figure>
  <h3>Recent sessions</h3><ul class="study-rows" data-study="history"></ul></section>
+ <section class="box" data-study="breakdown"></section>
  <section class="box study-plan" aria-labelledby="study-plan-title"><p class="kicker">PLANNING</p><h2 id="study-plan-title">Daily Plan</h2>
  <form class="study-form" data-study="schedule-form"><label class="study-field">Task<input name="task" maxlength="100" required placeholder="e.g. Revise Unit 1"></label><label class="study-field">Subject<input name="subject" maxlength="80" required placeholder="e.g. Physics"></label>
  <label class="study-field">Start time<input type="time" name="start" required></label><label class="study-field">End time<input type="time" name="end" required></label><button class="btn" type="submit">Add to plan</button></form>
@@ -53,12 +56,29 @@ export function mountStudyRoom(main,{demo=false}={}){
  main.append(page);
  const q=key=>page.querySelector('[data-study="'+key+'"]');
  const clock=page.querySelector('output'),label=q('focus-label'),status=q('focus-status');
+ const updateBreakdown=mountDetailedWellbeing(q('breakdown'));
+ const classroom=()=>{
+  const value=getClassroom();
+  if(!value||typeof value.id!=='string'||typeof value.name!=='string'||!value.id.trim()||!value.name.trim())return null;
+  return {classroomId:value.id.slice(0,130),classroomName:value.name.slice(0,100)};
+ };
+ const paintClassroom=()=>{
+  const context=s?.context||classroom();
+  q('focus-classroom').textContent=context?'Classroom: '+context.classroomName:'No classroom selected for this session.';
+ };
+ const suggestions=getClassroom()?.subjects;
+ if(Array.isArray(suggestions))for(const name of [...new Set(suggestions)].slice(0,100)){
+  if(typeof name!=='string'||!name.trim())continue;
+  const option=create('option');option.value=name;page.querySelector('#study-focus-subjects').append(option);
+ }
+ const sessions=()=>{try{return readStudySessions(focusKey);}catch{return [];}};
+
  const demoPrefix=demo?'meduworld.study-preview.':'',planKey=demoPrefix+'roomTimetableData',alarmKey=demoPrefix+'roomSavedAlarmsStack',firedKey=demoPrefix+'roomAlarmLastDay';
  let s,focusKey,audio,ringRepeater,lastAlarmCheck=Date.now()-1000,lastDay=dayKey(new Date());
  const startBtn=action('Start studying',()=>{
   if(!s)return;
   if(s.started!=null){pause(s);status.textContent='Timer paused.';}
-  else{s.label=label.value.trim();s.started=performance.now();activeState=s;pulseIndicator();status.textContent='Timer running. Tap Finish to save this session.';}
+  else{if(s.ms===0)s.context=classroom();paintClassroom();s.label=label.value.trim();s.started=performance.now();activeState=s;pulseIndicator();status.textContent='Timer running. Tap Finish to save this session.';}
   drawTimer();
  },'btn');
  const finishBtn=action('Finish & save',()=>{
@@ -66,12 +86,11 @@ export function mountStudyRoom(main,{demo=false}={}){
   pause(s);
   const seconds=Math.floor(s.ms/1000);
   if(seconds<1){status.textContent='Study for at least one second before saving.';drawTimer();return;}
-  const existing=readList(focusKey).filter(x=>x&&Number.isFinite(x.seconds)&&x.seconds>0&&Number.isFinite(x.at));
-  if(!safeWrite(focusKey,[{label:label.value.trim()||'Focus session',seconds,at:Date.now()},...existing].slice(0,400))){status.textContent='This device could not save the session. Your timer is paused; try again.';drawTimer();return;}
-  s.ms=0;s.label=''; label.value='';status.textContent='Study session saved on this device.';drawTimer();drawStats();
+  const existing=sessions(),subject=label.value.trim();
+  if(!safeWrite(focusKey,[{...s.context,label:subject||'Focus session',subject,seconds,at:Date.now()},...existing].slice(0,400))){status.textContent='This device could not save the session. Your timer is paused; try again.';drawTimer();return;}
+  s.ms=0;s.label='';s.context=null;label.value='';paintClassroom();status.textContent='Study session saved on this device.';drawTimer();drawStats();
  });
  startBtn.disabled=true;finishBtn.disabled=true;q('focus-actions').append(startBtn,finishBtn);
- const duration=seconds=>seconds<60?seconds+' sec':seconds<3600?Math.floor(seconds/60)+' min':Math.floor(seconds/3600)+' hr '+Math.floor(seconds/60)%60+' min';
  function drawTimer(){
   clock.value=timeCode(s?elapsed(s):0);
   label.disabled=s?.started!=null;
@@ -79,7 +98,7 @@ export function mountStudyRoom(main,{demo=false}={}){
   finishBtn.disabled=!s||elapsed(s)<1000;
  }
  function drawStats(){
-  const saved=focusKey?readList(focusKey).filter(x=>x&&Number.isFinite(x.seconds)&&x.seconds>0&&Number.isFinite(x.at)):[];
+  const saved=sessions();updateBreakdown(saved);
   const now=new Date(),today=dayKey(now),since=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6).getTime();
   const todayRows=saved.filter(x=>dayKey(new Date(x.at))===today);
   const sum=rows=>rows.reduce((n,x)=>n+x.seconds,0);
@@ -107,17 +126,16 @@ export function mountStudyRoom(main,{demo=false}={}){
  }
  async function init(){
   try{
-   if(!own&&!demo)throw Error();
-   const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(demo?'preview':own.trim().toLowerCase()));
+   const key=await studySessionKey({email:own,demo});
    if(!page.isConnected)return;
-   focusKey=demoPrefix+'meduworld.focus.'+Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('');
+   focusKey=key;
    if(demo&&safeRead(focusKey,null)===null){
     const today=new Date();
     safeWrite(focusKey,[[0,42,'Physics'],[1,27,'Maths'],[2,65,'Chemistry'],[4,36,'Physics'],[5,48,'Maths'],[6,18,'Chemistry']].map(([days,minutes,label])=>({label,seconds:minutes*60,at:new Date(today.getFullYear(),today.getMonth(),today.getDate()-days,12).getTime()})));
    }
    if(!states.has(focusKey))states.set(focusKey,{ms:0,started:null,label:''});
    s=states.get(focusKey);label.value=s.label;label.addEventListener('input',()=>{s.label=label.value.trim();});
-   startBtn.disabled=false;drawTimer();drawStats();
+   startBtn.disabled=false;paintClassroom();drawTimer();drawStats();
   }catch{if(page.isConnected)status.textContent='Study tracking is unavailable in this browser.';}
  }
  const row=(title,detail,...buttons)=>{

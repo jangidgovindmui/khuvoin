@@ -11,10 +11,13 @@ import {programmeTracks,programmeId} from './edu-uor-programmes.mjs?v=national-c
 import {examList} from './edu-government-exams.mjs?v=2';
 import {boardList} from './edu-school-boards.mjs';
 import {preferenceKey,restorePreference,subjectPreferences,changePreference} from './edu-classroom-preferences.mjs?v=1';
-import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased} from './edu-folio-navigation.mjs?v=purchase-history-2';
+import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased,dashboardPanels,isDashboardPanel} from './edu-folio-navigation.mjs?v=dashboard-1';
 import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=production-179';
 import {exploreHeading,exploreParent,universityEntries} from './edu-library-explore.mjs?v=179';
-import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs';
+import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs?v=wellbeing-1';
+import {mountStudyWellbeing} from './edu-folio-wellbeing.mjs?v=1';
+import {mountExamHub} from './edu-dashboard-exam-panels.mjs?v=1';
+import {mountPathExplorer} from './edu-dashboard-pathways.mjs?v=1';
 import {mountDownloads} from './edu-folio-downloads.mjs?v=settings-storage-146';
 import {getContent} from './edu-content.mjs?v=production-179';
 import {elem,link,external,image,catalogueHref,artwork,keyFor} from './edu-directory.mjs?v=cover-label-1';
@@ -54,13 +57,20 @@ const current=()=>routeFor(location.hash);
 const localCatalogueHref=(kind,fields)=>'#library'+catalogueHref(kind,fields).slice(catalogueHref(kind,fields).indexOf('?'));
 let catalogueRenderer=null,catalogueUnavailable=false;
 const librarySearch=()=>location.hash.split('?')[1]||'';
+const dashboardGlyphs={
+ results:'M6 3h12v18H6zM9 15l2 2 4-5M9 7h6',
+ 'exam-forms':'M6 3h9l3 3v15H6zM14 3v4h4M9 11h6M9 15h6M9 18h3',
+ 'answer-keys':'M4 6h7v12H4zM13 6h7v12h-7zM6 10h3M6 14h3M15 10l1 1 2-2M15 14h3',
+ career:'M3 8h18v12H3zM8 8V5h8v3M3 13h18M10 12v3h4v-3',
+ 'study-path':'M6 5h12M6 12h7M6 19h12M17 9l3 3-3 3M3 5h.01M3 12h.01M3 19h.01'
+};
 function icon(k){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
- svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',menuInfoIcons[k]||paths[k]||paths.library);svg.append(path);return svg;
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',menuInfoIcons[k]||dashboardGlyphs[k]||paths[k]||paths.library);svg.append(path);return svg;
 }
 const button=(label,fn,cls='btn out')=>{const e=elem('button',label,cls);e.type='button';e.addEventListener('click',fn);return e};
 function navLink([label,url,key]){
- const a=link('',url,'nav-link');a.append(icon(key==='purchase-history'?'history':key),elem('span',uiText(label)));if(key===current())a.setAttribute('aria-current','page');return a;
+ const a=link('',url,'nav-link');a.append(icon(key==='purchase-history'?'history':key),elem('span',uiText(label)));if(key===current()||(key==='dashboard'&&isDashboardPanel(current())))a.setAttribute('aria-current','page');return a;
 }
 function card(title,desc,url,key='library',art=''){
  const a=link('',url,'card');if(art){const i=image(art,'folio-card-art');a.append(i);}
@@ -317,14 +327,29 @@ function libraryPage(){
 }
 function dashboard(){
  const hero=elem('section','','hero brand-card'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');brand.alt='MARUTY';brand.width=56;brand.height=56;
- corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','See what’s new and explore study materials.'));
+ corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Track study time and find your next step.'));
  const study=elem('div','','split dashboard-shortcuts'),room=elem('article','','box'),games=elem('article','','box');
  room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Tracker','#study','btn'));
  games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),mark('Open Gaming Room','./gaming-room.html','btn'));
  room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
  study.append(room,games);main.append(hero,noticeBoard(),study,reservedAd());
  const update=updatesBox();if(update)main.append(update);
- main.append(elem('h2','Explore study materials','section-head'),libraryCards(),appCredit('dashboard-credit'));
+ mountStudyWellbeing(main);
+ const tools=elem('section','','dashboard-tool-section'),title=elem('h2','Explore tools and opportunities','section-head'),grid=elem('div','','dashboard-tool-grid');
+ title.id='dashboard-tools-title';tools.setAttribute('aria-labelledby',title.id);
+ for(const [key,p] of Object.entries(dashboardPanels)){
+  const tile=link('','#'+key,'dashboard-tool-card'),emblem=elem('span','','dashboard-tool-icon'),copy=elem('div','','dashboard-tool-copy'),arrow=elem('span','›','dashboard-tool-arrow');
+  emblem.append(icon(p.icon));copy.append(elem('h3',p.label),elem('p',p.subtitle));arrow.setAttribute('aria-hidden','true');tile.append(emblem,copy,arrow);grid.append(tile);
+ }
+ tools.append(title,grid);main.append(tools,appCredit('dashboard-credit'));
+}
+function dashboardPanel(view){
+ const p=dashboardPanels[view],head=elem('header','','hero brand-card dashboard-panel-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
+ brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
+ const title=elem('h1',p.title);title.tabIndex=-1;
+ head.append(corner,elem('p','DASHBOARD','kicker'),title,elem('p',p.subtitle));
+ const target=elem('section','','dashboard-panel-body');main.append(head,target);
+ if(view==='career'||view==='study-path')mountPathExplorer(target,{kind:view});else mountExamHub(target,{kind:view});
 }
 function profilePage(){
  const hero=elem('section','','hero brand-card profile-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
@@ -365,29 +390,32 @@ function syncLanguageChrome(){
  document.documentElement.lang=appLanguage.value;
  $('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  for(const [id,label] of [['open-menu','Open menu'],['open-notifications','Notifications'],['profile-settings','Settings'],['classroom-subject-back','Go back'],['page-back','Go back']]){
-  const name=id==='classroom-subject-back'&&['downloads','purchase-history'].includes(current())?'Back to Menu':label;
+  const name=id==='classroom-subject-back'?(isDashboardPanel(current())?'Back to Dashboard':['downloads','purchase-history'].includes(current())?'Back to Menu':label):label;
   $(id).setAttribute('aria-label',uiText(name));$(id).title=uiText(name);
  }
 }
 function render(){
  if(!profile)return;const view=current();
- if(typeof document.title==='string')document.title=(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='purchase-history'?'Purchase History · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
+ if(typeof document.title==='string')document.title=isDashboardPanel(view)?dashboardPanels[view].title+' · M EDUWORLD':(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='purchase-history'?'Purchase History · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
  const keepDownloads=view==='downloads'&&main.querySelector('.folio-downloads');
  const keepStudy=view==='study'&&main.querySelector('.folio-study-room');
  const scope=view==='become-partner'?studentScope():null;
  const keepPartner=scope!==null&&scope===mountedPartnerScope;mountedPartnerScope=scope;
  if(!keepDownloads&&!keepStudy&&!keepPartner){stopClassroomAnimation();main.replaceChildren();}syncLanguageChrome();
- const isProfile=view==='profile',showMenuPageBack=isMenuPage(view);
+ const isProfile=view==='profile',showMenuPageBack=isMenuPage(view),showDashboardBack=isDashboardPanel(view);
  const isSubject=view==='classroom'&&(classroomSearch().has('subject')||(extraClassroom()?.path.kind==='books'&&classroomSearch().has('book')));
  const isExplore=view==='library'&&!!exploreHeading(new URLSearchParams(librarySearch()).get('area'));
  $('page-back').hidden=!(view==='library'&&librarySearch()&&!isExplore);
- $('classroom-subject-back').hidden=!(isSubject||isExplore||showMenuPageBack);
+ $('classroom-subject-back').hidden=!(isSubject||isExplore||showMenuPageBack||showDashboardBack);
  $('primary-top-actions').hidden=isProfile||view==='purchased';
  $('profile-settings').hidden=!isProfile;
  $('study-back').hidden=view!=='study';
- $('open-notifications').hidden=view==='study'||isSubject||isExplore||showMenuPageBack;$('open-menu').hidden=view==='study'||isSubject||isExplore||showMenuPageBack;
+ $('open-notifications').hidden=view==='study'||isSubject||isExplore||showMenuPageBack||showDashboardBack;$('open-menu').hidden=view==='study'||isSubject||isExplore||showMenuPageBack||showDashboardBack;
  syncNoticeDot();
- if(view==='study'){if(!keepStudy)mountStudyRoom(main);return;}
+ if(view==='study'){if(!keepStudy)mountStudyRoom(main,{getClassroom:()=>({
+  id:extraClassroom()?.id||primaryClassroomId,name:extraClassroom()?.name||'Main Classroom',subjects:makePath().subjects.map(x=>x.name)
+ })});return;}
+ if(showDashboardBack){dashboardPanel(view);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
  if(view==='purchased'||view==='purchase-history'){mountPurchased(main,elem,{history:view==='purchase-history',receiptIcon:()=>icon('history')});return;}
  if(view==='become-partner'){
@@ -1136,6 +1164,7 @@ function closeMenuPanel(){
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=closeMenuPanel;
 panel.addEventListener('cancel',event=>{if(panel.matches('.menu-info-panel,.classroom-preference-panel,.settings-from-menu,.theme-from-menu,.theme-from-profile,.language-from-menu,.language-from-profile,.extra-settings-panel,.preview-profile-editor,.logout-from-menu,.logout-from-profile,.switch-classroom-panel,.add-classroom-panel,.delete-classroom-panel')){event.preventDefault();closeMenuPanel();}});
 $('classroom-subject-back').onclick=$('page-back').onclick=()=>{
+ if(isDashboardPanel(current())){location.hash='#dashboard';return;}
  if(isMenuPage(current())){
   const page=current();
   if((page==='downloads'||page==='purchase-history')&&menuPageFromMenu!==page){menuPageFromMenu=page;menuPageOrigin='#classroom';}
@@ -1159,7 +1188,7 @@ window.addEventListener('hashchange',()=>{
  const backToMenu=menuPageFromMenu===previousPage&&(location.hash||'#classroom')===menuPageOrigin;
  if(current()!==menuPageFromMenu)menuPageFromMenu='';
  lastNavigationHash=location.hash;
- render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):main;pageTarget?.focus({preventScroll:true});window.scrollTo(0,0);
+ render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):isDashboardPanel(current())?main.querySelector('h1'):main;if(isDashboardPanel(current())&&pageTarget)pageTarget.tabIndex=-1;pageTarget?.focus({preventScroll:true});window.scrollTo(0,0);
  if(backToMenu)menu(previousPage);
 });
 let legacySequence=0;
