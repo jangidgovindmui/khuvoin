@@ -1408,3 +1408,6 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 :where(html[data-edu-theme="dark"]) .shortcut-art-memory-match{--shortcut-ink:#c6b9f9}
 
 @media(max-width:720px){#mobile-nav:not([hidden]):not(:has(a[href="#dashboard"])){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Ignore old labels in installed app shells. The arrow stays accessible. */
+.head #study-back span{display:none!important}

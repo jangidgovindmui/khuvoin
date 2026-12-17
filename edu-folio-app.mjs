@@ -486,6 +486,10 @@ function syncNoticeDot(){
 let mountedPartnerScope=null;
 function syncLanguageChrome(){
  document.documentElement.lang=appLanguage.value;
+ // Normalize this control even when an installed app restores an older HTML shell.
+ const studyBack=$('study-back');
+ const arrow=studyBack.querySelector('svg');
+ if(arrow&&studyBack.childNodes.length!==1)studyBack.replaceChildren(arrow);
  const detail=current()==='study'||current()==='gaming-room';
  const visibleNav=detail?nav.filter(([, ,key])=>key!=='dashboard'):nav;
  $('rail').replaceChildren(...visibleNav.map(navLink));$('mobile-nav').replaceChildren(...visibleNav.map(navLink));
