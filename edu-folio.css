@@ -1378,19 +1378,14 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 
 /* Dashboard discovery cards and their pages. */
 .dashboard-tool-section{margin-block:18px 9px}
-.dashboard-tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}
-.dashboard-tool-card{
- display:grid;grid-template-columns:46px minmax(0,1fr) 18px;gap:12px;align-items:center;min-width:0;min-height:102px;
- padding:15px;border:1px solid var(--line);border-radius:var(--radius);
- background:linear-gradient(128deg,var(--paper) 52%,color-mix(in srgb,var(--tint) 54%,var(--paper)));color:var(--ink);
-}
-.dashboard-tool-card:hover,.dashboard-tool-card:focus-visible{border-color:var(--focus);background:var(--paper)}
-.dashboard-tool-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.dashboard-tool-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--tint);color:var(--accent)}
-.dashboard-tool-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.dashboard-tool-copy{min-width:0}.dashboard-tool-copy h3{margin:0;font-size:1.01rem;line-height:1.3}.dashboard-tool-copy p{margin:4px 0 0;color:var(--muted);font-size:.84rem;line-height:1.4}
-.dashboard-tool-arrow{font-size:1.55rem;color:var(--accent)}
+.dashboard-tool-card h3{margin:0 0 8px;font-size:1.17rem;line-height:1.28;overflow-wrap:anywhere}
+.dashboard-tool-card .shortcut-art svg{stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.shortcut-art-results,.shortcut-art-exam-forms{--shortcut-ink:#3267ab}
+.shortcut-art-answer-keys,.shortcut-art-study-path{--shortcut-ink:#6453b6}
+.shortcut-art-career{--shortcut-ink:#257876}
+:where(html[data-edu-theme="dark"]) .shortcut-art-results,:where(html[data-edu-theme="dark"]) .shortcut-art-exam-forms{--shortcut-ink:#9cc7ff}
+:where(html[data-edu-theme="dark"]) .shortcut-art-answer-keys,:where(html[data-edu-theme="dark"]) .shortcut-art-study-path{--shortcut-ink:#c6b9f9}
+:where(html[data-edu-theme="dark"]) .shortcut-art-career{--shortcut-ink:#87d9ca}
 .dashboard-panel-hero{padding-inline-end:clamp(86px,16vw,138px);margin-bottom:14px}
 .dashboard-panel-hero h1{overflow-wrap:anywhere}.dashboard-panel-hero h1:focus{outline:none}
 .dashboard-panel-body{min-width:0}
-@media(prefers-reduced-motion:no-preference){.dashboard-tool-card{transition:border-color .15s ease,background-color .15s ease,translate .15s ease}.dashboard-tool-card:active{translate:0 1px}}

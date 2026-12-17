@@ -253,7 +253,45 @@ function shortcutArtwork(key){
   draw('circle',{cx:112,cy:32,r:16,fill:'#e9f5ff',stroke:'#6493bf'});
   line('M112 22v11l7 4','#235f9e');rect(108,6,8,5,1,'#9bc9ef');
   draw('circle',{cx:112,cy:32,r:2,fill:'#235f9e',stroke:'none'});
- }else{
+ }else if(key==='results'){
+  draw('ellipse',{cx:72,cy:94,rx:60,ry:6,fill:'#4678c3',opacity:.19,stroke:'none'});
+  rect(28,12,83,74,7,'#203d6b','#6a91cb');rect(33,18,73,13,3,'#4979b3');rect(33,35,73,45,4,'#ecf5ff');
+  line('M40 44h36m-36 8h24m-24 8h20','#87a4c9');
+  for(const [x,y,h,color] of [[44,66,9,'#80add9'],[56,62,13,'#527ec9'],[68,57,18,'#3e967e']])rect(x,y,7,h,1.5,color);
+  draw('circle',{cx:103,cy:68,r:18,fill:'#d5f1e8',stroke:'#408d81'});
+  line('M96 68l5 5 9-11','#216b60');
+ }else if(key==='exam-forms'){
+  draw('ellipse',{cx:73,cy:96,rx:59,ry:6,fill:'#5370af',opacity:.19,stroke:'none'});
+  rect(24,13,79,79,7,'#29497b','#759bcc');rect(31,20,65,64,4,'#e9f3ff');
+  rect(49,9,31,16,4,'#91b9e9','#4d75a6');
+  for(const y of [35,49,63]){rect(39,y,8,8,2,'#d0e6fa','#6996c8');line('M53 '+(y+4)+'h33','#7193bd');}
+  line('M78 78l4-14 32-32 9 9-32 32z','#493d83','#afb0ef');
+  line('M82 64l9 9m14-32 9 9','#63549b');
+  line('M78 78l4-14 9 9z','#876940','#f2d39a');
+ }else if(key==='answer-keys'){
+  draw('ellipse',{cx:73,cy:96,rx:59,ry:6,fill:'#7064a5',opacity:.19,stroke:'none'});
+  rect(23,15,79,74,7,'#463b7b','#9c90cb');rect(30,22,65,60,4,'#f0eaff');
+  for(const y of [32,46,60]){rect(38,y,9,9,2,'#dcd1f6','#9084ba');line('M54 '+(y+4)+'h31','#978abf');}
+  line('M39 35l3 3 6-8m-9 19 3 3 6-8','#347d73');
+  line('M100 58a12 12 0 1 1 12 13h-3v8h-7v6h-9V70a12 12 0 0 1 7-12z','#96643c','#f5cd87');
+  draw('circle',{cx:107,cy:63,r:3.5,fill:'#fff2ce',stroke:'#96643c'});
+ }else if(key==='career'){
+  draw('ellipse',{cx:73,cy:94,rx:60,ry:6,fill:'#4e8b8a',opacity:.19,stroke:'none'});
+  rect(73,14,50,57,5,'#294769','#6a96b9');rect(79,20,38,43,3,'#dceefe');
+  line('M84 54l8-10 7 4 12-15m-7 0h7v7','#297e78');
+  rect(44,38,30,16,4,'#91c5be','#467f7f');
+  rect(17,46,85,41,7,'#204854','#50888b');rect(17,46,85,22,6,'#498f90','#50888b');
+  rect(52,63,15,11,2,'#f1d19a','#775f52');line('M53 69h13','#96774f');
+ }else if(key==='study-path'){
+  draw('ellipse',{cx:73,cy:94,rx:61,ry:6,fill:'#566fb4',opacity:.19,stroke:'none'});
+  line('M15 25q22-8 51 8 29-16 53-8v54q-29-6-53 10-24-16-51-10z','#4a5292','#6666aa');
+  line('M20 20q22-8 46 8 24-16 49-8v52q-27-5-49 10-22-15-46-10z','#7776b6','#edf0ff');
+  line('M66 28v54M28 35l28 8m-28 1 23 6m-23 4 19 4','#9799c6');
+  line('M71 66q15 0 13-11t15-11q9-1 9-10','#4a7baf');
+  draw('circle',{cx:72,cy:66,r:3.5,fill:'#64b7ad',stroke:'#31766e'});
+  line('M108 38c-3-4-8-9-8-14a8 8 0 0 1 16 0c0 5-5 10-8 14z','#3c6398','#7aade4');
+  draw('circle',{cx:108,cy:24,r:2.5,fill:'#fff',stroke:'none'});
+ }else if(key==='gaming'){
   draw('ellipse',{cx:70,cy:94,rx:62,ry:7,fill:'#5f55a5',opacity:.19,stroke:'none'});
   rect(24,9,92,52,6,'#2a2452','#4e4082');rect(29,14,82,39,3,'#443879');
   line('M36 46l15-10 11 6 12-12 16 7 14-9','#b1a1f2');
@@ -325,6 +363,13 @@ function libraryPage(){
  }
 
 }
+const dashboardCardCopy=Object.freeze({
+ results:['EXAM RESULTS','Open Results'],
+ 'exam-forms':['OFFICIAL APPLICATIONS','Open Exam Forms'],
+ 'answer-keys':['EXAM ANSWERS','Open Answer Keys'],
+ career:['AFTER YOUR QUALIFICATION','Explore Careers'],
+ 'study-path':['PLAN YOUR NEXT STEP','Explore Study Paths']
+});
 function dashboard(){
  const hero=elem('section','','hero brand-card'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');brand.alt='MARUTY';brand.width=56;brand.height=56;
  corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Track study time and find your next step.'));
@@ -335,11 +380,12 @@ function dashboard(){
  study.append(room,games);main.append(hero,noticeBoard(),study,reservedAd());
  const update=updatesBox();if(update)main.append(update);
  mountStudyWellbeing(main);
- const tools=elem('section','','dashboard-tool-section'),title=elem('h2','Explore tools and opportunities','section-head'),grid=elem('div','','dashboard-tool-grid');
+ const tools=elem('section','','dashboard-tool-section'),title=elem('h2','Explore tools and opportunities','section-head'),grid=elem('div','','split dashboard-shortcuts dashboard-tool-grid');
  title.id='dashboard-tools-title';tools.setAttribute('aria-labelledby',title.id);
  for(const [key,p] of Object.entries(dashboardPanels)){
-  const tile=link('','#'+key,'dashboard-tool-card'),emblem=elem('span','','dashboard-tool-icon'),copy=elem('div','','dashboard-tool-copy'),arrow=elem('span','›','dashboard-tool-arrow');
-  emblem.append(icon(p.icon));copy.append(elem('h3',p.label),elem('p',p.subtitle));arrow.setAttribute('aria-hidden','true');tile.append(emblem,copy,arrow);grid.append(tile);
+  const [eyebrow,action]=dashboardCardCopy[key],tile=elem('article','','box dashboard-tool-card');
+  tile.append(elem('p',eyebrow,'kicker'),elem('h3',p.label),mark(action,'#'+key,'btn'),shortcutArtwork(key));
+  grid.append(tile);
  }
  tools.append(title,grid);main.append(tools,appCredit('dashboard-credit'));
 }
