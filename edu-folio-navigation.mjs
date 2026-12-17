@@ -48,12 +48,13 @@ export function purchaseRecords(payload,now=Date.now()){
  const seen=new Set();return rows.filter(row=>!seen.has(row.id)&&seen.add(row.id));
 }
 const formatDay=value=>value===null?'Not recorded':new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(value);
-export function mountPurchased(main,elem,{history=false,records=null,now=Date.now()}={}){
+export function mountPurchased(main,elem,{history=false,records=null,now=Date.now(),receiptIcon}={}){
  const page=elem('section','','folio-purchased'+(history?' folio-purchase-history':''));
  const hero=elem('header','','hero brand-card purchased-hero');
  const corner=elem('span','','maruty-corner'),brand=elem('img');
  brand.src='./maruty-account-mark.png';brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
- hero.append(corner,elem('h1',history?'Purchase History':'Purchased'),elem('p',history?'What you bought, when, the price paid, and the access period.':'Study materials you can currently access.'));
+ const heading=elem('h1',history?'Purchase History':'Purchased');if(history)heading.tabIndex=-1;
+ hero.append(corner,heading,elem('p',history?'Review past purchases, prices and access periods.':'Study materials you can currently access.'));
  page.append(hero);
  const rows=purchaseRecords(records,now),shown=history?rows:rows?.filter(row=>row.active);
  if(!shown?.length){
@@ -61,7 +62,13 @@ export function mountPurchased(main,elem,{history=false,records=null,now=Date.no
   const title=rows===null?(history?'Purchase history isn’t available yet':'Purchased access isn’t available yet'):(history?'No confirmed purchases yet':'No active purchases');
   const message=rows===null?'This app does not currently display verified account purchases. Free study materials are available in Classroom and Library.'
    :(history?'Confirmed orders will appear here with their original price and access period.':'Only purchased materials with current access appear here. Past orders are in Menu → Purchase History.');
-  empty.append(elem('h2',title),elem('p',message));page.append(empty);
+  if(history){
+   const symbol=elem('div','','purchase-history-empty-icon'),copy=elem('div');
+   symbol.setAttribute('aria-hidden','true');if(receiptIcon)symbol.append(receiptIcon());
+   copy.append(elem('h2','No receipts to display'),elem('p',rows===null?'Verified purchase records aren’t connected yet. Receipts will appear here when they’re available.':'Your confirmed purchases will appear here with their date, price and access period.'));
+   empty.append(symbol,copy);
+  }else empty.append(elem('h2',title),elem('p',message));
+  page.append(empty);
  }else{
   const list=elem('ul','','purchase-records');list.setAttribute('aria-label',history?'Confirmed orders':'Materials with active access');
   for(const row of shown){

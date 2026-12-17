@@ -11,7 +11,7 @@ import {programmeTracks,programmeId} from './edu-uor-programmes.mjs?v=national-c
 import {examList} from './edu-government-exams.mjs?v=2';
 import {boardList} from './edu-school-boards.mjs';
 import {preferenceKey,restorePreference,subjectPreferences,changePreference} from './edu-classroom-preferences.mjs?v=1';
-import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased} from './edu-folio-navigation.mjs?v=purchase-history-1';
+import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased} from './edu-folio-navigation.mjs?v=purchase-history-2';
 import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=production-179';
 import {exploreHeading,exploreParent,universityEntries} from './edu-library-explore.mjs?v=179';
 import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs';
@@ -389,7 +389,7 @@ function render(){
  syncNoticeDot();
  if(view==='study'){if(!keepStudy)mountStudyRoom(main);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
- if(view==='purchased'||view==='purchase-history'){mountPurchased(main,elem,{history:view==='purchase-history'});return;}
+ if(view==='purchased'||view==='purchase-history'){mountPurchased(main,elem,{history:view==='purchase-history',receiptIcon:()=>icon('history')});return;}
  if(view==='become-partner'){
   if(!keepPartner)mountPartner(main,{elem,scope,storage:()=>window.localStorage});
   return;
@@ -1159,7 +1159,7 @@ window.addEventListener('hashchange',()=>{
  const backToMenu=menuPageFromMenu===previousPage&&(location.hash||'#classroom')===menuPageOrigin;
  if(current()!==menuPageFromMenu)menuPageFromMenu='';
  lastNavigationHash=location.hash;
- render();main.focus({preventScroll:true});window.scrollTo(0,0);
+ render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):main;pageTarget?.focus({preventScroll:true});window.scrollTo(0,0);
  if(backToMenu)menu(previousPage);
 });
 let legacySequence=0;

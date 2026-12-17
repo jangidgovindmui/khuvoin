@@ -1361,3 +1361,17 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 #panel:is(.notifications-panel,.navigation-panel) #close-panel:focus-visible{
  background:var(--tint);color:var(--ink);text-decoration:underline;
 }
+
+/* History follows the app's card layout, with no full-page focus ring. */
+.folio-purchased.folio-purchase-history{max-inline-size:860px;margin-inline:auto}
+.folio-purchase-history .purchased-hero h1:focus{outline:none}
+.folio-purchase-history .purchased-empty{
+ max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+ gap:clamp(12px,2vw,18px);padding:clamp(15px,3vw,24px);border-radius:var(--radius);
+}
+.purchase-history-empty-icon{
+ display:grid;place-items:center;width:46px;height:46px;border-radius:14px;
+ color:var(--accent);background:var(--tint);
+}
+.purchase-history-empty-icon svg{width:24px;height:24px}
+.folio-purchase-history .purchased-empty h2{margin:0}
