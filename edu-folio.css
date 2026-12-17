@@ -303,14 +303,15 @@ body{--folio-ink:var(--ink);--folio-muted:var(--muted);--folio-paper:var(--paper
 .folio-study-room .study-bar-label,.folio-study-room .study-bar-value{color:var(--muted);font-size:clamp(.55rem,2.1vw,.74rem);white-space:nowrap}
 .folio-study-room .study-week .study-hint{margin:8px 0 0}
 
-.head .study-back{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding-inline:7px;border:1px solid var(--line);border-radius:10px;color:var(--accent);background:var(--paper);font-size:.74rem;font-weight:760}
-.head .study-back svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.head .study-back{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.head .study-back:hover{background:transparent;color:var(--accent)}
+.head .study-back svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round}
 .head:has(.study-timer-strip:not([hidden])){flex-wrap:wrap;row-gap:5px}
 .head>.study-timer-strip{flex:0 0 100%;justify-content:center}
 .study-timer-strip a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;background:var(--tint);color:var(--ink);padding:3px 10px;min-height:31px;font-size:.77rem;font-weight:700}
 .study-timer-strip strong{font-variant-numeric:tabular-nums}
 .study-live-dot{width:7px;height:7px;background:var(--accent);border-radius:50%}
-@media(max-width:400px){.head .study-back span{display:none}}
+
 
 .study-focus-subject{max-width:min(56vw,235px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .classroom-subject-view .hero{padding-right:clamp(85px,17vw,145px);margin-bottom:15px}
@@ -1389,3 +1390,19 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 .dashboard-panel-hero{padding-inline-end:clamp(86px,16vw,138px);margin-bottom:14px}
 .dashboard-panel-hero h1{overflow-wrap:anywhere}.dashboard-panel-hero h1:focus{outline:none}
 .dashboard-panel-body{min-width:0}
+
+/* Gaming Room uses the same shell and shortcuts as Dashboard. */
+.gaming-room-hero h1:focus{outline:none}
+.gaming-room-card h2,.gaming-room-board h2{margin:0 0 5px}
+.gaming-room-copy{margin:0 0 11px;color:var(--muted)}
+.gaming-room-card .shortcut-art svg{stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.gaming-room-soon{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:var(--tint);color:var(--ink);font-size:.79rem;font-weight:700}
+.gaming-room-board{margin-top:13px}
+.gaming-room-board p{margin:0}
+.gaming-room-board ol{margin:0;padding-inline-start:1.5em}
+.shortcut-art-math-battle{--shortcut-ink:#3267ab}
+.shortcut-art-word-sprint{--shortcut-ink:#257876}
+.shortcut-art-memory-match{--shortcut-ink:#6453b6}
+:where(html[data-edu-theme="dark"]) .shortcut-art-math-battle{--shortcut-ink:#9cc7ff}
+:where(html[data-edu-theme="dark"]) .shortcut-art-word-sprint{--shortcut-ink:#87d9ca}
+:where(html[data-edu-theme="dark"]) .shortcut-art-memory-match{--shortcut-ink:#c6b9f9}

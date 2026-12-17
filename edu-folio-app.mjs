@@ -11,7 +11,7 @@ import {programmeTracks,programmeId} from './edu-uor-programmes.mjs?v=national-c
 import {examList} from './edu-government-exams.mjs?v=2';
 import {boardList} from './edu-school-boards.mjs';
 import {preferenceKey,restorePreference,subjectPreferences,changePreference} from './edu-classroom-preferences.mjs?v=1';
-import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased,dashboardPanels,isDashboardPanel} from './edu-folio-navigation.mjs?v=dashboard-1';
+import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased,dashboardPanels,isDashboardPanel} from './edu-folio-navigation.mjs?v=gaming-room-1';
 import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=production-179';
 import {exploreHeading,exploreParent,universityEntries} from './edu-library-explore.mjs?v=179';
 import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs?v=wellbeing-1';
@@ -291,6 +291,29 @@ function shortcutArtwork(key){
   draw('circle',{cx:72,cy:66,r:3.5,fill:'#64b7ad',stroke:'#31766e'});
   line('M108 38c-3-4-8-9-8-14a8 8 0 0 1 16 0c0 5-5 10-8 14z','#3c6398','#7aade4');
   draw('circle',{cx:108,cy:24,r:2.5,fill:'#fff',stroke:'none'});
+ }else if(key==='math-battle'){
+  draw('ellipse',{cx:72,cy:94,rx:60,ry:6,fill:'#3669a9',opacity:.19,stroke:'none'});
+  rect(17,22,100,64,8,'#1c3c6b','#7197c8');rect(23,29,88,50,4,'#eaf4ff');
+  rect(33,39,22,14,3,'#d1e5fc');rect(33,57,22,14,3,'#cce7e8');
+  rect(62,39,20,14,3,'#dad8fd');rect(62,57,20,14,3,'#d4e2fa');
+  line('M40 46h8m-4-4v8m-4 14h8m21-17 6 6m0-6-6 6m-2 16h10','#396ca6');
+  draw('circle',{cx:105,cy:61,r:23,fill:'#343d7f',stroke:'#a0a3dc'});
+  line('M107 44l-14 19h11l-2 14 15-21h-12z','#976d35','#ffd486');
+ }else if(key==='word-sprint'){
+  draw('ellipse',{cx:72,cy:93,rx:60,ry:6,fill:'#268989',opacity:.18,stroke:'none'});
+  rect(22,29,96,54,8,'#224e63','#579ab0');rect(27,35,86,42,5,'#ddf3f0');
+  for(const [x,letter,fill] of [[34,'W','#85c5c2'],[59,'O','#c7d7f6'],[84,'R','#bebbed']]){
+   rect(x,43,21,24,4,fill,'#608baf');
+   draw('text',{x:x+10.5,y:60,'text-anchor':'middle','font-size':13,'font-family':'system-ui,sans-serif','font-weight':800,fill:'#254c72',stroke:'none'},letter);
+  }
+  draw('circle',{cx:105,cy:30,r:15,fill:'#e8f8ff',stroke:'#427e9d'});
+  line('M105 20v10l5 3m-8-19h6','#376a8b');
+ }else if(key==='memory-match'){
+  draw('ellipse',{cx:73,cy:94,rx:60,ry:6,fill:'#61579c',opacity:.19,stroke:'none'});
+  rect(22,27,96,58,8,'#384177','#858bc9');rect(28,33,84,46,5,'#ebeaff');
+  rect(35,39,20,16,3,'#a7addf','#6b73a8');rect(60,39,20,16,3,'#a7addf','#6b73a8');rect(85,39,20,16,3,'#d9f0ed','#5a9a9c');
+  rect(35,58,20,16,3,'#d9f0ed','#5a9a9c');rect(60,58,20,16,3,'#a7addf','#6b73a8');rect(85,58,20,16,3,'#a7addf','#6b73a8');
+  line('M45 61l5 5-5 5-5-5zm50-19 5 5-5 5-5-5z','#3b8c82','#83c3ac');
  }else if(key==='gaming'){
   draw('ellipse',{cx:70,cy:94,rx:62,ry:7,fill:'#5f55a5',opacity:.19,stroke:'none'});
   rect(24,9,92,52,6,'#2a2452','#4e4082');rect(29,14,82,39,3,'#443879');
@@ -375,7 +398,7 @@ function dashboard(){
  corner.append(brand);hero.append(corner,elem('p','THE QUIET STUDY DESK','kicker'),elem('h1','Dashboard'),elem('p','Track study time and find your next step.'));
  const study=elem('div','','split dashboard-shortcuts'),room=elem('article','','box'),games=elem('article','','box');
  room.append(elem('p','TODAY AT A GLANCE','kicker'),elem('h2','Make time to focus'),mark('Open Study Tracker','#study','btn'));
- games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),mark('Open Gaming Room','./gaming-room.html','btn'));
+ games.append(elem('p','TAKE A BREAK','kicker'),elem('h2','Gaming Room'),elem('p','A quick Math Battle between study sessions.','gaming-room-copy'),mark('Open Gaming Room','#gaming-room','btn'));
  room.append(shortcutArtwork('study'));games.append(shortcutArtwork('gaming'));
  study.append(room,games);main.append(hero,noticeBoard(),study,reservedAd());
  const update=updatesBox();if(update)main.append(update);
@@ -388,6 +411,35 @@ function dashboard(){
   grid.append(tile);
  }
  tools.append(title,grid);main.append(tools,appCredit('dashboard-credit'));
+}
+const gamesToShow=[
+ {key:'math-battle',title:'Math Battle',copy:'Race to five correct answers or go solo for a quick arithmetic round.',label:'Play Math Battle',url:'./math-battle.html'},
+ {key:'word-sprint',title:'Word Sprint',copy:'Build words from a handful of letters before the clock runs out.'},
+ {key:'memory-match',title:'Memory Match',copy:'Flip the tiles and find matching pairs in as few moves as you can.'}
+];
+function gamingRoom(){
+ const head=elem('header','','hero brand-card dashboard-panel-hero gaming-room-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
+ brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
+ const title=elem('h1','Gaming Room');title.tabIndex=-1;
+ head.append(corner,elem('p','TAKE A BREAK','kicker'),title,elem('p','Quick games for a study break.'));
+ const grid=elem('div','','split dashboard-shortcuts gaming-room-cards');
+ for(const game of gamesToShow){
+  const card=elem('article','','box gaming-room-card');
+  card.append(elem('h2',game.title),elem('p',game.copy,'gaming-room-copy'));
+  card.append(game.url?mark(game.label,game.url,'btn'):elem('span','Coming Soon','gaming-room-soon'),shortcutArtwork(game.key));
+  grid.append(card);
+ }
+ const board=elem('section','','box gaming-room-board'),heading=elem('h2','Personal leaderboard');
+ heading.id='gaming-room-board-title';board.setAttribute('aria-labelledby',heading.id);board.append(heading);
+ let scores=[];
+ try{
+  const stored=JSON.parse(localStorage.getItem('math_battle_scores')||'[]');
+  if(Array.isArray(stored))scores=stored.filter(row=>row&&typeof row.name==='string'&&Number.isFinite(row.score)).slice(0,20);
+ }catch{}
+ if(scores.length){
+  const rows=elem('ol');for(const row of scores)rows.append(elem('li',row.name.slice(0,80)+' · '+row.score+' points'));board.append(rows);
+ }else board.append(elem('p','Play your first round to record a score.','gaming-room-copy'));
+ main.append(head,grid,board,appCredit('dashboard-credit'));
 }
 function dashboardPanel(view){
  const p=dashboardPanels[view],head=elem('header','','hero brand-card dashboard-panel-hero'),corner=elem('span','','maruty-corner'),brand=image('./maruty-account-mark.png');
@@ -442,25 +494,26 @@ function syncLanguageChrome(){
 }
 function render(){
  if(!profile)return;const view=current();
- if(typeof document.title==='string')document.title=isDashboardPanel(view)?dashboardPanels[view].title+' · M EDUWORLD':(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='purchase-history'?'Purchase History · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
+ if(typeof document.title==='string')document.title=isDashboardPanel(view)?dashboardPanels[view].title+' · M EDUWORLD':(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='purchase-history'?'Purchase History · ':view==='study'?'Study Tracker · ':view==='gaming-room'?'Gaming Room · ':'')+'M EDUWORLD';
  const keepDownloads=view==='downloads'&&main.querySelector('.folio-downloads');
  const keepStudy=view==='study'&&main.querySelector('.folio-study-room');
  const scope=view==='become-partner'?studentScope():null;
  const keepPartner=scope!==null&&scope===mountedPartnerScope;mountedPartnerScope=scope;
  if(!keepDownloads&&!keepStudy&&!keepPartner){stopClassroomAnimation();main.replaceChildren();}syncLanguageChrome();
- const isProfile=view==='profile',showMenuPageBack=isMenuPage(view),showDashboardBack=isDashboardPanel(view);
+ const isProfile=view==='profile',showMenuPageBack=isMenuPage(view),showDashboardBack=isDashboardPanel(view),isGaming=view==='gaming-room';
  const isSubject=view==='classroom'&&(classroomSearch().has('subject')||(extraClassroom()?.path.kind==='books'&&classroomSearch().has('book')));
  const isExplore=view==='library'&&!!exploreHeading(new URLSearchParams(librarySearch()).get('area'));
  $('page-back').hidden=!(view==='library'&&librarySearch()&&!isExplore);
  $('classroom-subject-back').hidden=!(isSubject||isExplore||showMenuPageBack||showDashboardBack);
  $('primary-top-actions').hidden=isProfile||view==='purchased';
  $('profile-settings').hidden=!isProfile;
- $('study-back').hidden=view!=='study';
- $('open-notifications').hidden=view==='study'||isSubject||isExplore||showMenuPageBack||showDashboardBack;$('open-menu').hidden=view==='study'||isSubject||isExplore||showMenuPageBack||showDashboardBack;
+ $('study-back').hidden=view!=='study'&&!isGaming;
+ $('open-notifications').hidden=isGaming||view==='study'||isSubject||isExplore||showMenuPageBack||showDashboardBack;$('open-menu').hidden=isGaming||view==='study'||isSubject||isExplore||showMenuPageBack||showDashboardBack;
  syncNoticeDot();
  if(view==='study'){if(!keepStudy)mountStudyRoom(main,{getClassroom:()=>({
   id:extraClassroom()?.id||primaryClassroomId,name:extraClassroom()?.name||'Main Classroom',subjects:makePath().subjects.map(x=>x.name)
  })});return;}
+ if(isGaming){gamingRoom();return;}
  if(showDashboardBack){dashboardPanel(view);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
  if(view==='purchased'||view==='purchase-history'){mountPurchased(main,elem,{history:view==='purchase-history',receiptIcon:()=>icon('history')});return;}
@@ -1234,7 +1287,7 @@ window.addEventListener('hashchange',()=>{
  const backToMenu=menuPageFromMenu===previousPage&&(location.hash||'#classroom')===menuPageOrigin;
  if(current()!==menuPageFromMenu)menuPageFromMenu='';
  lastNavigationHash=location.hash;
- render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):isDashboardPanel(current())?main.querySelector('h1'):main;if(isDashboardPanel(current())&&pageTarget)pageTarget.tabIndex=-1;pageTarget?.focus({preventScroll:true});window.scrollTo(0,0);
+ render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):(isDashboardPanel(current())||current()==='gaming-room')?main.querySelector('h1'):main;if((isDashboardPanel(current())||current()==='gaming-room')&&pageTarget)pageTarget.tabIndex=-1;pageTarget?.focus({preventScroll:true});window.scrollTo(0,0);
  if(backToMenu)menu(previousPage);
 });
 let legacySequence=0;

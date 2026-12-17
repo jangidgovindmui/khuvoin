@@ -25,7 +25,7 @@ export const isDashboardPanel=route=>Object.hasOwn(dashboardPanels,route);
 export const isMenuPage=route=>['subscriptions','become-partner','downloads','purchase-history'].includes(route);
 export function routeFor(hash){
  const route=String(hash||'').slice(1).split('?')[0];
- return primaryNavigation.some(row=>row[2]===route)||route==='study'||isMenuPage(route)||isDashboardPanel(route)?route:'classroom';
+ return primaryNavigation.some(row=>row[2]===route)||(route==='study'||route==='gaming-room')||isMenuPage(route)||isDashboardPanel(route)?route:'classroom';
 }
 
 const confirmedStates=new Set(['paid','captured','refunded','partially_refunded']);
