@@ -19,3 +19,17 @@ export function saveNoticePreferences(scope,data,getStorage=()=>window.localStor
 export function visibleNotices(notices,preferences){
  return (Array.isArray(notices)?notices:[]).filter(n=>n&&preferences?.[noticeType(n.category)]!==false);
 }
+
+const readKey=scope=>'m-eduworld:notice-read:v1:'+encodeURIComponent(scope);
+export function noticeReadId(n){
+ if(n.id)return 'id:'+n.id;
+ let hash=2166136261;
+ for(const c of JSON.stringify([n.title,n.text,n.href,n.updatedAt]))hash=Math.imul(hash^c.codePointAt(0),16777619);
+ return 'notice:'+(hash>>>0).toString(36);
+}
+export function loadNoticeReads(scope,getStorage=()=>window.localStorage){
+ try{const rows=JSON.parse(getStorage().getItem(readKey(scope)));return new Set(Array.isArray(rows)?rows.filter(x=>typeof x==='string'&&x.length<=230).slice(-500):[]);}catch{return new Set();}
+}
+export function saveNoticeReads(scope,ids,getStorage=()=>window.localStorage){
+ try{getStorage().setItem(readKey(scope),JSON.stringify([...ids].slice(-500)));return true;}catch{return false;}
+}

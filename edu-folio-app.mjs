@@ -2,7 +2,7 @@ import {prepareShareLogo,openDeviceShare,shareCopy} from './edu-share-app.mjs?v=
 import {profileDetails,buildProfileEditor} from './edu-profile-editor.mjs?v=public-179';
 import {loadReadingPreferences,saveReadingPreferences} from './edu-reading-preferences.mjs?v=3';
 import {mountDownloadSettings} from './edu-download-settings.mjs?v=1';
-import {noticeTypes,loadNoticePreferences,saveNoticePreferences,visibleNotices} from './edu-notification-preferences.mjs?v=1';
+import {noticeTypes,loadNoticePreferences,saveNoticePreferences,visibleNotices,noticeReadId,loadNoticeReads,saveNoticeReads} from './edu-notification-preferences.mjs?v=2';
 import {createAppLanguage,languageOptions} from './edu-app-language.mjs?v=4';
 import {mountPartner} from './edu-partner.mjs?v=8';
 import {mountSubscriptions} from './edu-subscriptions.mjs?v=3';
@@ -11,7 +11,7 @@ import {programmeTracks,programmeId} from './edu-uor-programmes.mjs?v=national-c
 import {examList} from './edu-government-exams.mjs?v=2';
 import {boardList} from './edu-school-boards.mjs';
 import {preferenceKey,restorePreference,subjectPreferences,changePreference} from './edu-classroom-preferences.mjs?v=1';
-import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased} from './edu-folio-navigation.mjs?v=17';
+import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased} from './edu-folio-navigation.mjs?v=purchase-history-1';
 import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=production-179';
 import {exploreHeading,exploreParent,universityEntries} from './edu-library-explore.mjs?v=179';
 import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs';
@@ -42,7 +42,7 @@ const menuInfoIcons=Object.freeze({
 const paths={'sound-on':'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10','sound-muted':'M4 9h4l5-4v14l-5-4H4zM16 10l5 5m0-5-5 5','switch-classroom':'M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4',theme:'M17.3 12.5A6.5 6.5 0 0 1 11.5 5a7 7 0 1 0 7.5 8.2 6.3 6.3 0 0 1-1.7-.7zM17 3v2m0 4v2m-4-4h2m4 0h2',share:'M8 11l8-4m-8 6 8 4M8 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0zm12-6a2 2 0 1 0-4 0 2 2 0 0 0 4 0zm0 12a2 2 0 1 0-4 0 2 2 0 0 0 4 0z',history:'M5 4h14v16l-2-1.5-2 1.5-3-1.5-3 1.5-2-1.5L5 20zM8 8h8m-8 4h8m-8 4h4',personalization:'M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4',classroom:'M4 5h16v13H4zM8 20h8M8 9h8m-8 4h5',dashboard:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',library:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',purchased:'M5 4h14v16l-2-1.5-2 1.5-3-1.5-3 1.5-2-1.5L5 20zM8 8h8m-8 4h8m-8 4h4',downloads:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',profile:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0',study:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v6l4 2',games:'M7 7h10q3 0 4 4l1 4q0 3-3 2l-3-3H8l-3 3q-3 1-3-2l1-4q1-4 4-4zm0 3v4m-2-2h4m7-2h1m2 3h1',edit:'M4 16.5V20h3.5L19 8.5 15.5 5zM13.5 7l3.5 3.5m-1.5-5 1.3-1.3a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8.5'};
 const edit='./account.html?view=profile&return=folio-profile';
 let menuPageOrigin='#classroom',menuPageFromMenu='',lastNavigationHash=location.hash;
-let profile=null,content=null,seen=false,adIndex=0,legacyCloud=[],legacyPending=false;
+let profile=null,content=null,adIndex=0,legacyCloud=[],legacyPending=false;
 const staticRows=()=>typeof resourcesData==='undefined'?[]:resourcesData;
 const mergedLegacy=()=>mergeLegacyRows(staticRows(),legacyCloud);
 const studentScope=()=>{const own=window.eduFolioSession?.own();return own?.uid||own?.email?.trim().toLowerCase()||'private-preview';};
@@ -60,7 +60,7 @@ function icon(k){
 }
 const button=(label,fn,cls='btn out')=>{const e=elem('button',label,cls);e.type='button';e.addEventListener('click',fn);return e};
 function navLink([label,url,key]){
- const a=link('',url,'nav-link');a.append(icon(key),elem('span',uiText(label)));if(key===current())a.setAttribute('aria-current','page');return a;
+ const a=link('',url,'nav-link');a.append(icon(key==='purchase-history'?'history':key),elem('span',uiText(label)));if(key===current())a.setAttribute('aria-current','page');return a;
 }
 function card(title,desc,url,key='library',art=''){
  const a=link('',url,'card');if(art){const i=image(art,'folio-card-art');a.append(i);}
@@ -349,19 +349,29 @@ function profilePage(){
  }
  box.append(fields);main.append(box);
 }
-const bellNotices=()=>visibleNotices(content?.notices,loadNoticePreferences(studentScope()));
-const syncNoticeDot=()=>$('notification-dot').hidden=seen||bellNotices().length===0;
+const demoBell=new URLSearchParams(location.search).get('demo-notifications')==='1';
+const demoBellRows=[['Classroom welcome','This is an example of a classroom announcement.','announcement'],['New practice notes','This is an example of a study-material notification.','notes'],['Exam alert example','This example is not an actual exam notice.','exam'],['Study tip','Open your class notes before starting a practice session.','announcement'],['Syllabus example','This is an example of a syllabus update.','notes'],['Exam reminder example','No real event or deadline is attached to this example.','exam'],['Library example','This example shows how library updates appear here.','notes'],['Practice reminder','This is a sample reminder to review your notes.','announcement']].map(([title,text,category],i)=>({id:'demo-'+i,title,text,category}));
+let bellReadScope='',bellReadIds=new Set(),stopViewingNotices=()=>{};
+const bellScope=()=>studentScope()+(demoBell?'|notice-demo':'');
+function bellReads(){const scope=bellScope();if(scope!==bellReadScope){bellReadScope=scope;bellReadIds=loadNoticeReads(scope);}return bellReadIds;}
+const bellNotices=()=>visibleNotices(demoBell?demoBellRows:content?.notices,loadNoticePreferences(studentScope()));
+function syncNoticeDot(){
+ const reads=bellReads(),count=bellNotices().filter(n=>!reads.has(noticeReadId(n))).length,badge=$('notification-dot'),bell=$('open-notifications');
+ badge.textContent=count>99?'99+':String(count);badge.hidden=!count;badge.setAttribute('aria-hidden','true');
+ const title=uiText('Notifications')+(count?' ('+count+' unread)':'');bell.setAttribute('aria-label',title);bell.title=title;
+}
 let mountedPartnerScope=null;
 function syncLanguageChrome(){
  document.documentElement.lang=appLanguage.value;
  $('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
  for(const [id,label] of [['open-menu','Open menu'],['open-notifications','Notifications'],['profile-settings','Settings'],['classroom-subject-back','Go back'],['page-back','Go back']]){
-  $(id).setAttribute('aria-label',uiText(label));$(id).title=uiText(label);
+  const name=id==='classroom-subject-back'&&['downloads','purchase-history'].includes(current())?'Back to Menu':label;
+  $(id).setAttribute('aria-label',uiText(name));$(id).title=uiText(name);
  }
 }
 function render(){
  if(!profile)return;const view=current();
- if(typeof document.title==='string')document.title=(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
+ if(typeof document.title==='string')document.title=(view==='become-partner'?'Become Partner · ':view==='subscriptions'?'Subscriptions · ':view==='library'?'Library · ':view==='downloads'?'Downloads · ':view==='purchased'?'Purchased · ':view==='purchase-history'?'Purchase History · ':view==='study'?'Study Tracker · ':'')+'M EDUWORLD';
  const keepDownloads=view==='downloads'&&main.querySelector('.folio-downloads');
  const keepStudy=view==='study'&&main.querySelector('.folio-study-room');
  const scope=view==='become-partner'?studentScope():null;
@@ -372,14 +382,14 @@ function render(){
  const isExplore=view==='library'&&!!exploreHeading(new URLSearchParams(librarySearch()).get('area'));
  $('page-back').hidden=!(view==='library'&&librarySearch()&&!isExplore);
  $('classroom-subject-back').hidden=!(isSubject||isExplore||showMenuPageBack);
- $('primary-top-actions').hidden=isProfile||view==='downloads'||view==='purchased';
+ $('primary-top-actions').hidden=isProfile||view==='purchased';
  $('profile-settings').hidden=!isProfile;
  $('study-back').hidden=view!=='study';
  $('open-notifications').hidden=view==='study'||isSubject||isExplore||showMenuPageBack;$('open-menu').hidden=view==='study'||isSubject||isExplore||showMenuPageBack;
  syncNoticeDot();
  if(view==='study'){if(!keepStudy)mountStudyRoom(main);return;}
  if(view==='downloads'){if(!keepDownloads)mountDownloads(main);return;}
- if(view==='purchased'){mountPurchased(main,elem);return;}
+ if(view==='purchased'||view==='purchase-history'){mountPurchased(main,elem,{history:view==='purchase-history'});return;}
  if(view==='become-partner'){
   if(!keepPartner)mountPartner(main,{elem,scope,storage:()=>window.localStorage});
   return;
@@ -635,7 +645,29 @@ function deleteClassroomPanel(id,fromMenu=false){
  actions.append(cancel,confirm);showPanel('Delete Classroom',[group]);panel.classList.add('delete-classroom-panel');if(fromMenu)panel.classList.add('switch-from-menu');
  $('close-panel').setAttribute('aria-label','Back to Switch Classroom');cancel.focus({preventScroll:true});
 }
-function alphabeticalClassroomPicker(select,heading,placeholder,choices){
+function classroomChoiceMatches(choice,query){
+ const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase('en-IN').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const compact=value=>normalize(value).replace(/\s+/g,'');
+ const q=normalize(query);if(!q)return true;
+ const terms=[choice[1],...(choice[2]||[])].map(normalize).filter(Boolean);
+ return terms.some(term=>compact(term)===compact(q)||(q.length>3&&term.includes(q)))||
+  q.split(' ').every(part=>terms.some(term=>term.split(' ').some(token=>token.startsWith(part))));
+}
+const classroomDegreeAliases={
+ ba:'Bachelor of Arts',ma:'Master of Arts',bsc:'Bachelor of Science',msc:'Master of Science',
+ bcom:'Bachelor of Commerce',mcom:'Master of Commerce',bca:'Bachelor of Computer Applications',mca:'Master of Computer Applications',
+ bba:'Bachelor of Business Administration',mba:'Master of Business Administration',
+ btech:'Bachelor of Technology',mtech:'Master of Technology',bed:'Bachelor of Education',med:'Master of Education',
+ llb:'Bachelor of Laws',llm:'Master of Laws',bpharm:'Bachelor of Pharmacy',mpharm:'Master of Pharmacy',
+ be:'Bachelor of Engineering',me:'Master of Engineering',bdes:'Bachelor of Design',mdes:'Master of Design',
+ bped:'Bachelor of Physical Education',mped:'Master of Physical Education'
+};
+function classroomCourseAliases(degree,variant){
+ const code=String(degree).split(/[·(]/)[0].toLowerCase().replace(/[^a-z0-9]/g,'');
+ const words=String(degree).match(/[\p{L}\p{N}]+/gu)||[];
+ return [degree,variant,code,classroomDegreeAliases[code],words.filter(w=>!/^of$/i.test(w)).map(w=>w[0]).join('')];
+}
+function alphabeticalClassroomPicker(select,heading,placeholder,choices,search){
  const picker=elem('details','','classroom-az-picker'),summary=elem('summary','','classroom-az-summary');
  const selected=elem('span',placeholder,'classroom-az-value'),mark=elem('span','✓','classroom-az-tick');
  mark.hidden=true;mark.setAttribute('aria-hidden','true');
@@ -643,7 +675,8 @@ function alphabeticalClassroomPicker(select,heading,placeholder,choices){
  summary.setAttribute('aria-label',heading+': '+placeholder);
  const columns=elem('div','','classroom-az-columns'),index=elem('nav','','classroom-az-index'),list=elem('div','','classroom-az-list');
  index.setAttribute('aria-label','Jump to a letter for '+heading);
- const groups=new Map(classroomAlphabet.map(letter=>[letter,[]])),links=new Map();
+ const groups=new Map(classroomAlphabet.map(letter=>[letter,[]])),links=new Map(),sections=[];
+ const empty=elem('p','No matching options.','classroom-search-empty');empty.hidden=true;empty.setAttribute('role','status');
  for(const choice of choices)groups.get(classroomLetter(choice[1])).push(choice);
  for(const letter of classroomAlphabet){
   const group=groups.get(letter),head=group.length?elem('h4',letter,'classroom-az-heading'):null;
@@ -655,24 +688,43 @@ function alphabeticalClassroomPicker(select,heading,placeholder,choices){
   },'classroom-az-letter');
   jump.disabled=!head;jump.setAttribute('aria-label',letter==='#'?'Numbers and symbols':'Names starting with '+letter);
   index.append(jump);if(!head)continue;
-  list.append(head);
-  for(const [value,title] of group){
+  const options=[];sections.push({head,jump,options});list.append(head);
+  for(const choice of group){
+   const [value,title]=choice;
    const row=button('',()=>{
     const changed=select.value!==value;
     select.value=value;
     selected.textContent=title;summary.setAttribute('aria-label',heading+': '+title);mark.hidden=false;
     for(const [key,b] of links)b.setAttribute('aria-pressed',String(key===value));
-    picker.open=false;summary.focus({preventScroll:true});
+    picker.open=false;if(search)search.reset();summary.focus({preventScroll:true});
     if(changed)select.dispatchEvent(new Event('change',{bubbles:true}));
    },'classroom-az-option');
    row.setAttribute('aria-pressed','false');
    const tick=elem('span','✓','classroom-az-tick');tick.setAttribute('aria-hidden','true');
-   row.append(elem('span',title),tick);links.set(value,row);list.append(row);
+   row.append(elem('span',title),tick);links.set(value,row);options.push({choice,row});list.append(row);
   }
  }
- columns.append(index,list);picker.append(columns);
+ list.append(empty);columns.append(index,list);picker.append(columns);
+ if(search){
+  search.input.addEventListener('input',()=>{
+   let shown=0;
+   for(const {head,jump,options} of sections){
+    let n=0;
+    for(const {choice,row} of options){
+     row.hidden=!classroomChoiceMatches(choice,search.input.value);if(!row.hidden)n++;
+    }
+    head.hidden=!n;jump.disabled=!n;shown+=n;jump.removeAttribute('aria-current');
+   }
+   list.scrollTop=0;empty.hidden=Boolean(shown);
+  });
+  search.toggle.addEventListener('click',()=>{
+   if(!search.input.hidden){search.reset();summary.focus({preventScroll:true});return;}
+   search.input.hidden=false;search.toggle.setAttribute('aria-expanded','true');
+   picker.open=true;search.input.focus({preventScroll:true});
+  });
+ }
  picker.addEventListener('toggle',()=>{
-  if(picker.open)for(const other of picker.closest('form').querySelectorAll('details.classroom-az-picker[open]'))if(other!==picker)other.open=false;
+  if(picker.open)for(const other of picker.closest('form')?.querySelectorAll('details.classroom-az-picker[open]')||[])if(other!==picker)other.open=false;
  });
  picker.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&picker.open){
@@ -686,7 +738,7 @@ function addClassroomPanel(fromMenu=false){
  const form=elem('form','','classroom-add-form'),fields=elem('div'),status=elem('p','','muted');
  status.setAttribute('role','status');
  const sortLabels=new Intl.Collator('en-IN',{numeric:true,sensitivity:'base'});
- const select=(text,placeholder,options,where=fields,keepOrder=false)=>{
+ const select=(text,placeholder,options,where=fields,keepOrder=false,searchKind='')=>{
   const label=elem(keepOrder?'label':'div','','classroom-select-field classroom-select-headed'+(keepOrder?'':' classroom-indexed-field')),pick=elem('select');
   pick.required=keepOrder;pick.hidden=!keepOrder;
   const hint=elem('option',placeholder);
@@ -695,11 +747,31 @@ function addClassroomPanel(fromMenu=false){
   for(const [value,title] of choices){
    const option=elem('option',title);option.value=value;pick.append(option);
   }
-  label.append(elem('span',text,'classroom-select-label'),pick);
-  if(!keepOrder)label.append(alphabeticalClassroomPicker(pick,text,placeholder,choices));
+  const caption=elem('span',text,'classroom-select-label');
+  let search=null;
+  if(searchKind){
+   caption.classList.add('classroom-select-search-head');
+   const input=elem('input','','classroom-choice-search');
+   input.type='search';input.hidden=true;input.autocomplete='off';input.placeholder='Search '+searchKind;
+   input.setAttribute('aria-label','Search '+searchKind);
+   input.id='classroom-'+searchKind+'-search';
+   const toggle=button('',()=>{},'classroom-choice-search-button');
+   toggle.setAttribute('aria-label','Search '+searchKind);toggle.setAttribute('aria-controls',input.id);
+   toggle.setAttribute('aria-expanded','false');
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');
+   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+   path.setAttribute('d','m20 20-4.4-4.4M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z');svg.append(path);toggle.append(svg);
+   caption.replaceChildren(elem('span',text),input,toggle);
+   search={input,toggle,reset(){
+    input.value='';input.hidden=true;toggle.setAttribute('aria-expanded','false');
+    input.dispatchEvent(new Event('input'));
+   }};
+  }
+  label.append(caption,pick);
+  if(!keepOrder)label.append(alphabeticalClassroomPicker(pick,text,placeholder,choices,search));
   where.append(label);return pick;
  };
- const name=elem('input');name.maxLength=60;name.required=true;name.placeholder='e.g. College or SSC Prep';
+ const name=elem('input');name.className='classroom-name-input';name.maxLength=60;name.required=true;name.autofocus=true;name.placeholder='e.g. College or SSC Prep';
  name.addEventListener('input',()=>name.setCustomValidity(''));
  const nameLabel=elem('label','Classroom name');nameLabel.append(name);form.append(nameLabel);
  const category=select('Choose a type','Select a classroom type',classroomTypes,form);
@@ -708,20 +780,24 @@ function addClassroomPanel(fromMenu=false){
   fields.replaceChildren();status.textContent='';build=()=>null;
   if(category.value==='college'){
    const campuses=universityEntries([]).filter(row=>programmeTracks(row.name).length||row.name==='University of Rajasthan');
-   const campus=select('Choose a university','Select a university',campuses.map(row=>[row.name,row.name]));
+   const campus=select('Choose a university','Select a university',campuses.map(row=>{
+    const words=row.name.match(/[\p{L}\p{N}]+/gu)||[];
+    const abbreviations=[words,words.filter(word=>!/^(of|and|the|in|for)$/i.test(word))].map(list=>list.map(word=>word[0]).join(''));
+    return [row.name,row.name,[...(Array.isArray(row.aliases)?row.aliases:[row.aliases]),row.city,row.state,...abbreviations]];
+   }),fields,false,'university');
    const specific=elem('div');fields.append(specific);
    campus.addEventListener('change',()=>{
     specific.replaceChildren();build=()=>null;if(!campus.value)return;
     const tracks=programmeTracks(campus.value);
-    const options=tracks.map(row=>[JSON.stringify([row.course,programmeId(row)]),[row.course,row.variant].filter(Boolean).join(' · ')]);
-    if(campus.value==='University of Rajasthan')options.unshift([JSON.stringify(['B.Sc','']),'B.Sc.']);
-    const course=select('Choose a course','Select a course',options,specific),periodBox=elem('div');specific.append(periodBox);
+    const options=tracks.map(row=>[JSON.stringify([row.course,programmeId(row)]),[row.course,row.variant].filter(Boolean).join(' · '),classroomCourseAliases(row.course,row.variant)]);
+    if(campus.value==='University of Rajasthan')options.unshift([JSON.stringify(['B.Sc','']),'B.Sc.',classroomCourseAliases('B.Sc','')]);
+    const course=select('Choose a course','Select a course',options,specific,false,'course'),periodBox=elem('div');specific.append(periodBox);
     course.addEventListener('change',()=>{
      periodBox.replaceChildren();build=()=>null;if(!course.value)return;
      const [degree,variant]=JSON.parse(course.value),track=tracks.find(t=>t.course===degree&&programmeId(t)===variant);
      const fromSource=Object.keys(track?.terms||{}).filter(period=>/^(Semester|Year) (?:[1-9]|1[0-2])$/.test(period));
      const periods=fromSource.length?fromSource:campus.value==='University of Rajasthan'&&degree==='B.Sc'&&!variant?Array.from({length:6},(_,i)=>'Semester '+(i+1)):[...Array.from({length:12},(_,i)=>'Semester '+(i+1)),...Array.from({length:6},(_,i)=>'Year '+(i+1))];
-     const period=select('Choose a semester or year','Select your study period',[...periods].sort(sortLabels.compare).map(t=>[t,t]),periodBox,true);
+     const period=select('Choose a semester or year','Select your study period',periods.map(t=>[t,t]),periodBox);
      if(!fromSource.length&&variant)periodBox.append(elem('p','Select your own study period. Course material appears only where available.','muted'));
      build=()=>period.value?{kind:'college',university:campus.value,course:degree,programme:variant,[period.value.startsWith('Year')?'year':'semester']:Number(period.value.split(' ')[1])}:null;
     });
@@ -740,9 +816,10 @@ function addClassroomPanel(fromMenu=false){
   }
  });
  form.append(fields,status);
- const submit=elem('button','Add Classroom','classroom-add-button');submit.type='submit';form.append(submit);
- form.addEventListener('submit',event=>{
-  event.preventDefault();const title=name.value.trim();
+ const actions=elem('div','','classroom-add-actions');
+ const close=button('Close',()=>switchClassroomPanel('',fromMenu),'classroom-add-close');
+ const submit=button('Add Classroom',()=>{
+  const title=name.value.trim();
   if(!title){name.setCustomValidity('Enter a classroom name.');name.reportValidity();name.focus();status.textContent='Enter a classroom name.';return;}
   const path=build();
   if(!path){status.textContent='Choose a complete study path.';return;}
@@ -750,9 +827,12 @@ function addClassroomPanel(fromMenu=false){
   const next=addClassroom(classrooms,{id,name:title,path});
   if(!next){status.textContent='You can save up to five classrooms.';return;}
   openClassroom(next,status);
- });
+ },'classroom-add-button classroom-add-confirm');
+ actions.append(close,submit);form.append(actions);
+ form.addEventListener('submit',event=>event.preventDefault());
  showPanel('Add Classroom',[form]);
  panel.classList.add('add-classroom-panel');if(fromMenu)panel.classList.add('switch-from-menu');$('close-panel').setAttribute('aria-label','Back to Switch Classroom');
+ name.focus({preventScroll:true});
 }
 
 const localClassroomPrefs=new Map();
@@ -802,12 +882,15 @@ function personalizationPanel(){
   list.replaceChildren(...controls);
  }
  paint();
- group.append(button('Restore defaults',()=>{
+ const preferenceFooter=elem('div','','classroom-pref-footer');
+ const restoreDefaults=button('Restore defaults',()=>{
   const key=classroomPrefsKey(path);localClassroomPrefs.set(key,'{}');
   let saved=true;try{localStorage.removeItem(key);}catch{saved=false;}
   if(current()==='classroom')render();
   paint();status.textContent=saved?'Default order and visibility restored.':'Restored for this visit only; device storage is unavailable.';
- },'edu-control'));
+ },'btn classroom-pref-restore');
+ const done=button('Done',()=>menu('personalization'),'btn classroom-pref-done');
+ preferenceFooter.append(restoreDefaults,done);group.append(preferenceFooter);
  showPanel('Personalize',[group]);
  $('panel-title').prepend(icon('personalization'));
  panel.classList.add('classroom-preference-panel');
@@ -872,107 +955,68 @@ function helpPanel(){
   elem('p','Send us your question by email or WhatsApp. The admin handles replies directly, so please allow some time for a response.','help-contact-note'));
  area.append(contacts);
 
- const feedback=elem('details','','help-box help-feedback');
- feedback.append(elem('summary','Write feedback'));
+ const feedback=elem('section','','help-box help-feedback');
  const form=elem('form','','help-feedback-form'),message=elem('textarea'),status=elem('p','','help-feedback-status'),preview=elem('textarea');
- const issueTypes=new Map([
-  ['syllabus','Incorrect syllabus or subject'],['link','Broken link'],['app','App problem'],
-  ['account','Account or sign-in'],['request','Request study material'],
-  ['suggestion','Feature suggestion'],['experience','Design or accessibility'],['other','Other feedback']
- ]);
- let category='',rating=0;
- const ratings=['','Poor','Fair','Okay','Good','Excellent'];
- const key='medu.feedback-draft.v1:'+JSON.stringify(studentScope());
+ const scope=JSON.stringify(studentScope()),draftKey='medu.feedback-draft.v1:'+scope,ratingKey='medu.feedback-rating.v2:'+scope;
+ const ratings=['','Very poor','Poor','Fair','Okay','Good','Very good','Excellent'];
+ let savedRating=0,rating=0;
  try{
-  const draft=JSON.parse(localStorage.getItem(key));
-  if(issueTypes.has(draft?.category)){category=draft.category;if(typeof draft.message==='string')message.value=draft.message.slice(0,1200);}
-  if(Number.isInteger(draft?.rating)&&draft.rating>=1&&draft.rating<=5)rating=draft.rating;
+  const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.message==='string')message.value=draft.message.slice(0,1200);
+  const stored=JSON.parse(localStorage.getItem(ratingKey));if(Number.isInteger(stored)&&stored>=1&&stored<=7)savedRating=rating=stored;
  }catch{}
-
- const categoryRow=elem('div','','help-category-row'), categoryLabel=elem('span','Category','help-category-label');
- const picker=elem('details','','preview-profile-picker help-category-picker');
- const trigger=elem('summary','','preview-profile-picker-current help-category-trigger'), categoryValue=elem('span'), chevron=elem('span','','reader-preference-chevron');
- chevron.setAttribute('aria-hidden','true');trigger.append(categoryValue,chevron);
- const menu=elem('div','','preview-profile-picker-menu'), choices=elem('div','','preview-profile-picker-list');
- const heading=elem('p','Choose a category','preview-profile-picker-heading');
- choices.setAttribute('role','group');choices.setAttribute('aria-label','Feedback categories');
- menu.append(heading,choices);picker.append(trigger,menu);categoryRow.append(categoryLabel,picker);
- const rows=new Map();
- function drawCategory(){
-  categoryValue.textContent=issueTypes.get(category)||'Choose a category';
-  trigger.setAttribute('aria-label','Category: '+categoryValue.textContent);
-  for(const [id,row] of rows)row.setAttribute('aria-pressed',String(id===category));
- }
- for(const [id,title] of issueTypes){
-  const row=button('',()=>{category=id;drawCategory();picker.open=false;trigger.focus({preventScroll:true});},'preview-profile-picker-option');
-  const dot=elem('span','','help-category-dot');dot.setAttribute('aria-hidden','true');
-  row.append(elem('span',title),dot);choices.append(row);rows.set(id,row);
- }
- drawCategory();
- picker.addEventListener('toggle',()=>{
-  if(!picker.open)return;
-  const bounds=trigger.getBoundingClientRect(),outer=picker.closest('dialog')?.getBoundingClientRect();
-  const bottom=Math.min(window.innerHeight,outer?.bottom??window.innerHeight);
-  const top=Math.max(0,outer?.top??0),above=bounds.top-top,below=bottom-bounds.bottom;
-  const up=below<170&&above>below;
-  menu.dataset.side=up?'up':'down';
-  menu.style.maxBlockSize=Math.max(72,Math.min(215,(up?above:below)-8))+'px';
- });
- picker.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&picker.open){event.preventDefault();event.stopPropagation();picker.open=false;trigger.focus({preventScroll:true});}
- });
- picker.addEventListener('focusout',event=>{if(picker.open&&event.relatedTarget&&!picker.contains(event.relatedTarget))picker.open=false;});
- area.addEventListener('click',event=>{if(picker.open&&!picker.contains(event.target))picker.open=false;});
- feedback.addEventListener('toggle',()=>{if(!feedback.open)picker.open=false;});
-
- const ratingGroup=elem('fieldset','','help-rating'), stars=elem('div','','help-rating-stars'), ratingLabel=elem('p','','help-rating-label');
- const starRows=[];
+ const ratingGroup=elem('fieldset','','help-rating'),stars=elem('div','','help-rating-stars');
+ const ratingLabel=elem('p','','help-rating-label'),ratingStatus=elem('p','','help-rating-status'),starRows=[];
  function drawStars(){
-  ratingLabel.textContent=rating?rating+' of 5 · '+ratings[rating]:'No rating selected';
-  for(const [value,input,label] of starRows){input.checked=value===rating;label.dataset.filled=String(value<=rating);}
+  ratingLabel.textContent=rating?rating+' of 7 · '+ratings[rating]:'No rating selected';
+  for(const [value,input,label,symbol] of starRows){const filled=value<=rating;input.checked=value===rating;label.dataset.filled=String(filled);symbol.textContent=filled?'★':'☆';}
  }
- for(let value=1;value<=5;value++){
-  const label=elem('label','','help-rating-star'), input=elem('input'), symbol=elem('span','★');
-  input.type='radio';input.name='help-experience-rating';input.value=String(value);
-  input.setAttribute('aria-label',value+(value===1?' star':' stars')+' · '+ratings[value]);
-  symbol.setAttribute('aria-hidden','true');
-  input.addEventListener('change',()=>{rating=value;drawStars();});
-  label.append(input,symbol);stars.append(label);starRows.push([value,input,label]);
+ for(let value=1;value<=7;value++){
+  const label=elem('label','','help-rating-star'),input=elem('input'),symbol=elem('span');
+  input.type='radio';input.name='help-experience-rating';input.value=String(value);input.setAttribute('aria-label',value+' of 7 stars · '+ratings[value]);
+  symbol.setAttribute('aria-hidden','true');input.addEventListener('change',()=>{rating=value;ratingStatus.textContent='';drawStars();});
+  label.append(input,symbol);stars.append(label);starRows.push([value,input,label,symbol]);
  }
- ratingLabel.setAttribute('role','status');
- ratingGroup.append(elem('legend','Rate your app experience (optional)'),stars,ratingLabel);drawStars();
-
+ ratingLabel.setAttribute('role','status');ratingStatus.setAttribute('role','status');
+ const ratingActions=elem('div','','reader-actions help-rating-actions');
+ const skipRating=button('Not now',()=>{rating=savedRating;drawStars();ratingStatus.textContent='';message.focus();},'btn help-rating-skip');
+ const saveRating=button('Save rating',()=>{
+  if(!rating){ratingStatus.textContent='Choose a star first.';starRows[0][1].focus();return;}
+  try{localStorage.setItem(ratingKey,JSON.stringify(rating));savedRating=rating;ratingStatus.textContent='Rating saved on this device. Nothing was sent.';}
+  catch{ratingStatus.textContent='This browser could not save the rating.';}
+ },'btn help-rating-save');
+ ratingActions.append(skipRating,saveRating);
+ ratingGroup.append(elem('legend','Rate your app experience'),stars,ratingLabel,ratingActions,ratingStatus);drawStars();
  message.required=true;message.maxLength=1200;message.rows=4;message.placeholder='What happened? Include a course or page name if useful.';
- const messageLabel=elem('label','What would you like us to know?');messageLabel.append(message);
- status.setAttribute('role','status');preview.hidden=true;preview.readOnly=true;preview.rows=3;
- preview.setAttribute('aria-label','Feedback text to copy');
- function getDraft(){
-  const value=message.value.trim().slice(0,1200);
-  if(!issueTypes.has(category)||!value){status.textContent='Choose a category and describe the issue.';(!category?trigger:message).focus();return null;}
-  return {category,message:value,rating};
- }
+ const messageLabel=elem('label','Write your feedback','help-feedback-message');messageLabel.append(message);
+ status.setAttribute('role','status');preview.hidden=true;preview.readOnly=true;preview.rows=3;preview.setAttribute('aria-label','Feedback text to copy');
+ function getMessage(){const value=message.value.trim().slice(0,1200);if(!value){status.textContent='Write your feedback first.';message.focus();return '';}return value;}
  const save=elem('button','Save draft','btn');save.type='submit';
  const copy=button('Copy feedback',async()=>{
-  const draft=getDraft();if(!draft)return;
-  const line=String.fromCharCode(10);
-  const info=draft.rating?line+'App experience: '+draft.rating+'/5 ('+ratings[draft.rating]+')':'';
-  const text='M EDUWORLD feedback · '+issueTypes.get(draft.category)+info+line+line+draft.message;
+  const value=getMessage();if(!value)return;
+  const line=String.fromCharCode(10),info=savedRating?line+'App experience: '+savedRating+'/7 ('+ratings[savedRating]+')':'';
+  const text='M EDUWORLD feedback'+info+line+line+value;
   try{await navigator.clipboard.writeText(text);status.textContent='Copied. Nothing was sent.';}
   catch{preview.value=text;preview.hidden=false;preview.focus();preview.select();status.textContent='Copy the selected text. Nothing was sent.';}
  },'btn out');
  form.addEventListener('submit',event=>{
-  event.preventDefault();const draft=getDraft();if(!draft)return;
-  try{localStorage.setItem(key,JSON.stringify(draft));status.textContent='Draft saved on this device. Nothing was sent.';}
-  catch{status.textContent='This browser could not save the draft. You can still copy it.';}
+  event.preventDefault();const value=getMessage();if(!value)return;
+  try{localStorage.setItem(draftKey,JSON.stringify({message:value}));status.textContent='Draft saved on this device. Nothing was sent.';}
+  catch{status.textContent='This browser could not save the draft.';}
  });
  const actions=elem('div','','reader-actions');actions.append(save,copy);
- form.append(elem('p','Save or copy your feedback on this device, then send it through Email or WhatsApp. Don’t include passwords or payment details.'),categoryRow,ratingGroup,messageLabel,actions,status,preview);
- feedback.append(form);area.append(feedback);
+ form.append(messageLabel,elem('p','Save or copy your feedback on this device, then send it through Email or WhatsApp. Don’t include passwords or payment details.'),actions,status,preview);
+ feedback.append(ratingGroup,form);area.append(feedback);
  infoPanel('help','Help & Feedback',[area]);
 }
 function termsPanel(){
  const area=elem('section','','menu-info-content');
- area.append(elem('p','Terms and Conditions have not been published yet.'));
+ area.append(elem('p','M EDUWORLD by Maruty Techs is a study aid. These terms explain what to expect when using the app.'));
+ for(const [label,copy] of [
+  ['Study material and accuracy','We check material against available sources where we can. Material may still contain errors or be incomplete or out of date. Check the current syllabus, exam dates, eligibility and other official requirements with the relevant institution. We do not guarantee exam results.'],
+  ['Sources and permissions','Third-party materials remain subject to their original rights and permissions. A link to a university, board, publisher or exam website does not mean it endorses M EDUWORLD. Use materials only as permitted by the source or applicable law.'],
+  ['Paid access','If a paid item is available, review its price and access period before buying. These terms do not change existing purchases or limit rights you have under applicable law.'],
+  ['Questions and corrections','If a material is incorrect, out of date or should not be listed, use Help & Feedback and include the material title and source link if available.']
+ ])area.append(elem('h3',label),elem('p',copy));
  const sources=elem('section','','menu-sources');
  sources.append(elem('h3','Sources and credits'),elem('p','Use the official links on university, board and exam listings. For books, open the publisher listing from the book’s details.'));
  for(const [name,href] of [
@@ -1018,16 +1062,41 @@ function menu(returnKey=''){
  else $('panel-content').children[menuNavigation.findIndex(row=>row[2]===(returnKey||'personalization'))]?.focus({preventScroll:true});
 }
 function alerts(){
- $('panel-title').textContent=uiText('Notifications');panel.className='notifications-panel';
- const footer=elem('div'),list=elem('div'),notices=bellNotices();
- if(!content){list.append(loading('Loading notifications…'));}
- else if(!notices.length)list.append(elem('p',content.available?'No notifications for the types you selected.':'Notifications are temporarily unavailable.'));
- else{
-  footer.append(button('Mark all as read',()=>{seen=true;$('notification-dot').hidden=true;panel.close();}));
-  for(const n of notices){const row=elem('div','','alert-item');row.append(elem('span',seen?'':'●','alert-state'),n.href?external(n.title,n.href):elem('strong',n.title));row.append(elem('small',n.text));list.append(row);}
+ stopViewingNotices();
+ $('panel-title').textContent=uiText('Notifications');panel.className='notifications-panel';$('close-panel').setAttribute('aria-label',uiText('Close'));
+ const scope=bellScope(),reads=bellReads(),notices=bellNotices(),bar=elem('div','','notifications-toolbar'),count=elem('span','','notifications-count'),list=elem('div','','notifications-list');
+ count.setAttribute('role','status');list.setAttribute('role','region');list.setAttribute('aria-label','Notification list');list.tabIndex=0;
+ const rows=new Map(),timers=new Map(),active=()=>panel.open&&panel.contains(list)&&bellScope()===scope;
+ const refresh=()=>{
+  let unread=0;
+  for(const [id,entries] of rows){const read=reads.has(id);for(const {row,tick} of entries){row.dataset.unread=String(!read);tick.textContent=read?'✓':'●';tick.setAttribute('aria-label',read?'Read':'Unread');}if(!read)unread+=entries.length;}
+  count.textContent=unread?unread+' unread':notices.length?'All caught up':'No notifications';markAll.disabled=!unread;syncNoticeDot();
+ };
+ const mark=(ids)=>{if(!active())return;for(const id of ids)reads.add(id);saveNoticeReads(scope,reads);refresh();};
+ const markAll=button('Mark all as read',()=>mark(rows.keys()),'btn notifications-mark-all');
+ bar.append(count,markAll);
+ if(demoBell)bar.prepend(elem('span','Demo','notifications-demo-label'));
+ if(!demoBell&&!content)list.append(loading('Loading notifications…'));
+ else if(!notices.length)list.append(elem('p',demoBell||content.available?'No notifications for the types you selected.':'Notifications are temporarily unavailable.','notifications-empty'));
+ for(const n of notices){
+  const id=noticeReadId(n),row=elem('article','','alert-item'),tick=elem('span','','alert-state'),body=elem('div','','alert-body');
+  tick.setAttribute('role','img');body.append(n.href?external(n.title,n.href):elem('strong',n.title),elem('p',n.text));row.append(tick,body);list.append(row);
+  if(!rows.has(id))rows.set(id,[]);rows.get(id).push({row,tick});row.addEventListener('click',()=>mark([id]));
  }
- $('panel-content').replaceChildren(footer,list);panel.showModal();
+ $('panel-content').replaceChildren(bar,list);if(!panel.open)panel.showModal();refresh();
+ if(typeof IntersectionObserver==='function'){
+  const byRow=new Map([...rows].flatMap(([id,entries])=>entries.map(({row})=>[row,id])));
+  const observer=new IntersectionObserver(entries=>{for(const e of entries){
+   if(timers.has(e.target)){clearTimeout(timers.get(e.target));timers.delete(e.target);}
+   const id=byRow.get(e.target);
+   if(!active()||reads.has(id)||!e.isIntersecting||e.intersectionRect.height<Math.min(48,e.boundingClientRect.height*.45))continue;
+   timers.set(e.target,setTimeout(()=>{timers.delete(e.target);if(active()&&!document.hidden&&!reads.has(id))mark([id]);},550));
+  }},{root:list,threshold:[0,.1,.25,.45,.6,.8,1]});
+  for(const [row,id] of byRow)if(!reads.has(id))observer.observe(row);
+  stopViewingNotices=()=>{observer.disconnect();for(const t of timers.values())clearTimeout(t);timers.clear();stopViewingNotices=()=>{};};
+ }
 }
+panel.addEventListener('close',()=>stopViewingNotices());
 $('profile-settings').addEventListener('click',()=>{
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   $('profile-settings').querySelector('svg').animate?.([{transform:'rotate(0deg)'},{transform:'rotate(42deg)'},{transform:'rotate(0deg)'}],{duration:260,easing:'ease-out'});
@@ -1067,7 +1136,11 @@ function closeMenuPanel(){
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=closeMenuPanel;
 panel.addEventListener('cancel',event=>{if(panel.matches('.menu-info-panel,.classroom-preference-panel,.settings-from-menu,.theme-from-menu,.theme-from-profile,.language-from-menu,.language-from-profile,.extra-settings-panel,.preview-profile-editor,.logout-from-menu,.logout-from-profile,.switch-classroom-panel,.add-classroom-panel,.delete-classroom-panel')){event.preventDefault();closeMenuPanel();}});
 $('classroom-subject-back').onclick=$('page-back').onclick=()=>{
- if(isMenuPage(current())){location.hash=menuPageFromMenu===current()?menuPageOrigin:'#classroom';return;}
+ if(isMenuPage(current())){
+  const page=current();
+  if((page==='downloads'||page==='purchase-history')&&menuPageFromMenu!==page){menuPageFromMenu=page;menuPageOrigin='#classroom';}
+  location.hash=menuPageFromMenu===page?menuPageOrigin:'#classroom';return;
+ }
  if(current()!=='classroom'){location.hash=exploreParent(librarySearch());return;}
  const q=classroomSearch();if(q.has('type')){q.delete('type');location.hash='classroom?'+q;}else location.hash='classroom';
 };
@@ -1106,7 +1179,7 @@ function start(data){
  render();
  window.eduFolioBootReady=true;
  window.dispatchEvent(new Event('edu:folio-ready'));
- getContent().then(c=>{content=c;render();});
+ getContent().then(c=>{content=c;render();if(panel.open&&panel.classList.contains('notifications-panel')&&!demoBell)alerts();});
  import('./edu-browse.mjs?v=campus-badges-1').then(m=>{catalogueRenderer=m.renderCatalogue;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();}).catch(()=>{catalogueUnavailable=true;if((current()==='library'&&location.hash.includes('?'))||(current()==='classroom'&&extraClassroom()?.path.kind==='books'))render();});
 }
 window.addEventListener('edu:profile',e=>start(e.detail));

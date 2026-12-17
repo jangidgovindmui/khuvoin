@@ -8,24 +8,72 @@ export const menuNavigation=Object.freeze([
  ['Downloads','#downloads','downloads'],
  ['Personalize',null,'personalization'],
  ['Share',null,'share'],
- ['Purchase History','#purchased','history'],
+ ['Purchase History','#purchase-history','purchase-history'],
  ['Help & Feedback',null,'help'],
  ['Terms and Conditions',null,'terms'],
  ['About App',null,'about'],
  ['Become Partner','#become-partner','become-partner']
 ]);
-export const isMenuPage=route=>route==='subscriptions'||route==='become-partner';
+export const isMenuPage=route=>['subscriptions','become-partner','downloads','purchase-history'].includes(route);
 export function routeFor(hash){
  const route=String(hash||'').slice(1).split('?')[0];
- return primaryNavigation.some(row=>row[2]===route)||route==='downloads'||route==='study'||isMenuPage(route)?route:'classroom';
+ return primaryNavigation.some(row=>row[2]===route)||route==='study'||isMenuPage(route)?route:'classroom';
 }
-export function mountPurchased(main,elem){
- const page=elem('section','','folio-purchased');
+
+const confirmedStates=new Set(['paid','captured','refunded','partially_refunded']);
+const timestamp=value=>{
+ const time=typeof value==='number'&&Number.isSafeInteger(value)?value:typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)?Date.parse(value):NaN;
+ return Number.isFinite(time)&&time>0&&time<=8.64e15?time:null;
+};
+const cleanText=value=>typeof value==='string'?value.trim().slice(0,240):'';
+export function purchaseRecords(payload,now=Date.now()){
+ // No trusted feed is connected today. Only accept data from authenticated order and entitlement records.
+ if(!Array.isArray(payload))return null;
+ const rows=[];
+ for(const r of payload){
+  if(!r||!confirmedStates.has(r.status))continue;
+  const title=cleanText(r.title),id=cleanText(r.id);if(!title||!id)continue;
+  const bought=timestamp(r.purchasedAt),until=timestamp(r.expiresAt),starts=timestamp(r.startsAt);
+  const active=r.accessStatus==='active'&&r.status!=='refunded'&&(r.startsAt==null||(starts!==null&&starts<=now))
+   &&(until!==null?until>now:r.expiresAt==null&&r.accessTerm==='lifetime');
+  const amount=Number.isSafeInteger(r.amountPaidMinor)&&r.amountPaidMinor>=0&&r.currency==='INR'
+   ?new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(r.amountPaidMinor/100):'Not recorded';
+  const duration=Number.isSafeInteger(r.durationDays)&&r.durationDays>0
+   ?r.durationDays+' '+(r.durationDays===1?'day':'days'):r.accessTerm==='lifetime'?'Lifetime':'Not recorded';
+  let materialHref='';
+  if(active&&typeof r.materialHref==='string'&&/^#(?:library|classroom)\?[^\s]+$/.test(r.materialHref))materialHref=r.materialHref;
+  rows.push({id,title,bought,until,active,amount,duration,materialHref});
+ }
+ rows.sort((a,b)=>(b.bought||0)-(a.bought||0));
+ const seen=new Set();return rows.filter(row=>!seen.has(row.id)&&seen.add(row.id));
+}
+const formatDay=value=>value===null?'Not recorded':new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(value);
+export function mountPurchased(main,elem,{history=false,records=null,now=Date.now()}={}){
+ const page=elem('section','','folio-purchased'+(history?' folio-purchase-history':''));
  const hero=elem('header','','hero brand-card purchased-hero');
  const corner=elem('span','','maruty-corner'),brand=elem('img');
  brand.src='./maruty-account-mark.png';brand.alt='MARUTY';brand.width=56;brand.height=56;corner.append(brand);
- hero.append(corner,elem('h1','Purchased'),elem('p','Your purchased material'));
- const notices=elem('section','','box purchased-empty');
- notices.append(elem('h2','Purchase history isn’t available yet'),elem('p','Confirmed purchases will appear here when purchase history is available. Saved files are still in Menu → Downloads.'));
- page.append(hero,notices);main.append(page);
+ hero.append(corner,elem('h1',history?'Purchase History':'Purchased'),elem('p',history?'What you bought, when, the price paid, and the access period.':'Study materials you can currently access.'));
+ page.append(hero);
+ const rows=purchaseRecords(records,now),shown=history?rows:rows?.filter(row=>row.active);
+ if(!shown?.length){
+  const empty=elem('section','','box purchased-empty');
+  const title=rows===null?(history?'Purchase history isn’t available yet':'Purchased access isn’t available yet'):(history?'No confirmed purchases yet':'No active purchases');
+  const message=rows===null?'This app does not currently display verified account purchases. Free study materials are available in Classroom and Library.'
+   :(history?'Confirmed orders will appear here with their original price and access period.':'Only purchased materials with current access appear here. Past orders are in Menu → Purchase History.');
+  empty.append(elem('h2',title),elem('p',message));page.append(empty);
+ }else{
+  const list=elem('ul','','purchase-records');list.setAttribute('aria-label',history?'Confirmed orders':'Materials with active access');
+  for(const row of shown){
+   const card=elem('li','','box purchase-record'),details=elem('dl','','purchase-details');card.append(elem('h2',row.title));
+   const expiry=row.duration==='Lifetime'&&row.until===null?'No expiry':formatDay(row.until);
+   const fields=history?[['Purchased on',formatDay(row.bought)],['Amount paid',row.amount],['Access period',row.duration],['Access ends',expiry]]:[['Access ends',expiry]];
+   for(const [label,value] of fields){const field=elem('div');field.append(elem('dt',label),elem('dd',value));details.append(field);}
+   card.append(details);
+   if(row.materialHref&&!history){const open=elem('a','View material','btn');open.href=row.materialHref;card.append(open);}
+   list.append(card);
+  }
+  page.append(list);
+ }
+ main.append(page);
 }

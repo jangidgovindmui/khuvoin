@@ -19,7 +19,7 @@
 .edu-tile,.edu-hub .edu-tile:visited{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:137px;border:1px solid var(--line);border-radius:13px;background:#f4e9dc;padding:15px;text-decoration:none;color:var(--ink);overflow:hidden;overflow-wrap:anywhere}
 .edu-tile strong{font-size:1.1rem;line-height:1.2}.edu-tile small{font-size:.82rem;line-height:1.35;margin-top:5px;color:var(--muted)}
 .edu-symbol{margin:0 auto 12px 0;padding:8px 10px;background:#fffbf3;color:#764d32;border:1px solid #d1b59d;border-radius:7px;font-size:1.1rem;line-height:1}
-.edu-tile:hover{box-shadow:0 5px 16px #5d34171c;transform:translateY(-2px)}.edu-tile:focus-visible{outline-offset:2px}
+.edu-tile:hover{box-shadow:0 5px 16px #193b7320;transform:translateY(-2px)}.edu-tile:focus-visible{outline-offset:2px}
 .edu-art,.edu-tile .edu-art{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.33}
 .edu-material.edu-has-art,.edu-tile.edu-has-art{background:#fff9ef}
 .edu-material.edu-has-art::before,.edu-tile.edu-has-art::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#fffdf3 5%,#fffaf180 70%,transparent);z-index:-1;pointer-events:none}
@@ -50,7 +50,7 @@
 .edu-material-actions p{width:100%;font-size:.85rem;margin:4px 0 0}
 .edu-profile-block{margin-bottom:20px}.edu-more{margin:24px 0 12px}.edu-profile-tag{display:inline-flex;border:1px solid var(--line);padding:6px 10px;background:#f2e9dd;border-radius:9px;font-size:.9rem;margin:7px 5px 0 0;color:var(--ink);overflow-wrap:anywhere;max-width:100%}
 .edu-unavailable{padding:4px 0;color:var(--muted);font-size:.9rem}
-.edu-hub :focus-visible{outline:3px solid #a06025;outline-offset:2px}
+.edu-hub :focus-visible{outline:3px solid var(--focus,#2f5c91);outline-offset:2px}
 @media (max-width:520px){.edu-hub .edu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.edu-catalogue .edu-material-grid{grid-template-columns:minmax(0,1fr)}.edu-tile{min-height:124px;padding:12px}.edu-tile strong{font-size:1rem}}
 @media (max-width:340px){.edu-hub .edu-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.edu-tile:hover{transform:none}}
@@ -77,6 +77,6 @@
 .edu-degree-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .edu-degree-filters button{background:#fff9ef;color:#432b1e;border:1px solid #c6ad96;font:700 .88rem/1.2 system-ui,sans-serif;min-height:42px;padding:8px 14px;border-radius:999px;cursor:pointer}
 .edu-degree-filters button[aria-pressed="true"]{background:#65452f;color:#fff;border-color:#65452f}
-.edu-degree-filters button:focus-visible{outline:2px solid #955420;outline-offset:2px}
+.edu-degree-filters button:focus-visible{outline:2px solid var(--focus,#2f5c91);outline-offset:2px}
 .edu-degree-status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .edu-catalog-main [hidden]{display:none!important}
