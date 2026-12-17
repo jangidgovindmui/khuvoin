@@ -484,6 +484,124 @@ function syncNoticeDot(){
  const title=uiText('Notifications')+(count?' ('+count+' unread)':'');bell.setAttribute('aria-label',title);bell.title=title;
 }
 let mountedPartnerScope=null;
+const wideRail=window.matchMedia('(min-width:721px)');
+const reducedRailMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const railPreferenceKey='m-eduworld:hide-wide-navigation';
+let railCollapsed=false,railMotion=null;
+const tabletWaterAtlas=new Image();
+let tabletAtlasRequested=false,tabletWater=null;
+function prepareTabletWater(){
+ if(tabletAtlasRequested||!wideRail.matches||reducedRailMotion.matches||!document.documentElement.hasAttribute('data-tablet-rail'))return;
+ tabletAtlasRequested=true;
+ tabletWaterAtlas.decoding='async';
+ tabletWaterAtlas.src=new URL('./assets/edu-tablet-liquid-rail-v1.webp',import.meta.url).href;
+}
+function stopTabletWater(){
+ if(!tabletWater)return;
+ cancelAnimationFrame(tabletWater.raf);
+ tabletWater.canvas.hidden=true;
+ tabletWater.rail.removeAttribute('data-tablet-water');
+ tabletWater=null;
+}
+function playTabletWater(rail,collapsing){
+ const canvas=$('rail-water'),toggle=$('rail-toggle');
+ if(!document.documentElement.hasAttribute('data-tablet-rail')||!canvas||!toggle||!tabletWaterAtlas.complete||tabletWaterAtlas.naturalWidth!==1152)return false;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return false;
+ canvas.hidden=false;
+ const cr=canvas.getBoundingClientRect(),tr=toggle.getBoundingClientRect();
+ if(!cr.width||!cr.height){canvas.hidden=true;return false;}
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(cr.width*dpr);canvas.height=Math.round(cr.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const ox=tr.left+tr.width/2-cr.left,oy=tr.top+tr.height/2-cr.top;
+ const sw=144,sh=422,head=64,scale=Math.min(1.04,cr.width/106),dw=sw*scale;
+ const dx=ox-72*scale,dy=oy-36*scale,to=dy+head*scale;
+ const finishY=cr.height-9;
+ const begin=performance.now(),length=collapsing?960:880;
+ const baseFrame=collapsing?0:28;
+ const draw=idx=>{
+  ctx.clearRect(0,0,cr.width,cr.height);
+  const x=(idx%8)*sw,y=Math.floor(idx/8)*sh;
+  ctx.drawImage(tabletWaterAtlas,x,y,sw,head,dx,dy,dw,head*scale);
+  ctx.drawImage(tabletWaterAtlas,x,y+head,sw,sh-head,dx,to,dw,Math.max(1,finishY-to));
+ };
+ tabletWater={rail,canvas,raf:0};
+ rail.removeAttribute('data-liquid-collapsed');
+ rail.dataset.tabletWater='';
+ rail.dataset.liquidMoving='';
+ draw(baseFrame);
+ const tick=now=>{
+  if(!tabletWater)return;
+  const p=Math.min(1,Math.max(0,(now-begin)/length));
+  draw(baseFrame+Math.min(27,Math.floor(p*28)));
+  if(p<1){tabletWater.raf=requestAnimationFrame(tick);return;}
+  stopTabletWater();
+  rail.removeAttribute('data-liquid-moving');
+  syncRailVisibility();
+ };
+ tabletWater.raf=requestAnimationFrame(tick);
+ return true;
+}
+
+try{railCollapsed=localStorage.getItem(railPreferenceKey)==='1';}catch{}
+function syncRailVisibility(){
+ const rail=$('rail'),surface=$('rail-surface'),toggle=$('rail-toggle');
+ if(!rail||!surface||!toggle)return;
+ prepareTabletWater();
+ const available=wideRail.matches,collapsed=available&&railCollapsed;
+ toggle.hidden=!available;
+ surface.inert=collapsed;
+ if(collapsed)surface.setAttribute('aria-hidden','true');else surface.removeAttribute('aria-hidden');
+ rail.toggleAttribute('data-liquid-target',collapsed);
+ if(!railMotion&&!tabletWater)rail.toggleAttribute('data-liquid-collapsed',collapsed);
+ toggle.setAttribute('aria-expanded',String(!collapsed));
+ const label=uiText(collapsed?'Show sidebar':'Hide sidebar');
+ toggle.setAttribute('aria-label',label);toggle.title=label;
+}
+const liquidFrames=[
+ {offset:0,clipPath:'inset(0 0 0 0 round var(--rail-shell-round))'},
+ {offset:.23,clipPath:'inset(0 3% 19% 2% round 23px 24px 45% 46% / 24px 24px 32% 41%)'},
+ {offset:.56,clipPath:'inset(0 calc(100% - var(--rail-bubble-center) - 28px) 57% calc(var(--rail-bubble-center) - 28px) round 22px 29px 54% 47% / 24px 30px 69% 64%)'},
+ {offset:.83,clipPath:'inset(3px calc(100% - var(--rail-bubble-center) - 21px) 79% calc(var(--rail-bubble-center) - 21px) round 55% 45% 60% 40% / 18px 18px 68% 65%)'},
+ {offset:1,clipPath:'inset(8px calc(100% - var(--rail-bubble-center) - 22px) calc(100% - 52px) calc(var(--rail-bubble-center) - 22px) round 22px)'}
+];
+function toggleLiquidRail(){
+ if(!wideRail.matches||tabletWater)return;
+ railCollapsed=!railCollapsed;
+ try{localStorage.setItem(railPreferenceKey,railCollapsed?'1':'0');}catch{}
+ const rail=$('rail'),surface=$('rail-surface');
+ if(!rail||!surface||reducedRailMotion.matches){syncRailVisibility();return;}
+ if(!railMotion&&playTabletWater(rail,railCollapsed)){syncRailVisibility();return;}
+ if(typeof surface.animate!=='function'){syncRailVisibility();return;}
+ if(railMotion){
+  railMotion.reverse();
+  syncRailVisibility();
+  return;
+ }
+ rail.dataset.liquidMoving='';
+ rail.removeAttribute('data-liquid-collapsed');
+ const motion=surface.animate(liquidFrames,{duration:520,easing:'cubic-bezier(.38,.03,.45,1)',fill:'both',direction:railCollapsed?'normal':'reverse'});
+ railMotion=motion;
+ const settle=()=>{
+  if(railMotion!==motion)return;
+  railMotion=null;
+  rail.removeAttribute('data-liquid-moving');
+  syncRailVisibility();
+  motion.cancel();
+ };
+ motion.onfinish=settle;
+ motion.oncancel=settle;
+ syncRailVisibility();
+}
+$('rail-toggle')?.addEventListener('click',toggleLiquidRail);
+function resetLiquidMotion(){
+ if(tabletWater){const rail=tabletWater.rail;stopTabletWater();rail.removeAttribute('data-liquid-moving');}
+ if(railMotion){railMotion.cancel();railMotion=null;$('rail').removeAttribute('data-liquid-moving');}
+ syncRailVisibility();
+}
+wideRail.addEventListener?.('change',resetLiquidMotion);
+reducedRailMotion.addEventListener?.('change',resetLiquidMotion);
 function syncLanguageChrome(){
  document.documentElement.lang=appLanguage.value;
  // Normalize this control even when an installed app restores an older HTML shell.
@@ -492,7 +610,8 @@ function syncLanguageChrome(){
  if(arrow&&studyBack.childNodes.length!==1)studyBack.replaceChildren(arrow);
  const detail=current()==='study'||current()==='gaming-room';
  const visibleNav=detail?nav.filter(([, ,key])=>key!=='dashboard'):nav;
- $('rail').replaceChildren(...visibleNav.map(navLink));$('mobile-nav').replaceChildren(...visibleNav.map(navLink));
+ ($('rail-links')||$('rail')).replaceChildren(...visibleNav.map(navLink));$('mobile-nav').replaceChildren(...visibleNav.map(navLink));
+ syncRailVisibility();
  for(const [id,label] of [['open-menu','Open menu'],['open-notifications','Notifications'],['profile-settings','Settings'],['classroom-subject-back','Go back'],['page-back','Go back'],['study-back','Go back']]){
   const name=id==='classroom-subject-back'?(['downloads','purchase-history'].includes(current())?'Back to Menu':label):label;
   $(id).setAttribute('aria-label',uiText(name));$(id).title=uiText(name);

@@ -1411,3 +1411,73 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 
 /* Ignore old labels in installed app shells. The arrow stays accessible. */
 .head #study-back span{display:none!important}
+
+/* The button lives in the dock. Only its surface and links flow into the bubble. */
+@media(min-width:721px){
+ html:has(#rail-surface) .layout{grid-template-columns:178px minmax(0,1fr)}
+ html:has(#rail-surface) .layout:has(#rail[data-liquid-collapsed]){grid-template-columns:62px minmax(0,1fr)}
+ html:has(#rail-surface) .layout>#rail:not([hidden]){
+  --rail-shell-round:16px;
+  --rail-bubble-center:31px;
+  --liquid-water:color-mix(in srgb,var(--tint) 74%,var(--paper));
+  padding:0;border:0;background:transparent;box-shadow:none;overflow:visible;
+  inline-size:178px;block-size:max(390px,calc(100dvh - 76px));
+  align-self:start;position:sticky;inset-block-start:12px;z-index:5;pointer-events:none;
+ }
+ .layout>#rail #rail-surface{
+  border:1px solid var(--line);border-radius:var(--rail-shell-round);position:absolute;inset:0;
+  display:flex;flex-direction:column;padding:57px 10px 14px;overflow:hidden;background:var(--rail,var(--paper));
+  pointer-events:auto;clip-path:inset(0 0 0 0 round var(--rail-shell-round));
+ }
+ .layout>#rail[data-liquid-collapsed] #rail-surface{visibility:hidden;pointer-events:none}
+ .layout>#rail[data-liquid-moving] #rail-surface{
+  background:linear-gradient(158deg,var(--paper) 12%,var(--liquid-water) 54%,var(--bg));
+  pointer-events:none;
+ }
+ .layout>#rail #rail-links{display:flex;flex:1;min-height:0;flex-direction:column;gap:5px}
+ .layout>#rail[data-liquid-moving] #rail-links{transition:opacity .16s ease}
+ .layout>#rail[data-liquid-target] #rail-links{opacity:0}
+ #rail .rail-toggle:not([hidden]){
+  display:grid;place-items:center;position:absolute;inset-block-start:8px;
+  inset-inline-start:calc(var(--rail-bubble-center) - 22px);width:44px;height:44px;padding:0;z-index:1;
+  border:1px solid color-mix(in srgb,var(--line) 75%,var(--accent));border-radius:50%;
+  color:var(--ink);background:var(--paper);box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 11%,transparent);
+  pointer-events:auto;
+ }
+ #rail .rail-toggle svg{width:21px;height:21px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+ #rail .rail-toggle[aria-expanded=true] .rail-toggle-expand,#rail .rail-toggle[aria-expanded=false] .rail-toggle-collapse{display:none}
+ #rail .rail-toggle:hover{color:var(--accent);background:var(--tint)}
+ #rail .rail-toggle[aria-expanded=false]{background:radial-gradient(circle at 31% 24%,var(--paper) 7%,var(--tint) 61%,var(--liquid-water));color:var(--accent);box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 21%,transparent)}
+ #rail[data-liquid-collapsed] .rail-toggle::after{content:"";position:absolute;inset:-1px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;opacity:0}
+ html[data-tablet-rail]:has(#rail-surface) .layout{grid-template-columns:calc(var(--tablet-dock-gap) + var(--tablet-dock-width) + 8px) minmax(0,1fr)}
+ html[data-tablet-rail]:has(#rail-surface) .layout:has(#rail[data-liquid-collapsed]){grid-template-columns:calc(var(--tablet-dock-gap) + 68px) minmax(0,1fr)}
+ html[data-tablet-rail]:has(#rail-surface) .layout>#rail:not([hidden]){
+  --rail-shell-round:34px;
+  --rail-bubble-center:36px;
+  position:fixed;inset-block-start:50%;inline-size:var(--tablet-dock-width);
+  block-size:clamp(320px,58dvh,590px);animation:none;
+ }
+ html[data-tablet-rail] .layout>#rail #rail-surface{padding:56px 5px 7px;background:var(--bg)}
+ html[data-tablet-rail] .layout>#rail[data-liquid-moving] #rail-surface{background:linear-gradient(158deg,var(--bg),var(--liquid-water))}
+ html[data-tablet-rail] .layout>#rail #rail-links{justify-content:space-evenly;gap:0}
+ html[data-tablet-rail] .layout>#rail #rail-links .nav-link{min-height:min(48px,9dvh)}
+}
+@media(min-width:721px) and (prefers-reduced-motion:no-preference){
+ #rail[data-liquid-target] .rail-toggle{transition:background .2s,color .2s,box-shadow .2s}
+ #rail[data-liquid-collapsed] .rail-toggle::after{animation:rail-bubble-ripple .36s ease-out both}
+ @keyframes rail-bubble-ripple{0%{opacity:.32;transform:scale(.96)}100%{opacity:0;transform:scale(1.27)}}
+}
+@media(max-width:720px){.layout>#rail:has(#rail-surface),#rail-toggle{display:none!important}}
+
+/* Keep the app's rail background; the optical layer exists only during tablet motion. */
+#rail-water{display:none}
+@media(min-width:721px){
+ html[data-tablet-rail]:has(#rail-surface) .layout>#rail:not([hidden]){--rail-bubble-center:42px}
+ html[data-tablet-rail] .layout>#rail #rail-surface,
+ html[data-tablet-rail] .layout>#rail[data-liquid-moving] #rail-surface{background:var(--bg)}
+ html[data-tablet-rail] #rail .rail-toggle[aria-expanded=true],
+ html[data-tablet-rail] #rail[data-tablet-water] .rail-toggle{border-color:transparent;background:transparent;box-shadow:none}
+ html[data-tablet-rail] #rail[data-tablet-water] #rail-surface{opacity:0}
+ html[data-tablet-rail] #rail-water:not([hidden]){display:block;position:absolute;z-index:0;inset:-10px -12px;inline-size:calc(100% + 24px);block-size:calc(100% + 20px);pointer-events:none}
+ html[data-tablet-rail][data-edu-theme="dark"] #rail-water{filter:brightness(.65) saturate(1.17)}
+}
