@@ -486,9 +486,11 @@ function syncNoticeDot(){
 let mountedPartnerScope=null;
 function syncLanguageChrome(){
  document.documentElement.lang=appLanguage.value;
- $('rail').replaceChildren(...nav.map(navLink));$('mobile-nav').replaceChildren(...nav.map(navLink));
- for(const [id,label] of [['open-menu','Open menu'],['open-notifications','Notifications'],['profile-settings','Settings'],['classroom-subject-back','Go back'],['page-back','Go back']]){
-  const name=id==='classroom-subject-back'?(isDashboardPanel(current())?'Back to Dashboard':['downloads','purchase-history'].includes(current())?'Back to Menu':label):label;
+ const detail=current()==='study'||current()==='gaming-room';
+ const visibleNav=detail?nav.filter(([, ,key])=>key!=='dashboard'):nav;
+ $('rail').replaceChildren(...visibleNav.map(navLink));$('mobile-nav').replaceChildren(...visibleNav.map(navLink));
+ for(const [id,label] of [['open-menu','Open menu'],['open-notifications','Notifications'],['profile-settings','Settings'],['classroom-subject-back','Go back'],['page-back','Go back'],['study-back','Go back']]){
+  const name=id==='classroom-subject-back'?(['downloads','purchase-history'].includes(current())?'Back to Menu':label):label;
   $(id).setAttribute('aria-label',uiText(name));$(id).title=uiText(name);
  }
 }
@@ -1262,8 +1264,43 @@ function closeMenuPanel(){
 }
 $('open-menu').onclick=menu;$('open-notifications').onclick=alerts;$('close-panel').onclick=closeMenuPanel;
 panel.addEventListener('cancel',event=>{if(panel.matches('.menu-info-panel,.classroom-preference-panel,.settings-from-menu,.theme-from-menu,.theme-from-profile,.language-from-menu,.language-from-profile,.extra-settings-panel,.preview-profile-editor,.logout-from-menu,.logout-from-profile,.switch-classroom-panel,.add-classroom-panel,.delete-classroom-panel')){event.preventDefault();closeMenuPanel();}});
+const isDashboardDetail=view=>view==='study'||view==='gaming-room'||isDashboardPanel(view);
+const returnStateKey='folioDashboardReturn';
+const appHash=()=>location.hash||'#classroom';
+const getReturnState=()=>{
+ const origin=history.state?.[returnStateKey];
+ return origin?.target===location.hash?origin:null;
+};
+let activeDashboardReturn=getReturnState(),dashboardBackInProgress=false;
+const linksFor=href=>Array.from(main.querySelectorAll('a[href]')).filter(a=>a.getAttribute('href')===href);
+function rememberDashboardEntry(event){
+ if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ const anchor=event.target.closest?.('a[href^="#"]'),href=anchor?.getAttribute('href');
+ if(!anchor||!main.contains(anchor)||anchor.target||anchor.hasAttribute('download')||!isDashboardDetail(routeFor(href))||href===appHash())return;
+ const record={target:href,hash:appHash(),y:window.scrollY,index:linksFor(href).indexOf(anchor),offset:anchor.getBoundingClientRect().top};
+ try{history.pushState({[returnStateKey]:record},'',href);}catch{return;}
+ event.preventDefault();
+ syncFolioRoute();
+}
+function backFromDashboardDetail(event){
+ if(event&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+ event?.preventDefault();
+ if(!activeDashboardReturn){location.hash='#dashboard';return;}
+ if(!dashboardBackInProgress){dashboardBackInProgress=true;history.back();}
+}
+function restoreDashboardPosition(where){
+ const expected=appHash();
+ requestAnimationFrame(()=>{
+  if(appHash()!==expected)return;
+  const anchor=linksFor(where.target)[where.index];
+  const top=anchor?window.scrollY+anchor.getBoundingClientRect().top-where.offset:where.y;
+  anchor?.focus({preventScroll:true});
+  window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+ });
+}
+$('study-back').onclick=backFromDashboardDetail;
 $('classroom-subject-back').onclick=$('page-back').onclick=()=>{
- if(isDashboardPanel(current())){location.hash='#dashboard';return;}
+ if(isDashboardPanel(current())){backFromDashboardDetail();return;}
  if(isMenuPage(current())){
   const page=current();
   if((page==='downloads'||page==='purchase-history')&&menuPageFromMenu!==page){menuPageFromMenu=page;menuPageOrigin='#classroom';}
@@ -1279,17 +1316,23 @@ panel.addEventListener('click', e=>{
  if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)closeMenuPanel();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&classroomAnimation)classroomAnimation.muted=true;});
+document.addEventListener('click',rememberDashboardEntry);
 document.addEventListener('click',event=>{
  if(isMenuPage(current())&&event.target.closest?.('a[href^="#"]'))menuPageFromMenu='';
 });
-window.addEventListener('hashchange',()=>{
+function syncFolioRoute(){
  const previousPage=routeFor(lastNavigationHash);
+ const where=activeDashboardReturn?.hash===appHash()?activeDashboardReturn:null;
+ activeDashboardReturn=getReturnState();
+ dashboardBackInProgress=false;
  const backToMenu=menuPageFromMenu===previousPage&&(location.hash||'#classroom')===menuPageOrigin;
  if(current()!==menuPageFromMenu)menuPageFromMenu='';
  lastNavigationHash=location.hash;
- render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):(isDashboardPanel(current())||current()==='gaming-room')?main.querySelector('h1'):main;if((isDashboardPanel(current())||current()==='gaming-room')&&pageTarget)pageTarget.tabIndex=-1;pageTarget?.focus({preventScroll:true});window.scrollTo(0,0);
+ render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):(isDashboardPanel(current())||current()==='gaming-room')?main.querySelector('h1'):main;if((isDashboardPanel(current())||current()==='gaming-room')&&pageTarget)pageTarget.tabIndex=-1;pageTarget?.focus({preventScroll:true});
+ if(where)restoreDashboardPosition(where);else window.scrollTo(0,0);
  if(backToMenu)menu(previousPage);
-});
+}
+window.addEventListener('hashchange',syncFolioRoute);
 let legacySequence=0;
 function syncLegacy(){
  const seq=++legacySequence,term=legacyTermFor(makePath());legacyCloud=[];legacyPending=Boolean(term);

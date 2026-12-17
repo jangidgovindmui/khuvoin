@@ -1406,3 +1406,5 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
 :where(html[data-edu-theme="dark"]) .shortcut-art-math-battle{--shortcut-ink:#9cc7ff}
 :where(html[data-edu-theme="dark"]) .shortcut-art-word-sprint{--shortcut-ink:#87d9ca}
 :where(html[data-edu-theme="dark"]) .shortcut-art-memory-match{--shortcut-ink:#c6b9f9}
+
+@media(max-width:720px){#mobile-nav:not([hidden]):not(:has(a[href="#dashboard"])){grid-template-columns:repeat(4,minmax(0,1fr))}}
