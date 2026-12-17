@@ -122,6 +122,7 @@ dialog.notifications-panel,dialog.profile-settings-panel{inset:94px auto auto 11
 .alert-state{font-size:.66rem;color:var(--accent);padding-top:2px}
 @media(max-width:720px){
  .layout #rail{display:none}
+ .layout{grid-template-columns:minmax(0,1fr)}
  #mobile-nav:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;
   inset-inline:max(7px,env(safe-area-inset-left,0px)) max(7px,env(safe-area-inset-right,0px));
   bottom:calc(7px + env(safe-area-inset-bottom,0px));padding:4px;
@@ -1245,3 +1246,42 @@ dialog.profile-settings-panel.preview-profile-editor{--compact-panel-width:min(4
 .folio-catalogue .campus-explore-photo-captioned img{object-fit:contain}
 .folio-catalogue .campus-explore-caption{margin:0;padding:6px 16px;background:var(--tint);color:var(--muted);font-size:.82rem}
 .folio-catalogue .campus-official-site{display:block;width:fit-content;margin-top:7px;color:var(--accent);font-weight:700;text-underline-offset:2px}
+
+/* Tablet: the rounded phone dock, rotated into a floating left column. */
+html[data-tablet-rail] .layout{
+ --tablet-dock-gap:max(12px,env(safe-area-inset-left,0px));
+ --tablet-dock-width:84px;
+ grid-template-columns:calc(var(--tablet-dock-gap) + var(--tablet-dock-width) + 8px) minmax(0,1fr);
+ align-items:start;
+}
+html[data-tablet-rail] .layout:has(#rail[hidden]){grid-template-columns:minmax(0,1fr)}
+html[data-tablet-rail] .layout #rail:not([hidden]){
+ position:fixed;z-index:4;inset-block-start:50%;inset-inline-start:var(--tablet-dock-gap);
+ transform:translateY(-50%);inline-size:var(--tablet-dock-width);
+ block-size:clamp(320px,58dvh,590px);max-block-size:calc(100dvh - 28px);
+ display:flex;flex-direction:column;justify-content:space-evenly;gap:3px;margin:0;padding:7px 5px;
+ border:1px solid var(--line);border-radius:34px;overflow:clip;
+ background:var(--bg);box-shadow:0 4px 17px color-mix(in srgb,var(--ink) 12%,transparent);
+}
+html[data-tablet-rail] .layout #rail .nav-link{
+ min-height:48px;width:100%;padding:4px 1px;gap:3px;
+ flex-direction:column;justify-content:center;text-align:center;font-size:.7rem;line-height:1.15;
+ overflow-wrap:anywhere;
+}
+html[data-tablet-rail] .layout #rail .nav-link svg{width:21px;height:21px;flex:none}
+html[data-tablet-rail] .layout #rail a[href="#profile"]{margin-top:0}
+html[data-tablet-rail] .layout #rail .nav-link:focus-visible{outline-offset:-2px}
+html[data-tablet-rail] #mobile-nav{display:none}
+html[data-tablet-rail] .top-icon{min-width:46px;min-height:46px}
+html[data-tablet-rail] :is(.classroom-subject-card,.library-card-join,.mini-note-actions button){min-height:48px}
+@media (prefers-reduced-motion:no-preference){
+ html[data-tablet-rail] .layout #rail:not([hidden]){animation:tablet-dock-settle .22s ease-out both}
+ @keyframes tablet-dock-settle{from{opacity:.72;translate:-3px 0}to{opacity:1;translate:0 0}}
+ html[data-tablet-rail] #rail .nav-link{transition:translate .14s ease-out}
+ html[data-tablet-rail] #rail .nav-link:active{translate:2px 0}
+}
+@media (max-height:320px){
+ html[data-tablet-rail] .layout #rail .nav-link{min-height:41px;padding-block:2px}
+ html[data-tablet-rail] .layout #rail .nav-link svg{width:18px;height:18px}
+}
+html[data-tablet-rail] .layout:has(#rail:not([hidden]))>.app-workspace{grid-column:2}

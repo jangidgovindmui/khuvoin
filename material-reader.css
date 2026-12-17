@@ -153,3 +153,12 @@ html.reader-open{overflow:hidden;overscroll-behavior:none}
 #material-reader.is-erasing .reader-mark-layer{cursor:cell}
 
 #material-reader .reader-page-count{display:inline-block;min-width:43px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Keep the compact reader bar, but give tablet touch targets more room. */
+@media (min-width:701px) and (hover:none) and (pointer:coarse){
+ #material-reader{width:100%}
+ #material-reader .reader-top{min-height:50px;grid-template-columns:48px minmax(0,1fr) 48px}
+ #material-reader .reader-top button{width:48px;height:48px}
+ #material-reader button{min-width:44px;min-height:44px}
+ #material-reader .reader-tools{gap:6px;padding-inline:12px}
+}

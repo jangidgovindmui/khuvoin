@@ -29,7 +29,7 @@ dialog.addEventListener('pointerdown',e=>{
  if(!moreTools.hidden&&!moreTools.contains(e.target)&&!moreToggle.contains(e.target))setMore(false);
 });
 pencilToggle.addEventListener('click',()=>setMore(false));
-const mobile=()=>matchMedia('(max-width:700px)').matches;
+const prefersFitWidth=()=>matchMedia('(max-width:700px), (hover:none) and (pointer:coarse)').matches;
 const marking=wireMarks({
  root:dialog,control:byId('reader-mark-toggle'),bar:byId('reader-mark-tools'),undo:byId('reader-mark-undo'),
  options:[...byId('reader-mark-tools').querySelectorAll('[data-mark]')],
@@ -221,7 +221,7 @@ function open(item,opener,stored){
  const student=window.eduFolioSession?.own();
  const scope=student?.uid||student?.email?.trim().toLowerCase()||'private-preview';
  const preferences=loadReadingPreferences(scope);
- active={item,opener,info,scope,resume:preferences.resume,horizontal:preferences.pageMode==='horizontal',fit:mobile()?'width':'page',focus:false,notes:[],slots:[],current:1,zoom:readingZoom(preferences.zoom),rev:0};
+ active={item,opener,info,scope,resume:preferences.resume,horizontal:preferences.pageMode==='horizontal',fit:prefersFitWidth()?'width':'page',focus:false,notes:[],slots:[],current:1,zoom:readingZoom(preferences.zoom),rev:0};
  if(active.horizontal)dialog.classList.add('reader-swipe-pages');else dialog.classList.remove('reader-swipe-pages');
  seek.setAttribute('aria-orientation',active.horizontal?'horizontal':'vertical');
  const title=byId('material-name');title.textContent=item.title||'PDF reader';title.title=title.textContent;
