@@ -70,14 +70,28 @@
   form.addEventListener('change',paint);
   addEventListener('pageshow',paint);
   const count=(n,word)=>n+' '+word+(n===1?'':'s');
+  // A cold connection or a brief network switch can interrupt the initial read.
+  // Only retry the public GET. Never replay a rating or a review.
+  async function readPage(next,ticket) {
+    for(let attempt=0;attempt<2;attempt++){
+      try {
+        const r=await fetch(base+'?page='+next,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(16000)});
+        if(r.ok)return await r.json();
+        if(r.status<500)break;
+      } catch {}
+      if(ticket!==serial||!navigator.onLine||attempt===1)break;
+      await new Promise(resolve=>setTimeout(resolve,650));
+      if(ticket!==serial)break;
+    }
+    throw Error('Ratings unavailable');
+  }
+  addEventListener('online',()=>refresh());
   async function refresh(more=false) {
     const ticket=++serial;
     const next=more?page+1:1;
     $('more-reviews').disabled=true;
     try {
-      const r=await fetch(base+'?page='+next,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)});
-      if(!r.ok) throw Error();
-      const data=await r.json();
+      const data=await readPage(next,ticket);
       if(ticket!==serial)return;
       const {average,total,published,reviews}=data;
       if(!Array.isArray(reviews)||!Number.isInteger(total)||!Number.isInteger(published)||(total&&!Number.isFinite(average)))throw Error();
