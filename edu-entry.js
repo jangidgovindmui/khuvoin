@@ -113,7 +113,7 @@
             window.eduProfile=Object.freeze(academic);
             window.dispatchEvent(new CustomEvent('edu:profile',{detail:window.eduProfile}));
             reveal();
-            void import('./edu-usage-settings.mjs').then(m=>m.mountUsageSettings(user,window.eduProfile)).catch(()=>{});
+            void import('./edu-usage-settings.mjs?v=privacy-1').then(m=>m.mountUsageSettings(user,window.eduProfile)).catch(()=>{});
             if(accountServiceAvailable){
                 let checking=false;
                 const enforce=async()=>{

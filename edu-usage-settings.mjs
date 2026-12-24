@@ -75,16 +75,16 @@ export function mountUsageSettings(user,_profile) {
   const collector=connected?createEduAnalytics({endpoint,token:()=>user.getIdToken()}):null;
 
   // The control is in Home's drawer, not in the signup form and never required to use the app.
-  const nav=doc.querySelector('#navigation nav'),drawer=doc.getElementById('navigation');
+  const nav=doc.querySelector('#navigation nav'),drawer=doc.getElementById('navigation')||doc.getElementById('panel');
   let dialog,button,checkbox,feedback,retry;
-  if (nav && typeof HTMLDialogElement!=='undefined') {
+  if ((nav||drawer?.id==='panel') && typeof HTMLDialogElement!=='undefined') {
     if (!doc.getElementById('usage-styles')) {
       const css=node(doc,'link');css.id='usage-styles';css.rel='stylesheet';
       css.href=new URL('./edu-usage-settings.css',import.meta.url).href;doc.head.append(css);
     }
     button=node(doc,'button','Privacy & usage data');button.type='button';
     button.setAttribute('aria-haspopup','dialog');
-    const footer=nav.querySelector('hr');footer?nav.insertBefore(button,footer):nav.append(button);
+    if(nav){const footer=nav.querySelector('hr');footer?nav.insertBefore(button,footer):nav.append(button);}else button.id='usage-privacy';
     dialog=node(doc,'dialog');dialog.className='usage-settings';
     dialog.setAttribute('aria-labelledby','usage-title');
     const title=node(doc,'h2','Optional usage data');title.id='usage-title';
@@ -137,6 +137,13 @@ export function mountUsageSettings(user,_profile) {
     dialog.showModal();
     void reload();
   };
+  const putControl=()=>{
+    if(!button||nav||drawer?.id!=='panel')return;
+    const area=drawer.querySelector('.menu-sources');
+    if(area&&!area.contains(button)){button.className='menu-source-link';area.append(button);}
+  };
+  const observer=button&&!nav?new MutationObserver(putControl):null;
+  if(observer){observer.observe(drawer,{childList:true,subtree:true});putControl();}
   if (checkbox) checkbox.onchange=()=>{void controller.update(checkbox.checked);};
   if (retry) retry.onclick=()=>{void reload();};
   const opened=event=>{
@@ -156,7 +163,7 @@ export function mountUsageSettings(user,_profile) {
     doc.getElementById('dashboardSignOut')?.removeEventListener('click',signOut,{capture:true});
     win.removeEventListener('edu:session-ended',signOut);
     win.removeEventListener('edu:material-opened',opened);
-    button?.remove();dialog?.remove();
+    observer?.disconnect();button?.remove();dialog?.remove();
   };
   return cleanup;
 }

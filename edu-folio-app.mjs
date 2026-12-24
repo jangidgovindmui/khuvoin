@@ -1407,6 +1407,9 @@ function termsPanel(){
  const sources=elem('section','','menu-sources');
  sources.append(elem('h3','Sources and credits'),elem('p','Use the official links on university, board and exam listings. For books, open the publisher listing from the book’s details.'));
  for(const [name,href] of [
+  ['Terms & Conditions','./terms.html'],
+  ['Privacy Policy','./privacy.html'],
+  ['Rate M Eduworld','./#rate-this-app'],
   ['University sources and image credits','./university-image-credits.html'],
   ['School board sources','./school-board-sources.html'],
   ['Government exam sources','./government-exam-sources.html']

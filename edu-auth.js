@@ -57,7 +57,7 @@ function finish(profile, replace=false){
   if(replace)location.replace(target.href);else location.assign(target.href);
   return;
  }
- const path=new URL('./index.html',location.href);
+ const path=new URL('./folio-app.html',location.href);
  if(branded)path.searchParams.set('boot','account');
  if(profile?.course==='B.Sc'&&Number.isInteger(profile.semester)&&profile.semester>=1&&profile.semester<=6)path.searchParams.set('sem',String(profile.semester));
  if(entry.get('next')==='subjects')path.hash='subjects';
@@ -168,6 +168,8 @@ async function render(user){
    if(!await checkAccountAccess(user)){
      await methods.signOut(auth);closeLoader();status('Your session ended or this account is temporarily unavailable.');return;
    }
+   if(mark!==revision)return;
+   if(entry.get('next')==='review'&&!showProfile){location.replace('./#rate-this-app');return}
    const gate=await readLearner(methods,db,user.uid);if(mark!==revision)return;
    savedProfile=gate.profile;
    if(savedProfile&&!showProfile){finish(savedProfile,true);return}

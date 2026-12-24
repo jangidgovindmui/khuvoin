@@ -6,7 +6,7 @@ const actions=(...children)=>{ const d=elem('div','','actions');d.append(...chil
 const display=v=>v==null||v===''?'Not recorded':String(v);
 const date=v=>v&&Number.isFinite(new Date(v).getTime())?new Date(v).toLocaleString('en-IN'):'Not recorded';
 const json=(method,body)=>({method,headers:{'Content-Type':'application/json'},...(body!==undefined?{body:JSON.stringify(body)}:{})});
-const titles={overview:['Dashboard','Track registrations, installs, sessions and your most-read materials.'],users:['Users','Manage registered accounts and review saved student details.'],notices:['Notice Board','Manage announcements shown below the ad placement.'],ads:['Ads Manager','Manage image and video placements on the student dashboard.'],free:['Free Materials','Upload or edit free notes, books, syllabi and previous year papers.'],paid:['Paid Materials','Review catalogue listings and set prices. This does not enable checkout.'],cards:['Cards','Set cover images on the student dashboard and catalogue.']};
+const titles={reviews:['Reviews','Approve genuine feedback without personal details. Removing text keeps the rating.'],overview:['Dashboard','Track registrations, installs, sessions and your most-read materials.'],users:['Users','Manage registered accounts and review saved student details.'],notices:['Notice Board','Manage announcements shown below the ad placement.'],ads:['Ads Manager','Manage image and video placements on the student dashboard.'],free:['Free Materials','Upload or edit free notes, books, syllabi and previous year papers.'],paid:['Paid Materials','Review catalogue listings and set prices. This does not enable checkout.'],cards:['Cards','Set cover images on the student dashboard and catalogue.']};
 const entities={
  notices:{singular:'notice',fields:[['Title','title','text',true],['Notice text','text','textarea',true]]},
  ads:{singular:'ad',fields:[['Title','title','text',true],['Media type','mediaType',['image','video'],true],['Media URL','mediaUrl','url',true],['Destination URL (optional)','linkUrl','url'],['Image description','alt','text'],['Starts at (optional)','startsAt','datetime-local'],['Ends at (optional)','endsAt','datetime-local']]},
@@ -60,7 +60,7 @@ export function makeConsole({api,auth,status,task,reauthenticate,onMaterials}){
   if(name==='free'||name==='paid'){onMaterials(name);return}
   const pending=elem('p','Loading…','panel'); pending.setAttribute('role','status'); area.append(pending);
   const showError=e=>{if(index!==mark)return;area.replaceChildren(elem('p',e.message||'This section could not load.','panel'))};
-  const work=name==='overview'?overview(mark):name==='users'?users(mark):entityList(name,mark);
+  const work=name==='overview'?overview(mark):name==='users'?users(mark):name==='reviews'?reviews(mark):entityList(name,mark);
   Promise.resolve(work).catch(showError);
  };
  const close=()=>{if(modal.open)modal.close();body.replaceChildren()};
@@ -274,6 +274,33 @@ export function makeConsole({api,auth,status,task,reauthenticate,onMaterials}){
     actions(button('Retry',()=>void userDetails(uid,email),'primary'),button('Close',close))
    ]);
   }
+ }
+ async function reviews(mark,state='pending',page=1){
+  const data=await api('reviews?state='+state+'&page='+page);
+  if(mark!==index)return;
+  const refresh=(next,n)=>{const ticket=++index;void task(()=>reviews(ticket,next,n))};
+  const root=elem('section','','panel'),bar=actions();
+  for(const [key,caption] of [['pending','Pending'],['approved','Published']]){
+   const b=button(caption,()=>refresh(key,1),state===key?'primary':'');b.setAttribute('aria-pressed',state===key);bar.append(b);
+  }
+  root.append(bar,elem('h2',state==='pending'?'Awaiting approval':'Public reviews'));
+  if(!data.rows.length)root.append(elem('p','No reviews on this page.'));
+  for(const row of data.rows){
+   const card=elem('article','','panel'), copy=elem('p',row.body);
+   copy.dir='auto';copy.style.overflowWrap='anywhere';copy.style.whiteSpace='pre-wrap';
+   const decide=(action,b)=>void task(async()=>{
+    if(!confirm(action==='approve'?'Publish these words and stars on the homepage?':'Remove this review text and keep its star rating?'))return;
+    await api('reviews',json('POST',{id:row.id,revision:row.revision,action}));
+    if(mark===index){status(action==='approve'?'Review published.':'Review text removed.');refresh(state,page)}
+   },b);
+   const controls=actions();
+   if(state==='pending')controls.append(button('Approve',b=>decide('approve',b),'primary'));
+   controls.append(button(state==='pending'?'Reject':'Remove',b=>decide('reject',b),'danger'));
+   card.append(elem('strong',row.stars+' / 5 · '+date(row.updated)),copy,controls);root.append(card);
+  }
+  if(page>1)root.append(button('Previous',()=>refresh(state,page-1)));
+  if(data.more)root.append(button('Next',()=>refresh(state,page+1)));
+  area.replaceChildren(root);
  }
  function editUser(u){
   const f=elem('form');
