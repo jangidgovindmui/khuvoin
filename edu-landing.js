@@ -56,9 +56,9 @@
 
   const base='https://meduworld-admin.marutytechs.workers.dev/app/reviews';
   const form=$('rating-form'),msg=$('review-status'),box=$('review-compose'),write=$('write'),
-        text=box.querySelector('textarea'),remove=$('delete-rating'),login=$('review-login');
+        text=box.querySelector('textarea'),remove=$('delete-rating'),hint=$('feedback-help');
   const labels=form.querySelectorAll('.review-stars label');
-  let viewer=null,ready=false,loading=false,dirty=false,epoch=0,busy=false,page=0,serial=0;
+  let viewer=null,dirty=false,epoch=0,busy=false,page=0,serial=0;
   function paint(){labels.forEach((label,i)=>label.classList.toggle('filled',i<Number(form.elements.rating.value)))}
   function toggle(open){
     box.hidden=!open;write.setAttribute('aria-expanded',String(open));
@@ -123,12 +123,35 @@
   $('public-feedback').addEventListener('toggle',()=>{if($('public-feedback').open)refresh()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   refresh();
+  const storageKey='meduworld.feedback.guest.v1';
+  const guestHint=hint.textContent;
+  let guestKey='',temporary=false;
+  function storedKey(){
+    try{
+      const value=localStorage.getItem(storageKey);
+      if(/^[a-f0-9]{64}$/.test(value))return value;
+    }catch{}
+    return '';
+  }
+  function guestCredential(){
+    if(guestKey)return guestKey;
+    guestKey=storedKey();
+    if(!guestKey){
+      const bytes=crypto.getRandomValues(new Uint8Array(32));
+      guestKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      try{localStorage.setItem(storageKey,guestKey)}catch{}
+      temporary=storedKey()!==guestKey;
+      if(temporary)hint.textContent='Browser storage is off. You can edit this rating until you leave this page.';
+    }
+    return guestKey;
+  }
   async function own(user,method,body){
-    const token=await user.getIdToken();
-    if(viewer!==user)throw Error('Sign in again.');
-    const headers={Authorization:'Bearer '+token};
+    const auth=user?'Bearer '+await user.getIdToken():'Guest '+guestCredential();
+    if(viewer!==user)throw Error('The session changed. Please try again.');
+    const headers={Authorization:auth};
     if(body)headers['Content-Type']='application/json';
-    const r=await fetch(base+'/mine',{method,headers,body:body?JSON.stringify(body):undefined,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(14000)});
+    const url=base+(user?'/mine':'/guest');
+    const r=await fetch(url,{method,headers,body:body?JSON.stringify(body):undefined,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(14000)});
     const data=await r.json();
     if(!r.ok)throw new Error(data.error||'Please try again.');
     return data.mine;
@@ -145,13 +168,11 @@
   }
   async function save(mode){
     if(busy)return;
-    if(!ready||loading){msg.textContent='Checking your sign-in. Please try again in a moment.';return;}
-    if(!viewer){msg.textContent='Sign in first, then submit your rating here.';login.focus();return;}
     const stars=Number(form.elements.rating.value);
     if(mode!=='remove'&&!stars){msg.textContent='Choose a star rating first.';return;}
     if(mode==='review'&&!text.value.trim()){msg.textContent='Write your review before submitting.';text.focus();return;}
     if(mode==='remove'&&!confirm('Remove your rating and any review from M Eduworld?'))return;
-    const ticket=epoch;
+    const ticket=++epoch;
     setBusy(true);msg.textContent='Saving…';
     try {
       const data=mode==='remove'?undefined:mode==='review'?{stars,body:text.value.trim()}:{stars};
@@ -159,6 +180,10 @@
       if(epoch!==ticket)return;
       const draft=text.value;
       display(mine);
+      if(mode==='remove'&&!viewer){
+        try{if(storedKey()===guestKey)localStorage.removeItem(storageKey)}catch{}
+        guestKey='';temporary=false;hint.textContent=guestHint;
+      }
       if(mode==='stars'&&!box.hidden)text.value=draft;
       else toggle(false);
       msg.textContent=mine?'Rating saved. '+(stateHint[mine.state]||''):'Your rating and review have been removed.';
@@ -170,22 +195,34 @@
   $('save-stars').onclick=()=>save('stars');
   remove.onclick=()=>save('remove');
   form.onsubmit=e=>{e.preventDefault();save('review')};
-  function unavailable(){ready=true;loading=false;msg.textContent='Sign-in unavailable. Reload to try again.'}
+  async function restore(user){
+    const ticket=++epoch;
+    try{
+      const mine=await own(user,'GET');
+      if(ticket!==epoch)return;
+      if(!dirty)display(mine);else remove.hidden=!mine;
+    }catch{
+      if(ticket===epoch&&!dirty)msg.textContent='Could not load your previous rating. Reload to try again.';
+    }
+  }
+  // Guests can use the form immediately, even with the sign-in SDK offline.
+  // Keep returning guests on their existing rating after sign-in.
+  guestKey=storedKey();
+  if(guestKey)restore(null);
   async function connect(){
     const [{default:config},app,sdk]=await Promise.all([import('./edu-auth-config.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
     const auth=sdk.getAuth(app.getApps().length?app.getApp():app.initializeApp(config));
-    sdk.onAuthStateChanged(auth,async user=>{
-      const ticket=++epoch;
-      if(ready){form.reset();toggle(false);display(null);setBusy(false);}
-      ready=true;viewer=user;login.hidden=!!user;loading=!!user;
-      if(!user)return;
-      try{
-        const mine=await own(user,'GET');
-        if(ticket!==epoch)return;
-        if(!dirty)display(mine);else remove.hidden=!mine;
-      }catch{if(ticket===epoch)msg.textContent='Could not load your rating. Please reload or sign in again.'}
-      finally{if(ticket===epoch)loading=false;}
-    },unavailable);
+    sdk.onAuthStateChanged(auth,user=>{
+      const next=user?.emailVerified?user:null;
+      if(viewer===next)return;
+      if(!viewer && (guestKey||busy||dirty))return;
+      ++epoch;
+      if(viewer){form.reset();toggle(false);display(null);setBusy(false);}
+      viewer=next;
+      hint.textContent=viewer?'You can edit your rating with this account.':guestHint;
+      if(viewer)restore(viewer);
+      else if((guestKey=storedKey()))restore(null);
+    });
   }
-  connect().catch(unavailable);
+  connect().catch(()=>{});
 })();
