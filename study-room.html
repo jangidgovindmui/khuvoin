@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Room · M-EDUWORLD</title><link rel="stylesheet" href="bookshelf.css?v=nav-1"><link rel="stylesheet" href="rooms.css?v=3"><script async src="https://www.googletagmanager.com/gtag/js?id=G-N0YKP54FRQ"></script>
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Room · M-EDUWORLD</title><link rel="stylesheet" href="./src/legacy/bookshelf.css?v=nav-1"><link rel="stylesheet" href="./src/study/rooms.css?v=3"><script async src="https://www.googletagmanager.com/gtag/js?id=G-N0YKP54FRQ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -24,8 +24,8 @@
       });
     }
   });
-</script><script src="./edu-entry.js?v=folio-1"></script><link rel="stylesheet" href="./edu-loading.css?v=2">
-<script defer src="./edu-folio-inner.js?v=1"></script></head>
+</script><script src="./src/shared/edu-entry.js?v=folio-1"></script><link rel="stylesheet" href="./src/shared/edu-loading.css?v=2">
+<script defer src="./src/legacy/edu-folio-inner.js?v=1"></script></head>
 <body class="library-page study-room-page">
 <div id="edu-loading" class="edu-loading" role="status"><div class="edu-load-center"><span class="edu-load-icon" aria-hidden="true"><img src="./icon-192.png" alt="" width="66" height="66"></span><strong class="edu-load-brand">M EDUWORLD</strong><span class="edu-load-note">Opening Study Room…</span><span class="edu-load-track" aria-hidden="true"><span></span></span></div></div><noscript class="auth-no-js"><style>body>*:not(.auth-no-js){display:none!important}</style><p class="auth-no-js">Enable JavaScript to sign in to M-EDUWORLD.</p></noscript><header class="library-bar study-room-bar"><nav aria-label="Room navigation"><a class="home-return" href="./index.html"><span aria-hidden="true">←</span> Home</a></nav><a class="study-brand" href="./index.html">M-EDUWORLD</a></header><main>
 <section class="room-hero"><div><h1>Study Room</h1><p id="greeting"></p></div><button id="editProfile" type="button">Edit Profile</button></section>
@@ -35,4 +35,4 @@
 <div class="room-grid"><section class="panel"><h2>Study alarms</h2><p>Daily, in your local time. Keep this room open for sound.</p><form id="alarmForm"><label>Alarm time<input id="alarmTime" type="time" required></label><button>Add alarm</button></form><button class="quiet" id="enableSound">Enable / test sound</button><ul id="alarms"></ul><small id="alarmStatus" role="status"></small></section>
 <section class="panel"><h2>Daily schedule</h2><form id="scheduleForm"><label>Study Task<input id="task" required maxlength="100" placeholder="e.g. Revise Unit 1"></label><label>Subject<input id="taskSubject" required maxlength="60" placeholder="e.g. Physics"></label><div class="schedule-times"><label>Start Time<input id="taskTime" type="time" required></label><label>End Time<input id="taskEndTime" type="time" required></label></div><button type="submit">Add to schedule</button></form><ul id="schedule"></ul><small id="scheduleStatus" role="status"></small></section></div>
 <section class="panel"><h2>Saved library</h2><ul id="saved"></ul></section><section class="panel"><h2>Completed materials</h2><ul id="done"></ul></section>
-<dialog id="ring"><h2>Study alarm</h2><p id="ringTime"></p><button id="dismiss">Stop alarm</button></dialog></main><script src="data.js"></script><script src="study.js?v=2"></script><script src="script.js"></script></body></html>
+<dialog id="ring"><h2>Study alarm</h2><p id="ringTime"></p><button id="dismiss">Stop alarm</button></dialog></main><script src="./src/legacy/data.js"></script><script src="./src/study/study.js?v=2"></script><script src="./src/legacy/script.js"></script></body></html>

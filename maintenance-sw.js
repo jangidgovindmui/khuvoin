@@ -1,6 +1,6 @@
-const CACHE='m-eduworld-cache-v69-maintenance';
+const CACHE='m-eduworld-cache-v70-maintenance';
 const entries=['/','/index.html','/account.html','/catalogue.html','/downloads.html','/folio-app.html','/gaming-room.html','/materials.html','/math-battle.html','/study-room.html','/subject.html'];
-const notices=['/mark.png','/maruty-account-mark.png','/construction-barricade.svg','/update-development-poster.jpg','/update-voice-only.mp4','/update.vtt','/construction-recording.mp3','/ambience.js?v=sequence-1'];
+const notices=['/icon-192.png','/maruty-account-mark.png','/construction-barricade.svg','/update-development-poster.jpg','/update-voice-only.mp4','/update.vtt','/construction-recording.mp3','/src/maintenance/ambience.js?v=sequence-1'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(['/index.html',...notices].map(url=>new Request(url,{cache:'reload'})));

@@ -1,0 +1,51 @@
+/* Store listing and public reviews */
+.listing-extras>.listing-reviews{grid-area:auto;border-top:1px solid var(--line)}
+.listing-extras>.listing-reviews>summary{min-height:36px}
+.listing-detail-body{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 7px;font:.78rem/1.45 system-ui,sans-serif;color:var(--ink)}
+.listing-detail-body p{margin:0 0 7px;color:var(--sub)}
+.listing-detail-body p:last-child{margin-bottom:0}
+.listing-detail-body a{color:var(--teal);font-weight:700}
+@media(max-width:620px){
+ .hero.clean-hero{grid-template-areas:"listing" "stats" "app-actions" "screens" "about-app" "reviews"}
+ .listing-extras{grid-area:reviews;display:grid;gap:0}
+ @media(max-height:580px){.listing-extras>.listing-reviews>summary{min-height:31px}}
+}
+@media(max-width:620px){
+.listing-shots{--h:clamp(150px,47vw,218px);display:flex;align-items:start;gap:10px;padding-bottom:4px;min-width:0;max-width:100%;scrollbar-width:thin}
+.listing-shots video{height:var(--h);width:calc(var(--h)*4/3);flex:none;border-radius:12px;background:#eaf3ff;scroll-snap-align:start;object-fit:contain}
+.listing-shots button[data-shot]{width:calc(var(--h)/2);flex:none;padding:0;border:0;background:none;gap:5px}
+.listing-shots button[data-shot] img{height:var(--h);width:100%;object-fit:contain;object-position:center;background:#e8f0fc;border-radius:10px}
+.listing-about p{line-height:1.45;margin-bottom:6px}
+.listing-shots button[data-shot] img[id^=shot-]{object-fit:cover;object-position:50% 53%}
+.dash-gallery :is(.dash-nav,.dash-phone,figcaption){display:none}
+.dash-gallery .scroll-phone{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(100%,calc(var(--overview-image-max)*.49 + 8px));aspect-ratio:1/2;margin:auto;border:4px solid #253245;border-radius:15px;overflow:hidden;background:#e8f0fc;box-shadow:0 10px 20px #13274720}
+.phone-feed{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#658abe transparent}
+.phone-feed::-webkit-scrollbar{width:3px}
+.phone-feed::-webkit-scrollbar-thumb{background:#658abe}
+}
+.scroll-phone{display:none}
+@media(min-width:621px){
+#listing-details{display:block;width:min(92%,680px);margin:35px auto;scroll-margin-top:105px}
+#listing-details summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;padding:12px 0}
+#listing-details summary span{color:var(--teal);font-size:.85rem}
+}
+#listing-details [hidden]{display:none!important}
+#listing-details :is(#public-feedback,#rate-this-app){scroll-margin-top:86px}
+#listing-details .listing-detail-body{overflow-wrap:anywhere}
+#published-reviews article{padding:12px 0;border-top:1px solid var(--line)}
+#published-reviews p{color:var(--ink);white-space:pre-wrap;margin-top:4px}
+#published-reviews strong{font-size:1rem;color:#a56c10;letter-spacing:.12em}
+#listing-details :is(#more-reviews,#less-reviews){cursor:pointer;background:none;border:0;padding:5px 0;color:var(--teal);font-weight:650;min-height:40px}
+#public-feedback .rating-links{display:flex;gap:20px}
+#rate-this-app{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 14px;color:var(--sub);padding:5px 0;font:600 .84rem/1.5 system-ui,sans-serif}
+#rate-this-app .rate-inside{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--teal);font-weight:750;text-decoration:none}
+#rate-this-app .rate-inside:hover{text-decoration:underline}
+#score{color:inherit;text-decoration:none}
+#public-feedback #published-reviews p{overflow-wrap:anywhere}
+#published-reviews:has([data-extra]){max-height:min(58svh,29rem);overflow-y:auto}
+#published-reviews [tabindex]:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+#public-feedback .rating-links:has(#more-reviews:not([hidden]),#less-reviews:not([hidden])){justify-content:center;border-top:1px solid var(--line);padding-top:4px}
+#legacy-guest{margin:8px 0 0}
+#legacy-guest button{background:none;border:0;color:#983823;font:inherit;padding:8px 0;cursor:pointer}
+@media(max-width:620px){#registered-desktop{display:none}}
+.closing-links{flex-wrap:wrap}

@@ -1,0 +1,28 @@
+# Local workspaces
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.wrangler/
+.firebase/
+playwright-report/
+test-results/
+*.log
+
+# Local credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*-firebase-adminsdk-*.json
