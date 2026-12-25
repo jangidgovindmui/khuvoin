@@ -11,7 +11,7 @@ import {programmeTracks,programmeId} from './edu-uor-programmes.mjs?v=national-c
 import {examList} from './edu-government-exams.mjs?v=2';
 import {boardList} from './edu-school-boards.mjs';
 import {preferenceKey,restorePreference,subjectPreferences,changePreference} from './edu-classroom-preferences.mjs?v=1';
-import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased,dashboardPanels,isDashboardPanel} from './edu-folio-navigation.mjs?v=gaming-room-1';
+import {primaryNavigation as nav,menuNavigation,routeFor,isMenuPage,mountPurchased,dashboardPanels,isDashboardPanel} from './edu-folio-navigation.mjs?v=reviews-1';
 import {subjectTile,renderSubjectScreen} from './edu-shared-subjects.mjs?v=production-179';
 import {exploreHeading,exploreParent,universityEntries} from './edu-library-explore.mjs?v=179';
 import {mountStudyRoom,connectStudyIndicator} from './edu-folio-study-room.mjs?v=wellbeing-1';
@@ -30,6 +30,7 @@ const appLanguage=createAppLanguage(()=>window.localStorage);
 const uiText=text=>appLanguage.t(text);
 connectStudyIndicator($('study-timer-strip'));
 const menuInfoIcons=Object.freeze({
+ rate:'M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9Z',
  reading:'M3 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-3H3zm18 0h-6a3 3 0 0 0-3 3m0 12a4 4 0 0 1 4-3h5z',
  notices:'M18 8a6 6 0 0 0-12 0v6l-2 3h16l-2-3zm-8 12c1 2 3 2 4 0',
  storage:'M4 6h16v6H4zm0 6h16v6H4zM7 9h.01m0 6h.01',
@@ -1319,6 +1320,101 @@ function faqPanel(){
  showPanel('FAQs',[area]);panel.classList.add('menu-info-panel','help-faq-panel');
  $('close-panel').setAttribute('aria-label','Back to Help and Feedback');
 }
+function ratePanel(){
+ const session=window.eduFolioSession;
+ const area=elem('section','','menu-info-content app-review');
+ const group=elem('fieldset'),stars=elem('div','','app-stars');
+ const caption=elem('p','Choose a star rating','rating-caption');
+ const status=elem('p','','rate-status');status.setAttribute('role','status');
+ const moods=['😞','🙁','😐','😊','😍'],words=['Very disappointed','Disappointed','Okay','Happy','Love it'];
+ let selected=0,mine=null,busy=false;
+ const fields=[];
+ function paint(n){
+  selected=n;
+  fields.forEach(({input,label},i)=>{
+   input.checked=i===n-1;label.classList.toggle('gold',i<n);
+  });
+  caption.textContent=n?n+' out of 5 · '+words[n-1]:'Choose a star rating';
+ }
+ moods.forEach((mood,i)=>{
+  const label=elem('label'),input=elem('input'),face=elem('span',mood,'emotion'),star=elem('span','★','star');
+  input.type='radio';input.name='app-rating';input.value=String(i+1);
+  input.setAttribute('aria-label',(i+1)+' out of 5 · '+words[i]);
+  face.setAttribute('aria-hidden','true');star.setAttribute('aria-hidden','true');
+  input.onchange=()=>{paint(i+1);status.textContent=''};
+  label.append(input,face,star);stars.append(label);fields.push({input,label});
+ });
+ group.append(elem('legend','How is your study experience?'),stars,caption);
+ const row=elem('div','','app-review-links');
+ const write=button('Write review',()=>toggle(box.hidden),'review-action');
+ const save=button('Save rating',()=>send('stars'),'review-action');
+ const box=elem('div','','app-review-editor'),text=elem('textarea');
+ box.id='app-review-editor';box.hidden=true;
+ write.setAttribute('aria-controls',box.id);write.setAttribute('aria-expanded','false');
+ text.rows=4;text.maxLength=400;text.placeholder='What helped you? What could be better?';text.setAttribute('aria-label','Your public review');
+ text.dir='auto';
+ const note=elem('p','Your review and stars will be public immediately. Only admins can look up your account. Leave out personal details and links.');
+ const count=elem('small','0 / 400');
+ text.oninput=()=>{count.textContent=text.value.length+' / 400';status.textContent=''};
+ const actions=elem('div','','app-review-links');
+ const clear=button('Clear',()=>{text.value='';text.oninput();text.focus()},'review-action');
+ const post=button('Post review',()=>send('review'),'review-action');
+ const remove=button('Remove my rating and review',()=>send('remove'),'review-action remove-review');
+ remove.hidden=true;
+ const publicLink=link('Read public reviews','./#public-feedback','review-action');publicLink.target='_blank';publicLink.rel='noopener';
+ const policy=link('Review guidelines','./terms.html#reviews','review-action');policy.target='_blank';policy.rel='noopener';
+ const links=elem('div','','app-review-links review-foot');
+ links.append(publicLink,policy);
+ actions.append(clear,post);box.append(note,text,count,actions);row.append(write,save);
+ area.append(group,row,box,status,remove,links);
+ function toggle(on){
+  box.hidden=!on;write.setAttribute('aria-expanded',String(on));
+  if(on)text.focus();
+ }
+ function show(data){
+  mine=data;paint(data?.stars||0);remove.hidden=!mine;
+  text.value=data?.body||'';count.textContent=text.value.length+' / 400';
+  write.textContent=data?.body?'Edit review':'Write review';
+  post.textContent=data?.body?'Update review':'Post review';
+  save.textContent=mine?'Update rating':'Save rating';
+  remove.textContent=data?.body?'Remove my rating and review':'Remove my rating';
+ }
+ function lock(on){
+  busy=on;
+  for(const el of area.querySelectorAll('button,input,textarea'))el.disabled=on;
+ }
+ const retry=button('Retry',()=>send('read'),'review-action');
+ retry.hidden=true;area.insertBefore(retry,links);
+ async function send(mode){
+  if(busy)return;
+  if(mode!=='read'&&mode!=='remove'&&!selected){status.textContent='Choose a star first.';fields[0].input.focus();return}
+  const draft=text.value;
+  if(mode==='review'&&!draft.trim()){status.textContent='Write your review before posting.';text.focus();return}
+  if(mode==='remove'&&!confirm('Remove your rating and any review from M Eduworld?'))return;
+  const method=mode==='read'?'GET':mode==='remove'?'DELETE':'POST';
+  const payload=mode==='review'?{stars:selected,body:draft.trim(),publish:true}:{stars:selected};
+  lock(true);retry.hidden=true;status.textContent=mode==='read'?'Loading your rating…':'Saving…';
+  try{
+   const result=await session.review(method,payload);
+   show(result);
+   if(mode==='stars'&&!box.hidden){text.value=draft;text.oninput()}
+   else toggle(false);
+   status.textContent=mode==='read'?(mine?.body?'Your review is public.':''):mode==='review'?'Your review is public.':mode==='remove'?'Your feedback was removed.':'Rating saved.';
+   lock(false);
+  }catch(e){
+   status.textContent=e.name==='Error'?e.message:'Unable to confirm the result. Check your connection and try again.';
+   if(mode==='read'){retry.disabled=false;retry.hidden=false}
+   else lock(false);
+  }
+ }
+ infoPanel('rate','Rate M Eduworld',[area]);send('read');
+}
+function openReviewRoute(){
+ if(!profile||location.hash!=='#rate-this-app')return;
+ history.replaceState(history.state,'',location.pathname+location.search+'#classroom');
+ lastNavigationHash=location.hash;
+ ratePanel();
+}
 function helpPanel(){
  const area=elem('section','','menu-info-content help-content');
  const faq=button('',faqPanel,'btn out help-faq-button');faq.append(icon('faq'),elem('span','FAQs'));
@@ -1344,35 +1440,10 @@ function helpPanel(){
 
  const feedback=elem('section','','help-box help-feedback');
  const form=elem('form','','help-feedback-form'),message=elem('textarea'),status=elem('p','','help-feedback-status'),preview=elem('textarea');
- const scope=JSON.stringify(studentScope()),draftKey='medu.feedback-draft.v1:'+scope,ratingKey='medu.feedback-rating.v2:'+scope;
- const ratings=['','Very poor','Poor','Fair','Okay','Good','Very good','Excellent'];
- let savedRating=0,rating=0;
+ const scope=JSON.stringify(studentScope()),draftKey='medu.feedback-draft.v1:'+scope;
  try{
   const draft=JSON.parse(localStorage.getItem(draftKey));if(typeof draft?.message==='string')message.value=draft.message.slice(0,1200);
-  const stored=JSON.parse(localStorage.getItem(ratingKey));if(Number.isInteger(stored)&&stored>=1&&stored<=7)savedRating=rating=stored;
  }catch{}
- const ratingGroup=elem('fieldset','','help-rating'),stars=elem('div','','help-rating-stars');
- const ratingLabel=elem('p','','help-rating-label'),ratingStatus=elem('p','','help-rating-status'),starRows=[];
- function drawStars(){
-  ratingLabel.textContent=rating?rating+' of 7 · '+ratings[rating]:'No rating selected';
-  for(const [value,input,label,symbol] of starRows){const filled=value<=rating;input.checked=value===rating;label.dataset.filled=String(filled);symbol.textContent=filled?'★':'☆';}
- }
- for(let value=1;value<=7;value++){
-  const label=elem('label','','help-rating-star'),input=elem('input'),symbol=elem('span');
-  input.type='radio';input.name='help-experience-rating';input.value=String(value);input.setAttribute('aria-label',value+' of 7 stars · '+ratings[value]);
-  symbol.setAttribute('aria-hidden','true');input.addEventListener('change',()=>{rating=value;ratingStatus.textContent='';drawStars();});
-  label.append(input,symbol);stars.append(label);starRows.push([value,input,label,symbol]);
- }
- ratingLabel.setAttribute('role','status');ratingStatus.setAttribute('role','status');
- const ratingActions=elem('div','','reader-actions help-rating-actions');
- const skipRating=button('Not now',()=>{rating=savedRating;drawStars();ratingStatus.textContent='';message.focus();},'btn help-rating-skip');
- const saveRating=button('Save rating',()=>{
-  if(!rating){ratingStatus.textContent='Choose a star first.';starRows[0][1].focus();return;}
-  try{localStorage.setItem(ratingKey,JSON.stringify(rating));savedRating=rating;ratingStatus.textContent='Rating saved on this device. Nothing was sent.';}
-  catch{ratingStatus.textContent='This browser could not save the rating.';}
- },'btn help-rating-save');
- ratingActions.append(skipRating,saveRating);
- ratingGroup.append(elem('legend','Rate your app experience'),stars,ratingLabel,ratingActions,ratingStatus);drawStars();
  message.required=true;message.maxLength=1200;message.rows=4;message.placeholder='What happened? Include a course or page name if useful.';
  const messageLabel=elem('label','Write your feedback','help-feedback-message');messageLabel.append(message);
  status.setAttribute('role','status');preview.hidden=true;preview.readOnly=true;preview.rows=3;preview.setAttribute('aria-label','Feedback text to copy');
@@ -1380,8 +1451,7 @@ function helpPanel(){
  const save=elem('button','Save draft','btn');save.type='submit';
  const copy=button('Copy feedback',async()=>{
   const value=getMessage();if(!value)return;
-  const line=String.fromCharCode(10),info=savedRating?line+'App experience: '+savedRating+'/7 ('+ratings[savedRating]+')':'';
-  const text='M EDUWORLD feedback'+info+line+line+value;
+  const line=String.fromCharCode(10),text='M EDUWORLD feedback'+line+line+value;
   try{await navigator.clipboard.writeText(text);status.textContent='Copied. Nothing was sent.';}
   catch{preview.value=text;preview.hidden=false;preview.focus();preview.select();status.textContent='Copy the selected text. Nothing was sent.';}
  },'btn out');
@@ -1392,7 +1462,8 @@ function helpPanel(){
  });
  const actions=elem('div','','reader-actions');actions.append(save,copy);
  form.append(messageLabel,elem('p','Save or copy your feedback on this device, then send it through Email or WhatsApp. Don’t include passwords or payment details.'),actions,status,preview);
- feedback.append(ratingGroup,form);area.append(feedback);
+ feedback.append(elem('h3','Private feedback'),form);area.append(feedback);
+ area.prepend(button('Rate M Eduworld',ratePanel,'btn out'));
  infoPanel('help','Help & Feedback',[area]);
 }
 function termsPanel(){
@@ -1409,7 +1480,7 @@ function termsPanel(){
  for(const [name,href] of [
   ['Terms & Conditions','./terms.html'],
   ['Privacy Policy','./privacy.html'],
-  ['Rate M Eduworld','./#rate-this-app'],
+  ['Rate M Eduworld','./folio-app.html#rate-this-app'],
   ['University sources and image credits','./university-image-credits.html'],
   ['School board sources','./school-board-sources.html'],
   ['Government exam sources','./government-exam-sources.html']
@@ -1436,7 +1507,7 @@ function menuEntry(row,returnKey=''){
   });
   return item;
  }
- const actions={'switch-classroom':()=>switchClassroomPanel('',true),personalization:personalizationPanel,help:helpPanel,terms:termsPanel,about:aboutPanel,share:shareApp};
+ const actions={'switch-classroom':()=>switchClassroomPanel('',true),personalization:personalizationPanel,rate:ratePanel,help:helpPanel,terms:termsPanel,about:aboutPanel,share:shareApp};
  const item=button('',actions[key],'nav-link menu-action');
  if(returnKey===key)item.dataset.menuReturn='true';
  item.append(icon(key),elem('span',uiText(label)));return item;
@@ -1592,6 +1663,7 @@ function syncFolioRoute(){
  render();const pageTarget=current()==='purchase-history'?main.querySelector('.folio-purchase-history h1'):(isDashboardPanel(current())||current()==='gaming-room')?main.querySelector('h1'):main;if((isDashboardPanel(current())||current()==='gaming-room')&&pageTarget)pageTarget.tabIndex=-1;pageTarget?.focus({preventScroll:true});
  if(where)restoreDashboardPosition(where);else window.scrollTo(0,0);
  if(backToMenu)menu(previousPage);
+ openReviewRoute();
 }
 window.addEventListener('hashchange',syncFolioRoute);
 let legacySequence=0;
@@ -1609,6 +1681,7 @@ function start(data){
  try{classrooms=restoreClassrooms(localStorage.getItem(classroomStoreKey(studentScope())));}catch{}
  syncLegacy();
  render();
+ openReviewRoute();
  window.eduFolioBootReady=true;
  window.dispatchEvent(new Event('edu:folio-ready'));
  getContent().then(c=>{content=c;render();if(panel.open&&panel.classList.contains('notifications-panel')&&!demoBell)alerts();});

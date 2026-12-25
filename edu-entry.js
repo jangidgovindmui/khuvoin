@@ -48,6 +48,7 @@
     const account=new URL('./account.html',location.href);
     account.searchParams.set('from','home');
     if(location.hash==='#subjects')account.searchParams.set('next','subjects');
+    if(location.hash==='#rate-this-app')account.searchParams.set('next','review');
     const redirect=()=>settle(()=>location.replace(account.href));
     const timer=setTimeout(signedOut,12000);
     (async()=>{
@@ -90,6 +91,21 @@
             if(isFolio){
                 const command={
                     own:()=>auth.currentUser?.uid===user.uid?{uid:user.uid,profile:saved.profile,email:user.email||'',photoURL:user.photoURL||''}:null,
+                    review:async(method,data)=>{
+                        if(auth.currentUser?.uid!==user.uid)throw Error('Your session changed. Open the app again.');
+                        const token=await user.getIdToken();
+                        if(auth.currentUser?.uid!==user.uid)throw Error('Your session changed. Open the app again.');
+                        const headers={Authorization:'Bearer '+token};
+                        if(method==='POST')headers['Content-Type']='application/json';
+                        const res=await fetch('https://meduworld-admin.marutytechs.workers.dev/app/reviews/mine',{
+                            method,headers,body:method==='POST'?JSON.stringify({...data,source:'app-v1'}):undefined,
+                            cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)
+                        });
+                        const result=await res.json();
+                        if(auth.currentUser?.uid!==user.uid)throw Error('Your session changed. Open the app again.');
+                        if(!res.ok)throw Error(result.error||'Please try again.');
+                        return result.mine;
+                    },
                     updateProfile:async(next)=>{
                         const own=auth.currentUser;
                         if(own?.uid!==user.uid||!await checkAccountAccess(own))throw Error('Your session ended. Sign in again.');

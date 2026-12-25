@@ -46,7 +46,7 @@
   }
   mobile.addEventListener('change',place);place();
   function anchor(){
-    if(location.hash==='#public-feedback') $('public-feedback').open=true;
+    if(['#public-feedback','#rate-this-app'].includes(location.hash)) $('public-feedback').open=true;
     if(['#public-feedback','#rate-this-app'].includes(location.hash)) {
       const id=location.hash.slice(1);
       requestAnimationFrame(()=>$(id).scrollIntoView({block:'start'}));
@@ -55,20 +55,7 @@
   addEventListener('hashchange',anchor);anchor();
 
   const base='https://meduworld-admin.marutytechs.workers.dev/app/reviews';
-  const form=$('rating-form'),msg=$('review-status'),box=$('review-compose'),write=$('write'),
-        text=box.querySelector('textarea'),remove=$('delete-rating'),hint=$('feedback-help');
-  const labels=form.querySelectorAll('.review-stars label');
-  let viewer=null,dirty=false,epoch=0,busy=false,page=0,serial=0;
-  function paint(){labels.forEach((label,i)=>label.classList.toggle('filled',i<Number(form.elements.rating.value)))}
-  function toggle(open){
-    box.hidden=!open;write.setAttribute('aria-expanded',String(open));
-    if(open) text.focus();
-  }
-  write.onclick=()=>toggle(box.hidden);
-  $('clear-text').onclick=()=>{dirty=true;text.value='';text.focus();msg.textContent=''};
-  form.addEventListener('input',()=>{dirty=true;msg.textContent='';paint()});
-  form.addEventListener('change',paint);
-  addEventListener('pageshow',paint);
+  let page=0,serial=0;
   const count=(n,word)=>n+' '+word+(n===1?'':'s');
   // A cold connection or a brief network switch can interrupt the initial read.
   // Only retry the public GET. Never replay a rating or a review.
@@ -97,6 +84,7 @@
       if(!Array.isArray(reviews)||!Number.isInteger(total)||!Number.isInteger(published)||(total&&!Number.isFinite(average)))throw Error();
       const score=total?average.toFixed(1)+' ★':'—';
       $('score').textContent=score;
+      $('score').setAttribute('aria-label',total?average.toFixed(1)+' stars. Read reviews':'Read reviews');
       $('count').textContent=count(total,'rating');
       $('review-count').textContent=count(published,'review');
       $('summary-score').textContent=total?score+' · '+count(total,'rating'):'No ratings yet';
@@ -119,110 +107,46 @@
     }finally{if(ticket===serial)$('more-reviews').disabled=false;}
   }
   $('more-reviews').onclick=()=>refresh(true);
-  $('refresh-reviews').onclick=()=>refresh();
+  $('refresh-reviews').onclick=()=>{refresh();users()};
   $('public-feedback').addEventListener('toggle',()=>{if($('public-feedback').open)refresh()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   refresh();
-  const storageKey='meduworld.feedback.guest.v1';
-  const guestHint=hint.textContent;
-  let guestKey='',temporary=false;
-  function storedKey(){
+  async function users(){
     try{
-      const value=localStorage.getItem(storageKey);
-      if(/^[a-f0-9]{64}$/.test(value))return value;
+      const res=await fetch(base+'/users',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12500)});
+      if(!res.ok)return;
+      const {users}=await res.json();
+      if(!Number.isSafeInteger(users)||users<0)return;
+      const value=users.toLocaleString('en-IN');
+      $('registered-total').textContent=value;
+      $('registered-desktop').textContent=value+' registered '+(users===1?'user':'users');
+      $('registered-desktop').hidden=false;
     }catch{}
-    return '';
   }
-  function guestCredential(){
-    if(guestKey)return guestKey;
-    guestKey=storedKey();
-    if(!guestKey){
-      const bytes=crypto.getRandomValues(new Uint8Array(32));
-      guestKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-      try{localStorage.setItem(storageKey,guestKey)}catch{}
-      temporary=storedKey()!==guestKey;
-      if(temporary)hint.textContent='Browser storage is off. You can edit this rating until you leave this page.';
+  users();addEventListener('online',users);
+  // Previous guests keep the right to withdraw feedback using the original browser.
+  async function previousGuest(){
+    const key='meduworld.feedback.guest.v1';
+    let value;
+    try{value=localStorage.getItem(key)}catch{return}
+    if(!/^[a-f0-9]{64}$/.test(value))return;
+    const section=$('legacy-guest'),btn=section.querySelector('button'),msg=section.querySelector('p');
+    async function send(method){
+      const res=await fetch(base+'/guest',{method,headers:{Authorization:'Guest '+value},credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(14000)});
+      if(!res.ok)throw Error();
+      return (await res.json()).mine;
     }
-    return guestKey;
+    try{if(!await send('GET'))return}catch{return}
+    section.hidden=false;
+    btn.onclick=async()=>{
+      if(!confirm('Remove your old guest rating and any review from M Eduworld?'))return;
+      btn.disabled=true;
+      try{
+        await send('DELETE');
+        try{if(localStorage.getItem(key)===value)localStorage.removeItem(key)}catch{}
+        btn.hidden=true;msg.textContent='Guest feedback removed.';refresh();
+      }catch{msg.textContent='Could not confirm removal. Please reload and try again.';btn.disabled=false}
+    };
   }
-  async function own(user,method,body){
-    const auth=user?'Bearer '+await user.getIdToken():'Guest '+guestCredential();
-    if(viewer!==user)throw Error('The session changed. Please try again.');
-    const headers={Authorization:auth};
-    if(body)headers['Content-Type']='application/json';
-    const url=base+(user?'/mine':'/guest');
-    const r=await fetch(url,{method,headers,body:body?JSON.stringify(body):undefined,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(14000)});
-    const data=await r.json();
-    if(!r.ok)throw new Error(data.error||'Please try again.');
-    return data.mine;
-  }
-  const stateHint={pending:'Your review is waiting for approval.',approved:'Your review is public.',rejected:'Your review was removed. You can submit an updated version.',none:''};
-  function display(mine){
-    form.elements.rating.value=mine?.stars?String(mine.stars):'';
-    paint();text.value=mine?.body||'';remove.hidden=!mine;
-    msg.textContent=stateHint[mine?.state]||''; dirty=false;
-  }
-  function setBusy(on){
-    busy=on;
-    for(const el of form.querySelectorAll('button,input,textarea'))el.disabled=on;
-  }
-  async function save(mode){
-    if(busy)return;
-    const stars=Number(form.elements.rating.value);
-    if(mode!=='remove'&&!stars){msg.textContent='Choose a star rating first.';return;}
-    if(mode==='review'&&!text.value.trim()){msg.textContent='Write your review before submitting.';text.focus();return;}
-    if(mode==='remove'&&!confirm('Remove your rating and any review from M Eduworld?'))return;
-    const ticket=++epoch;
-    setBusy(true);msg.textContent='Saving…';
-    try {
-      const data=mode==='remove'?undefined:mode==='review'?{stars,body:text.value.trim()}:{stars};
-      const mine=await own(viewer,mode==='remove'?'DELETE':'POST',data);
-      if(epoch!==ticket)return;
-      const draft=text.value;
-      display(mine);
-      if(mode==='remove'&&!viewer){
-        try{if(storedKey()===guestKey)localStorage.removeItem(storageKey)}catch{}
-        guestKey='';temporary=false;hint.textContent=guestHint;
-      }
-      if(mode==='stars'&&!box.hidden)text.value=draft;
-      else toggle(false);
-      msg.textContent=mine?'Rating saved. '+(stateHint[mine.state]||''):'Your rating and review have been removed.';
-      refresh();
-    }catch(error){
-      if(ticket===epoch)msg.textContent=error.name==='Error'?error.message:'Could not confirm the change. Check your connection and reload.';
-    }finally{if(ticket===epoch)setBusy(false);}
-  }
-  $('save-stars').onclick=()=>save('stars');
-  remove.onclick=()=>save('remove');
-  form.onsubmit=e=>{e.preventDefault();save('review')};
-  async function restore(user){
-    const ticket=++epoch;
-    try{
-      const mine=await own(user,'GET');
-      if(ticket!==epoch)return;
-      if(!dirty)display(mine);else remove.hidden=!mine;
-    }catch{
-      if(ticket===epoch&&!dirty)msg.textContent='Could not load your previous rating. Reload to try again.';
-    }
-  }
-  // Guests can use the form immediately, even with the sign-in SDK offline.
-  // Keep returning guests on their existing rating after sign-in.
-  guestKey=storedKey();
-  if(guestKey)restore(null);
-  async function connect(){
-    const [{default:config},app,sdk]=await Promise.all([import('./edu-auth-config.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
-    const auth=sdk.getAuth(app.getApps().length?app.getApp():app.initializeApp(config));
-    sdk.onAuthStateChanged(auth,user=>{
-      const next=user?.emailVerified?user:null;
-      if(viewer===next)return;
-      if(!viewer && (guestKey||busy||dirty))return;
-      ++epoch;
-      if(viewer){form.reset();toggle(false);display(null);setBusy(false);}
-      viewer=next;
-      hint.textContent=viewer?'You can edit your rating with this account.':guestHint;
-      if(viewer)restore(viewer);
-      else if((guestKey=storedKey()))restore(null);
-    });
-  }
-  connect().catch(()=>{});
+  previousGuest();
 })();

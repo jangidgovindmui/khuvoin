@@ -9,6 +9,7 @@ export const menuNavigation=Object.freeze([
  ['Personalize',null,'personalization'],
  ['Share',null,'share'],
  ['Purchase History','#purchase-history','purchase-history'],
+ ['Rate M Eduworld',null,'rate'],
  ['Help & Feedback',null,'help'],
  ['Terms and Conditions',null,'terms'],
  ['About App',null,'about'],

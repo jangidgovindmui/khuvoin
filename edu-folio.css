@@ -1510,3 +1510,34 @@ dialog.add-classroom-panel #panel-content{overflow:auto;overscroll-behavior:cont
  #rail-drop .drop-light{stroke:var(--paper);stroke-width:2.2}
  #rail-drop .drop-arrow{stroke-width:1.8}
 }
+
+/* Account reviews share the public five-star scale. */
+dialog.menu-info-panel:has(.app-review){width:min(398px,calc(100vw - 24px));max-height:calc(100dvh - 114px)}
+.app-review{padding:4px 2px 2px;line-height:1.5}
+.app-review [hidden]{display:none!important}
+.app-review fieldset{padding:0;margin:0;border:0;min-width:0;width:100%}
+.app-review legend{padding:0;font:inherit;font-weight:650}
+.app-review .app-stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin:13px -3px 4px}
+.app-review .app-stars label{display:grid;position:relative;place-items:center;gap:3px;margin:0;padding:2px 0;cursor:pointer;border-radius:10px;line-height:1.12}
+.app-review .app-stars input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.app-review .app-stars label:has(:focus-visible){outline:2px solid #4d83db}
+.app-review .emotion{font-size:clamp(20px,5vw,25px);opacity:.78}
+.app-review .star{font-family:system-ui,sans-serif;font-size:clamp(29px,8vw,37px);color:transparent;-webkit-text-stroke:1.3px #a57629}
+.app-review .gold .star{background:linear-gradient(145deg,#905211 7%,#edbd55 36%,#ffe5a1 45%,#bb741d 65%,#d99a2e 90%);background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 1px 1px #9d5e1b38)}
+.app-review input:checked+.emotion{opacity:1;transform:scale(1.16)}
+.app-review .rating-caption{text-align:center;font-size:.82rem;color:var(--muted)}
+.app-review .review-action{background:none;border:0;box-shadow:none;cursor:pointer;min-height:42px;color:#1359b4;padding:4px 0;font:inherit;font-weight:700;text-decoration:none}
+.app-review-links{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.app-review .app-review-editor{border-top:1px solid var(--line);padding-top:6px}
+.app-review .app-review-editor p,.app-review .rate-status{font-size:.82rem;overflow-wrap:anywhere}
+.app-review .app-review-editor textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;padding:10px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:11px;font:400 16px/1.4 system-ui,sans-serif;resize:vertical}
+.app-review small{display:block;color:var(--muted);text-align:right;margin-top:3px}
+.app-review .rate-status:empty{display:none}
+.app-review .remove-review{font-size:.82rem;color:#a33529}
+.app-review .review-foot{margin-top:8px;border-top:1px solid var(--line);font-size:.79rem}
+.app-review .review-foot a{display:flex;align-items:center}
+.app-review :disabled{opacity:.55;cursor:wait}
+:root[data-edu-theme=dark] .app-review .review-action{color:#97caff}
+:root[data-edu-theme=dark] .app-review .remove-review{color:#ffafa1}
+@media(prefers-reduced-motion:no-preference){.app-review .emotion{transition:transform .18s,opacity .18s}}
+@media(forced-colors:active){.app-review .gold .star{color:Highlight}.app-review .app-stars input{opacity:1;position:static;width:auto;height:auto}}
