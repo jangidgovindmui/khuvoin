@@ -62,7 +62,7 @@
   async function readPage(next,ticket) {
     for(let attempt=0;attempt<2;attempt++){
       try {
-        const r=await fetch(base+'?page='+next,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(16000)});
+        const r=await fetch(base+(next?'?view=more&page='+next:'?page=1'),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(16000)});
         if(r.ok)return await r.json();
         if(r.status<500)break;
       } catch {}
@@ -73,15 +73,33 @@
     throw Error('Ratings unavailable');
   }
   addEventListener('online',()=>refresh());
+  const list=$('published-reviews'),moreButton=$('more-reviews'),lessButton=$('less-reviews');
+  let selection='',seen=0;
+  function reviewRow(review){
+    const row=document.createElement('article'),stars=document.createElement('strong'),copy=document.createElement('p');
+    stars.textContent='★'.repeat(review.stars)+'☆'.repeat(5-review.stars);
+    stars.setAttribute('aria-label',review.stars+' out of 5 stars');
+    copy.textContent=review.body;copy.dir='auto';row.append(stars,copy);
+    return row;
+  }
+  function collapse(){
+    for(const row of list.querySelectorAll('[data-extra]'))row.remove();
+    page=0;lessButton.hidden=true;moreButton.hidden=false;
+    moreButton.setAttribute('aria-expanded','false');
+    moreButton.textContent='View more';
+    list.scrollTop=0;
+  }
   async function refresh(more=false) {
     const ticket=++serial;
-    const next=more?page+1:1;
-    $('more-reviews').disabled=true;
+    const next=more?page+1:0;
+    moreButton.disabled=true;lessButton.disabled=true;
     try {
       const data=await readPage(next,ticket);
       if(ticket!==serial)return;
-      const {average,total,published,reviews}=data;
-      if(!Array.isArray(reviews)||!Number.isInteger(total)||!Number.isInteger(published)||(total&&!Number.isFinite(average)))throw Error();
+      const {average,total,published,reviews,others,hasMore}=data;
+      if(!Array.isArray(reviews)||(more&&!Array.isArray(others))||!Number.isInteger(total)||!Number.isInteger(published)||(total&&!Number.isFinite(average)))throw Error();
+      const key=JSON.stringify(reviews);
+      if(next>1&&(selection!==key||seen!==published))return refresh();
       const score=total?average.toFixed(1)+' ★':'—';
       $('score').textContent=score;
       $('score').setAttribute('aria-label',total?average.toFixed(1)+' stars. Read reviews':'Read reviews');
@@ -90,26 +108,44 @@
       $('summary-score').textContent=total?score+' · '+count(total,'rating'):'No ratings yet';
       $('rating-total').textContent=(total?average.toFixed(1)+' out of 5 from '+count(total,'rating')+'.':'Be the first to rate M Eduworld.')+
           (published?' '+count(published,'published review')+'.':' No published reviews yet.');
-      if(!more)$('published-reviews').replaceChildren();
-      for(const review of reviews){
-        const row=document.createElement('article'),stars=document.createElement('strong'),copy=document.createElement('p');
-        stars.textContent='★'.repeat(review.stars)+'☆'.repeat(5-review.stars);
-        stars.setAttribute('aria-label',review.stars+' out of 5 stars');
-        copy.textContent=review.body;copy.dir='auto';row.append(stars,copy);$('published-reviews').append(row);
+      if(next<=1){
+        list.replaceChildren(...reviews.map(reviewRow));
+        list.scrollTop=0;
+        selection=key;seen=published;
       }
       page=next;
-      $('more-reviews').hidden=page*10>=published;
+      let first;
+      if(more){
+        for(const review of others){
+          const row=reviewRow(review);row.dataset.extra='true';
+          if(!first)first=row;
+          list.append(row);
+        }
+      }
+      lessButton.hidden=!more||published<=reviews.length;
+      moreButton.hidden=!hasMore;
+      moreButton.textContent='View more';
+      moreButton.setAttribute('aria-expanded',String(more));
+      if(first){
+        first.tabIndex=-1;
+        first.focus({preventScroll:true});
+        list.scrollTop+=first.getBoundingClientRect().top-list.getBoundingClientRect().top;
+        if(first.getBoundingClientRect().bottom>innerHeight)first.scrollIntoView({block:'nearest'});
+      }
     }catch{
       if(ticket!==serial)return;
       $('rating-total').textContent='Could not load the latest reviews. Please try again.';
-      $('summary-score').textContent='Retry →';
-      if(!more){$('score').textContent='—';$('count').textContent='Ratings';$('review-count').textContent='Reviews';$('published-reviews').replaceChildren();$('more-reviews').hidden=true;}
-    }finally{if(ticket===serial)$('more-reviews').disabled=false;}
+      if(!more){
+        $('summary-score').textContent='Unavailable';
+        $('score').textContent='—';$('count').textContent='Ratings';$('review-count').textContent='Reviews';
+        list.replaceChildren();moreButton.hidden=true;lessButton.hidden=true;page=0;
+      }
+    }finally{if(ticket===serial){moreButton.disabled=false;lessButton.disabled=false}}
   }
-  $('more-reviews').onclick=()=>refresh(true);
-  $('refresh-reviews').onclick=()=>{refresh();users()};
+  moreButton.onclick=()=>refresh(true);
+  lessButton.onclick=()=>{collapse();moreButton.focus({preventScroll:true});list.scrollIntoView({block:'nearest'})};
   $('public-feedback').addEventListener('toggle',()=>{if($('public-feedback').open)refresh()});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!page)refresh()});
   refresh();
   async function users(){
     try{
